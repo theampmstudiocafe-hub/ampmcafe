@@ -5,7 +5,11 @@
  */
 
 const SERVER_BASE_URL = process.env.AMPM_SERVER_URL || "http://localhost:3000";
-const DEVICE_TOKEN = process.env.AMPM_AGENT_TOKEN || "ampm_agent_pos1_sec9823";
+const DEVICE_TOKEN = process.env.AMPM_AGENT_TOKEN;
+if (!DEVICE_TOKEN) {
+  console.error("Missing required env var: AMPM_AGENT_TOKEN");
+  process.exit(1);
+}
 const DEVICE_ID = "agent_pos1_pune";
 
 console.log("=================================================");

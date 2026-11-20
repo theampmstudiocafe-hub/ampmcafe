@@ -7,9 +7,16 @@
 import { createClient } from "@supabase/supabase-js";
 import crypto from "crypto";
 
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://wdrfrnzyocfkfcecbbuw.supabase.co";
-const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndkcmZybnp5b2Nma2ZjZWNiYnV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE0NzU3OTcsImV4cCI6MjEwNzA1MTc5N30.vU_7W4487aTCsWuz1PTkgg0lDJCK1gAVDJl140rOFew";
-const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndkcmZybnp5b2Nma2ZjZWNiYnV3Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5MTQ3NTc5NywiZXhwIjoyMTA3MDUxNzk3fQ.4cZd3A1KsoBC0db_-5fnQUtUt3wlvf_xn0W0oVkFQ30";
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+if (!SUPABASE_URL || !ANON_KEY || !SERVICE_ROLE_KEY) {
+  console.error(
+    "Missing required env vars: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY"
+  );
+  process.exit(1);
+}
 
 // Simulation & Validation Harness
 export class RlsJwtHarness {

@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+# Pre-commit secret scanning via gitleaks.
+# Activate locally with: git config core.hooksPath .githooks
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "ERROR: gitleaks is not installed. Install with: brew install gitleaks" >&2
+  echo "Refusing commit until secret scanning can run." >&2
+  exit 1
+fi
+
+gitleaks protect --staged --redact --verbose

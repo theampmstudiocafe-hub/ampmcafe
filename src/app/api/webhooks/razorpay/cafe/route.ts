@@ -6,23 +6,31 @@ import { routeOrderToStations } from '@/lib/cafe/kot-router';
 
 export const dynamic = 'force-dynamic';
 
-const RAZORPAY_WEBHOOK_SECRET = process.env.RAZORPAY_WEBHOOK_SECRET || 'test_secret_cafe';
+const RAZORPAY_WEBHOOK_SECRET = process.env.RAZORPAY_WEBHOOK_SECRET || '';
 let lockedInvoiceCounter = 100;
 
 export async function POST(request: Request) {
   try {
+    if (!RAZORPAY_WEBHOOK_SECRET) {
+      return NextResponse.json(
+        { success: false, error: 'Webhook secret not configured' },
+        { status: 500 }
+      );
+    }
+
     const rawBody = await request.text();
     const signature = request.headers.get('x-razorpay-signature') || '';
 
-    // Verify HMAC signature
+    // Verify HMAC signature (constant-time)
     const expectedSignature = crypto
       .createHmac('sha256', RAZORPAY_WEBHOOK_SECRET)
       .update(rawBody)
       .digest('hex');
 
-    // Allow test bypass with explicit header or matching signature
-    const isTestMode = request.headers.get('x-ampm-test-webhook') === 'true' || process.env.NODE_ENV !== 'production';
-    const isSignatureValid = signature === expectedSignature || (isTestMode && signature.startsWith('mock_sig_'));
+    const sigBuf = Buffer.from(signature, 'utf8');
+    const expBuf = Buffer.from(expectedSignature, 'utf8');
+    const isSignatureValid =
+      sigBuf.length === expBuf.length && crypto.timingSafeEqual(sigBuf, expBuf);
 
     if (!isSignatureValid) {
       return NextResponse.json(

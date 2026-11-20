@@ -8,8 +8,14 @@ const globalOrders: Map<string, any> = (globalThis as any).__am_pm_orders_map ||
 (globalThis as any).__am_pm_orders_map = globalOrders;
 export const memoryOrdersMap: Map<string, any> = globalOrders;
 
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://wdrfrnzyocfkfcecbbuw.supabase.co";
-const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndkcmZybnp5b2Nma2ZjZWNiYnV3Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5MTQ3NTc5NywiZXhwIjoyMTA3MDUxNzk3fQ.4cZd3A1KsoBC0db_-5fnQUtUt3wlvf_xn0W0oVkFQ30";
+function getSupabase() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceRoleKey) {
+    throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
+  }
+  return createClient(url, serviceRoleKey);
+}
 
 // Fallback in-memory table store for offline/sandbox testing
 interface MemoryTable {
@@ -85,9 +91,6 @@ const memoryTables: Map<string, MemoryTable> = new Map([
   ],
 ]);
 
-function getSupabase() {
-  return createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-}
 
 /**
  * Resolves table metadata by QR token.

@@ -2,6 +2,51 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+
+  // IMMEDIATE PRODUCTION LOCKDOWN: Deny all /admin/* and /api/admin/* routes
+  // until real Supabase Auth + server-side requireRole() RBAC ships.
+  const isProdLockdown =
+    process.env.VERCEL_ENV === "production" ||
+    process.env.ADMIN_LOCKDOWN === "true";
+
+  if (isProdLockdown) {
+    const isAdminPage = path === "/admin" || path.startsWith("/admin/");
+    const isAdminApi = path === "/api/admin" || path.startsWith("/api/admin/");
+
+    if (isAdminApi) {
+      return NextResponse.json(
+        {
+          error:
+            "Forbidden: Admin APIs are disabled in production pending authentication upgrade.",
+        },
+        {
+          status: 403,
+          headers: {
+            "Cache-Control": "private, no-store, no-cache, must-revalidate",
+            "CDN-Cache-Control": "no-store",
+            "Vercel-CDN-Cache-Control": "no-store",
+          },
+        }
+      );
+    }
+
+    if (isAdminPage) {
+      return new NextResponse(
+        "403 Forbidden — Admin portal is temporarily disabled in production pending authentication upgrade.",
+        {
+          status: 403,
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8",
+            "Cache-Control": "private, no-store, no-cache, must-revalidate",
+            "CDN-Cache-Control": "no-store",
+            "Vercel-CDN-Cache-Control": "no-store",
+          },
+        }
+      );
+    }
+  }
+
   let response = NextResponse.next({
     request: {
       headers: request.headers,
@@ -49,8 +94,6 @@ export async function middleware(request: NextRequest) {
       }
     }
   }
-
-  const path = request.nextUrl.pathname;
 
   // Protected Admin Area: requires admin, owner, or staff
   if (path.startsWith("/admin")) {
