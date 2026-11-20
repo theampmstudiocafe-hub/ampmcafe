@@ -6,17 +6,75 @@ import { usePathname } from "next/navigation";
 import {
   ChevronDown,
   Menu as MenuIcon,
-  X,
   Calendar,
-  Coffee,
-  Sparkles,
-  MapPin,
-  Instagram,
-  Phone,
   User,
-  ArrowRight,
-  ShieldCheck,
 } from "lucide-react";
+import { Drawer } from "@/components/ui/Drawer";
+
+interface DropdownItem {
+  label: string;
+  href: string;
+  desc: string;
+  external?: boolean;
+}
+
+interface NavLinkItem {
+  title: string;
+  href: string;
+  dropdown: DropdownItem[];
+}
+
+const NAV_LINKS: NavLinkItem[] = [
+  {
+    title: "About",
+    href: "/about",
+    dropdown: [
+      { label: "Our Story & Space", href: "/about", desc: "Mindful architecture in Koregaon Park" },
+      { label: "Our Philosophy", href: "/about", desc: "AM energy meets PM stillness" },
+    ],
+  },
+  {
+    title: "Menu",
+    href: "/menu",
+    dropdown: [
+      { label: "Nourish Bowls & Food", href: "/menu", desc: "Organic quinoa, sourdough & greens" },
+      { label: "Elixirs & Beverages", href: "/menu", desc: "Ceremonial matcha & turmeric tonics" },
+      { label: "Guilt-Free Desserts", href: "/menu", desc: "Raw cacao, dates & cardamom chia" },
+    ],
+  },
+  {
+    title: "Trainers",
+    href: "/trainers",
+    dropdown: [
+      { label: "Meet the Teachers", href: "/trainers", desc: "Traditional Mysore, Vinyasa & Yin guides" },
+      { label: "1-on-1 Instruction", href: "/book", desc: "Personalized alignment & breathwork" },
+    ],
+  },
+  {
+    title: "Events",
+    href: "/events",
+    dropdown: [
+      { label: "Sound Healing Baths", href: "/events", desc: "Quartz bowls & gong meditations" },
+      { label: "Weekend Masterclasses", href: "/events", desc: "Pranayama, inversions & anatomy" },
+    ],
+  },
+  {
+    title: "Community",
+    href: "/community",
+    dropdown: [
+      { label: "Member Group Chat", href: "/community", desc: "Connect with Pune yoga practitioners" },
+      { label: "Shala Announcements", href: "/community", desc: "Teacher & schedule updates" },
+    ],
+  },
+  {
+    title: "Contact",
+    href: "/contact",
+    dropdown: [
+      { label: "Koregaon Park Shala", href: "/contact", desc: "Lane 6, South Main Road, Pune" },
+      { label: "Directions & Parking", href: "/contact", desc: "Valet & bicycle parking" },
+    ],
+  },
+];
 
 export function Navbar() {
   const pathname = usePathname();
@@ -24,7 +82,6 @@ export function Navbar() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [user, setUser] = useState<{ displayName?: string; role?: string } | null>(null);
 
-  // Check auth status
   useEffect(() => {
     async function checkUser() {
       try {
@@ -33,258 +90,205 @@ export function Navbar() {
         if (data.authenticated && data.user) {
           setUser(data.user);
         }
-      } catch (e) {
+      } catch {
         // Unauthenticated visitor
       }
     }
     checkUser();
   }, []);
 
-  // Close menus on path change
   useEffect(() => {
     setMobileOpen(false);
     setActiveDropdown(null);
   }, [pathname]);
 
-  interface DropdownItem {
-    label: string;
-    href: string;
-    desc: string;
-    external?: boolean;
-  }
-
-  interface NavLinkItem {
-    title: string;
-    href: string;
-    dropdown: DropdownItem[];
-  }
-
-  const navLinks: NavLinkItem[] = [
-    {
-      title: "About",
-      href: "/about",
-      dropdown: [
-        { label: "Our Story & Space", href: "/about#story", desc: "Mindful architecture in Koregaon Park" },
-        { label: "Our Philosophy", href: "/about#philosophy", desc: "AM energy meets PM stillness" },
-        { label: "The Shala & Courtyard", href: "/about#space", desc: "Bamboo flooring, singing bowls & garden" },
-      ],
-    },
-    {
-      title: "Menu",
-      href: "/menu",
-      dropdown: [
-        { label: "Nourish Bowls & Food", href: "/menu#food", desc: "Organic quinoa, sourdough & greens" },
-        { label: "Elixirs & Beverages", href: "/menu#beverage", desc: "Ceremonial matcha & turmeric tonics" },
-        { label: "Guilt-Free Desserts", href: "/menu#dessert", desc: "Raw cacao, dates & cardamom chia" },
-      ],
-    },
-    {
-      title: "Trainers",
-      href: "/trainers",
-      dropdown: [
-        { label: "Meet the Teachers", href: "/trainers", desc: "Traditional Mysore, Vinyasa & Yin guides" },
-        { label: "1-on-1 Instruction", href: "/book?mode=private", desc: "Personalized alignment & breathwork" },
-      ],
-    },
-    {
-      title: "Events",
-      href: "/events",
-      dropdown: [
-        { label: "Sound Healing Baths", href: "/events", desc: "Quartz bowls & gong meditations" },
-        { label: "Weekend Masterclasses", href: "/events", desc: "Pranayama, inversions & anatomy" },
-      ],
-    },
-    {
-      title: "Community",
-      href: "/community",
-      dropdown: [
-        { label: "Member Group Chat", href: "/community", desc: "Connect with Pune yoga practitioners" },
-        { label: "Shala Announcements", href: "/community#announcements", desc: "Teacher & schedule updates" },
-      ],
-    },
-    {
-      title: "Contact Us",
-      href: "/contact",
-      dropdown: [
-        { label: "Koregaon Park Shala", href: "/contact", desc: "Lane 6, South Main Road, Pune" },
-        { label: "Directions & Parking", href: "/contact#directions", desc: "Valet & bicycle parking" },
-      ],
-    },
-    {
-      title: "Socials",
-      href: "#",
-      dropdown: [
-        { label: "Instagram @theampmstudio", href: "https://instagram.com", external: true, desc: "Daily practice & courtyard moments" },
-        { label: "WhatsApp Community", href: "https://whatsapp.com", external: true, desc: "Daily schedule & café specials broadcast" },
-      ],
-    },
-  ];
-
   return (
-    <header className="sticky top-0 z-50 bg-[#FAF7F2]/90 backdrop-blur-md border-b border-[#EAE3D6] transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          {/* 1. BRAND IDENTITY */}
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="px-2.5 py-1.5 rounded-xl bg-stone-900 text-amber-300 flex items-center justify-center font-mono text-xs font-bold tracking-wider shadow-sm group-hover:bg-[#C86D51] group-hover:text-white transition">
-              AM:PM
-            </div>
-            <div>
-              <span className="block text-base sm:text-lg font-serif font-bold text-[#1E2421] tracking-tight leading-none group-hover:text-[#C86D51] transition">
-                THE AM:PM STUDIO
+    <>
+      <header className="sticky top-0 z-header pt-safe bg-studio-linen/95 backdrop-blur-md border-b border-studio-linen-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-3 h-16 lg:h-20">
+            {/* 1. BRAND IDENTITY */}
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 sm:gap-3 min-h-[44px] shrink-0 group"
+            >
+              <span className="px-2.5 py-1.5 rounded-studio-md bg-studio-slate-dark text-amber-300 font-mono text-xs font-bold tracking-wider shadow-studio-xs group-hover:bg-studio-terracotta group-hover:text-white transition-colors duration-fast">
+                AM:PM
               </span>
-              <span className="block text-[9px] tracking-[0.2em] uppercase font-semibold text-[#657E6B] mt-0.5">
-                YOGA & CAFÉ • PUNE
+              <span className="min-w-0">
+                <span className="block text-sm sm:text-base lg:text-lg font-serif font-bold text-studio-slate tracking-tight leading-none whitespace-nowrap group-hover:text-studio-terracotta transition-colors duration-fast">
+                  THE AM:PM STUDIO
+                </span>
+                <span className="block text-[9px] tracking-[0.18em] uppercase font-semibold text-studio-sage mt-0.5 whitespace-nowrap">
+                  YOGA &amp; CAFÉ • PUNE
+                </span>
               </span>
-            </div>
-          </Link>
+            </Link>
 
-          {/* 2. DESKTOP NAVIGATION */}
-          <nav className="hidden lg:flex items-center gap-1">
-            {navLinks.map((item) => (
-              <div
-                key={item.title}
-                className="relative"
-                onMouseEnter={() => setActiveDropdown(item.title)}
-                onMouseLeave={() => setActiveDropdown(null)}
-              >
-                <Link
-                  href={item.href}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider flex items-center gap-1 transition ${
-                    pathname === item.href
-                      ? "text-[#C86D51]"
-                      : "text-stone-700 hover:text-[#C86D51] hover:bg-black/5"
-                  }`}
+            {/* 2. DESKTOP NAVIGATION (>= 1024px) */}
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
+              {NAV_LINKS.map((item) => (
+                <div
+                  key={item.title}
+                  className="relative"
+                  onMouseEnter={() => setActiveDropdown(item.title)}
+                  onMouseLeave={() => setActiveDropdown(null)}
                 >
-                  <span>{item.title}</span>
-                  <ChevronDown className="w-3 h-3 opacity-60" />
-                </Link>
+                  <Link
+                    href={item.href}
+                    className={`min-h-[44px] px-3 py-2 rounded-studio-sm text-xs font-semibold uppercase tracking-wider flex items-center gap-1 whitespace-nowrap transition-colors duration-fast ${
+                      pathname === item.href
+                        ? "text-studio-terracotta"
+                        : "text-studio-slate hover:text-studio-terracotta hover:bg-studio-linen-dark/60"
+                    }`}
+                  >
+                    <span>{item.title}</span>
+                    <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+                  </Link>
 
-                {/* Dropdown Menu */}
-                {activeDropdown === item.title && (
-                  <div className="absolute top-full left-0 w-64 pt-2 animate-in fade-in slide-in-from-top-1 duration-150">
-                    <div className="bg-white rounded-2xl shadow-xl border border-[#EAE3D6] p-2 space-y-1">
-                      {item.dropdown.map((sub) => (
-                        <Link
-                          key={sub.label}
-                          href={sub.href}
-                          target={sub.external ? "_blank" : undefined}
-                          className="block p-2.5 rounded-xl hover:bg-[#FAF7F2] transition group"
-                        >
-                          <div className="text-xs font-bold text-[#1E2421] group-hover:text-[#C86D51] transition">
-                            {sub.label}
-                          </div>
-                          <div className="text-[11px] text-stone-500 mt-0.5 line-clamp-1">
-                            {sub.desc}
-                          </div>
-                        </Link>
-                      ))}
+                  {activeDropdown === item.title && (
+                    <div className="absolute top-full left-0 w-64 pt-2 studio-drop-in">
+                      <div className="bg-white rounded-studio-lg shadow-studio-lg border border-studio-linen-border p-2 space-y-1">
+                        {item.dropdown.map((sub) => (
+                          <Link
+                            key={sub.label}
+                            href={sub.href}
+                            target={sub.external ? "_blank" : undefined}
+                            rel={sub.external ? "noreferrer" : undefined}
+                            className="block p-2.5 rounded-studio-md hover:bg-studio-linen transition-colors duration-fast group"
+                          >
+                            <div className="text-xs font-semibold text-studio-slate group-hover:text-studio-terracotta transition-colors duration-fast">
+                              {sub.label}
+                            </div>
+                            <div className="text-[11px] text-studio-slate-light mt-0.5 line-clamp-1">
+                              {sub.desc}
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </nav>
+                  )}
+                </div>
+              ))}
+            </nav>
 
-          {/* 3. PROMINENT "BOOK NOW" & MEMBER PORTAL */}
-          <div className="hidden sm:flex items-center gap-3">
+            {/* 3. DESKTOP ACTIONS (>= 1024px) */}
+            <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+              {user && (
+                <Link
+                  href="/dashboard"
+                  className="min-h-[44px] flex items-center gap-1.5 px-3 py-2 rounded-studio-md text-xs font-semibold text-studio-slate hover:bg-studio-linen-dark/60 transition-colors duration-fast whitespace-nowrap"
+                >
+                  <User className="w-4 h-4 text-studio-sage shrink-0" />
+                  <span className="max-w-[120px] truncate">{user.displayName || "Member"}</span>
+                </Link>
+              )}
+
+              <Link
+                href="/book"
+                className="min-h-[44px] px-5 py-2.5 bg-studio-terracotta hover:bg-studio-terracotta-hover text-white text-xs font-bold uppercase tracking-wider rounded-studio-md shadow-studio-xs flex items-center gap-2 whitespace-nowrap transition-transform duration-fast ease-studio-out active:scale-[0.98]"
+              >
+                <Calendar className="w-4 h-4 shrink-0" />
+                <span>Book Now</span>
+              </Link>
+            </div>
+
+            {/* 4. MOBILE & TABLET ACTIONS (< 1024px — fixes 640-1023px blackout) */}
+            <div className="flex lg:hidden items-center gap-2 shrink-0">
+              <Link
+                href="/book"
+                className="min-h-[44px] px-3.5 sm:px-4 py-2 bg-studio-terracotta hover:bg-studio-terracotta-hover text-white text-xs font-bold uppercase tracking-wider rounded-studio-md shadow-studio-xs flex items-center justify-center whitespace-nowrap transition-transform duration-fast active:scale-[0.98]"
+              >
+                Book Now
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open navigation menu"
+                aria-expanded={mobileOpen}
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-studio-slate hover:bg-studio-linen-dark/70 rounded-studio-md transition-colors duration-fast"
+              >
+                <MenuIcon className="w-6 h-6" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Slide-in Mobile & Tablet Navigation Drawer (not full-screen, swipe & tap-outside to close, scroll locked) */}
+      <Drawer
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        side="right"
+        title="THE AM:PM STUDIO"
+        subtitle="Koregaon Park • Yoga & Café"
+        footer={
+          <div className="flex flex-col gap-2.5">
+            <Link
+              href="/book"
+              className="min-h-[44px] w-full flex items-center justify-center gap-2 bg-studio-terracotta hover:bg-studio-terracotta-hover text-white text-xs font-bold uppercase tracking-wider rounded-studio-md shadow-studio-xs transition-transform duration-fast active:scale-[0.98]"
+            >
+              <Calendar className="w-4 h-4" />
+              <span>Book Now • Reserve Mat</span>
+            </Link>
             {user ? (
               <Link
                 href="/dashboard"
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:bg-stone-100 transition"
+                className="min-h-[44px] w-full flex items-center justify-center gap-2 bg-white border border-studio-linen-border text-studio-slate text-xs font-semibold rounded-studio-md hover:bg-studio-linen transition-colors duration-fast"
               >
-                <User className="w-4 h-4 text-[#657E6B]" />
-                <span>{user.displayName || "Member"}</span>
+                <User className="w-4 h-4 text-studio-sage" />
+                <span>Member Dashboard</span>
               </Link>
             ) : (
               <Link
                 href="/login"
-                className="text-xs font-semibold text-stone-700 hover:text-[#C86D51] px-3 py-2 transition"
+                className="min-h-[44px] w-full flex items-center justify-center bg-white border border-studio-linen-border text-studio-slate text-xs font-semibold rounded-studio-md hover:bg-studio-linen transition-colors duration-fast"
               >
-                Sign In
+                Member Login
               </Link>
             )}
-
-            {/* FIRST & MOST PROMINENT CTA */}
-            <Link
-              href="/book"
-              className="px-5 py-2.5 bg-[#C86D51] hover:bg-[#B65A3E] text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-sm hover:shadow-md flex items-center gap-2 transform active:scale-95 transition"
-            >
-              <Calendar className="w-4 h-4" />
-              <span>Book Now</span>
-            </Link>
           </div>
-
-          {/* Mobile hamburger */}
-          <div className="flex sm:hidden items-center gap-2">
-            <Link
-              href="/book"
-              className="px-3.5 py-2 bg-[#C86D51] text-white text-xs font-bold uppercase tracking-wider rounded-lg shadow-sm"
-            >
-              Book Now
-            </Link>
-            <button
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="p-2 text-stone-700 hover:text-black rounded-lg"
-            >
-              {mobileOpen ? <X className="w-6 h-6" /> : <MenuIcon className="w-6 h-6" />}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Menu Drawer */}
-      {mobileOpen && (
-        <div className="lg:hidden border-t border-[#EAE3D6] bg-white p-4 space-y-4 animate-in slide-in-from-top-2">
-          <div className="space-y-1">
-            {navLinks.map((item) => (
-              <div key={item.title} className="py-2 border-b border-stone-100">
+        }
+      >
+        <nav aria-label="Mobile navigation" className="divide-y divide-studio-linen-border/70">
+          {NAV_LINKS.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <div key={item.title} className="py-2">
                 <Link
                   href={item.href}
-                  className="font-bold text-sm text-[#1E2421] block mb-2"
+                  className={`min-h-[44px] flex items-center justify-between px-2 rounded-studio-sm font-semibold text-base transition-colors duration-fast ${
+                    isActive
+                      ? "text-studio-terracotta bg-studio-terracotta-light/60"
+                      : "text-studio-slate hover:text-studio-terracotta hover:bg-studio-linen"
+                  }`}
                 >
-                  {item.title}
+                  <span>{item.title}</span>
                 </Link>
-                <div className="pl-3 space-y-2">
+                <div className="pl-3 mt-0.5 space-y-0.5">
                   {item.dropdown.map((sub) => (
                     <Link
                       key={sub.label}
                       href={sub.href}
-                      className="block text-xs text-stone-600 hover:text-[#C86D51]"
+                      className="min-h-[44px] flex items-center px-2 text-sm text-studio-slate-light hover:text-studio-terracotta rounded-studio-sm transition-colors duration-fast"
                     >
                       {sub.label}
                     </Link>
                   ))}
                 </div>
               </div>
-            ))}
-          </div>
-
-          <div className="pt-2 flex flex-col gap-2">
-            {user ? (
-              <Link
-                href="/dashboard"
-                className="w-full py-2.5 text-center text-xs font-semibold bg-stone-100 rounded-xl"
-              >
-                Go to Member Dashboard
-              </Link>
-            ) : (
-              <Link
-                href="/login"
-                className="w-full py-2.5 text-center text-xs font-semibold border border-stone-200 rounded-xl"
-              >
-                Sign In
-              </Link>
-            )}
+            );
+          })}
+          <div className="py-2">
             <Link
-              href="/book"
-              className="w-full py-3 text-center text-xs font-bold uppercase tracking-wider bg-[#C86D51] text-white rounded-xl shadow-sm"
+              href="/packs"
+              className="min-h-[44px] flex items-center px-2 rounded-studio-sm font-semibold text-base text-studio-slate hover:text-studio-terracotta hover:bg-studio-linen transition-colors duration-fast"
             >
-              Reserve A Spot (Book Now)
+              Class Packs &amp; Pricing
             </Link>
           </div>
-        </div>
-      )}
-    </header>
+        </nav>
+      </Drawer>
+    </>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useToast } from "@/components/ui/Toast";
 import {
   ChefHat,
   Clock,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 
 export default function KitchenDisplaySystemPage() {
+  const { toast } = useToast();
   const [station, setStation] = useState<string>("all");
   const [kots, setKots] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -57,7 +59,7 @@ export default function KitchenDisplaySystemPage() {
         );
       }
     } catch (e) {
-      alert("Failed to toggle 86 status");
+      toast("Failed to toggle 86 status", "error");
     }
   }
 
@@ -119,17 +121,20 @@ export default function KitchenDisplaySystemPage() {
       const data = await res.json();
       if (data.success) {
         if (action === "reject" && data.refundDetails) {
-          alert(`Order rejected. Pro-rata refund of Rs. ${(data.refundDetails.refundGrossPaise / 100).toFixed(2)} processed via Razorpay. Credit Note ${data.refundDetails.creditNoteNumber} generated.`);
+          toast(
+            `Order rejected. Pro-rata refund of Rs. ${(data.refundDetails.refundGrossPaise / 100).toFixed(2)} processed. Credit Note ${data.refundDetails.creditNoteNumber} generated.`,
+            "info"
+          );
         }
         if (data.tableReopened) {
-          alert("All items delivered! Table has been automatically reopened for new guests.");
+          toast("All items delivered! Table has been automatically reopened for new guests.", "success");
         }
         await fetchKots();
       } else {
-        alert(data.error || "Action failed");
+        toast(data.error || "Action failed", "error");
       }
     } catch (e: any) {
-      alert(e.message || "Network error");
+      toast(e.message || "Network error", "error");
     } finally {
       setActionInProgress(null);
       setRejectingKotId(null);
@@ -420,8 +425,8 @@ export default function KitchenDisplaySystemPage() {
 
       {/* Reject Modal */}
       {rejectingKotId && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <div className="bg-stone-900 border border-stone-800 rounded-2xl max-w-sm w-full p-5 space-y-4">
+        <div className="fixed inset-0 z-modal bg-black/75 flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-stone-900 border border-stone-800 rounded-studio-xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-5 space-y-4 studio-pop-in">
             <h3 className="font-serif text-base font-semibold text-white">
               Reject Station Ticket
             </h3>

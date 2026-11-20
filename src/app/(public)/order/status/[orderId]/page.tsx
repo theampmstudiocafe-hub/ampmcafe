@@ -4,8 +4,10 @@ import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, Clock, Utensils, Download, Send, AlertTriangle, ArrowRight, RefreshCw, ChefHat, CheckCheck, PlusCircle } from "lucide-react";
+import { useToast } from "@/components/ui/Toast";
 
 export default function OrderStatusPage() {
+  const { toast } = useToast();
   const params = useParams();
   const orderId = params?.orderId as string;
 
@@ -92,8 +94,10 @@ export default function OrderStatusPage() {
         </div>
 
         <button
+          type="button"
           onClick={() => fetchStatus(true)}
-          className="p-2 rounded-xl bg-stone-900 border border-stone-800 text-stone-400 hover:text-white"
+          aria-label="Refresh order status"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-studio-md bg-stone-900 border border-stone-800 text-stone-300 hover:text-white transition-colors duration-fast"
         >
           <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin text-amber-400" : ""}`} />
         </button>
@@ -162,8 +166,9 @@ export default function OrderStatusPage() {
             </p>
           </div>
           <button
-            onClick={() => alert(`Downloading Tax Invoice ${order?.invoiceNumber || "AMPM/26-27/0101"} (PDF)...`)}
-            className="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-medium flex items-center gap-1.5 transition"
+            type="button"
+            onClick={() => toast(`Preparing Tax Invoice ${order?.invoiceNumber || "AMPM/26-27/0101"} (PDF)...`, "info")}
+            className="min-h-[44px] px-4 py-2 rounded-studio-sm bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold flex items-center gap-1.5 transition-colors duration-fast"
           >
             <Download className="w-3.5 h-3.5 text-amber-400" />
             <span>PDF</span>

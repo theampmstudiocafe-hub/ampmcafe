@@ -72,18 +72,20 @@ export function OfflineSyncTray() {
 
   return (
     <>
-      {/* Floating Status Pill */}
-      <div className="fixed bottom-4 right-4 z-50">
+      {/* Floating Status Pill (positioned above mobile bottom tabs) */}
+      <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] right-3 md:bottom-4 md:right-4 z-sticky">
         <button
+          type="button"
           onClick={handleOpen}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold shadow-lg border transition-all ${
+          aria-label="Open Offline Sync Status"
+          className={`min-h-[44px] flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold shadow-studio-md border transition-colors duration-fast ${
             connection === "offline"
               ? "bg-rose-950 text-rose-200 border-rose-800 hover:bg-rose-900"
               : conflictCount > 0
               ? "bg-amber-950 text-amber-200 border-amber-800 hover:bg-amber-900"
               : pendingCount > 0
               ? "bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100"
-              : "bg-stone-900 text-stone-200 border-stone-700 hover:bg-stone-800"
+              : "bg-studio-slate-dark text-stone-200 border-stone-700 hover:bg-stone-800"
           }`}
         >
           {connection === "offline" ? (
@@ -118,21 +120,32 @@ export function OfflineSyncTray() {
 
       {/* Sync Tray Drawer Modal */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-sm flex justify-end animate-fade-in">
-          <div className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between border-l border-stone-200">
+        <div
+          className="fixed inset-0 z-drawer bg-stone-950/50 backdrop-blur-[2px] flex justify-end studio-fade-in"
+          onClick={() => setIsOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Offline Sync and Conflicts"
+            onClick={(e) => e.stopPropagation()}
+            className="w-[min(92vw,420px)] max-w-md bg-white h-dvh pb-safe shadow-studio-lg flex flex-col justify-between border-l border-stone-200 studio-slide-right"
+          >
             {/* Header */}
             <div className="p-5 border-b border-stone-200 flex items-center justify-between">
               <div>
                 <h3 className="font-serif text-lg font-semibold text-stone-900">
-                  Offline Sync & Conflicts
+                  Offline Sync &amp; Conflicts
                 </h3>
                 <p className="text-xs text-stone-500 mt-0.5">
                   Pure IndexedDB Queue • Health-Checked
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+                aria-label="Close Offline Sync Tray"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-studio-md text-stone-500 hover:text-stone-800 hover:bg-stone-100 transition-colors duration-fast"
               >
                 <X className="w-5 h-5" />
               </button>

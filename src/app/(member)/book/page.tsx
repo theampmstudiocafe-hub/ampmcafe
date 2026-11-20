@@ -16,6 +16,9 @@ import {
   CreditCard,
   X,
 } from "lucide-react";
+import { ScheduleSkeleton } from "@/components/ui/Skeleton";
+import { Modal } from "@/components/ui/Modal";
+import { Button } from "@/components/ui/Button";
 
 interface Session {
   id: string;
@@ -48,6 +51,7 @@ export default function BookClassPage() {
   const [loading, setLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [selectedSession, setSelectedSession] = useState<Session | null>(null);
+  const [highlightedSession, setHighlightedSession] = useState<Session | null>(null);
   const [bookingMode, setBookingMode] = useState<"trial" | "pack_credit">("pack_credit");
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
@@ -150,45 +154,45 @@ export default function BookClassPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F9F6F0] py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-dvh bg-studio-linen py-8 sm:py-10 px-4 sm:px-6 lg:px-8 pb-28 sm:pb-12">
       <div className="max-w-5xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4 pb-6 border-b border-[#EAE3D6]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-7 gap-4 pb-5 border-b border-studio-linen-border">
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs uppercase tracking-widest font-semibold text-[#657E6B] bg-[#EFF4F0] px-3 py-1 rounded-full">
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <span className="shala-badge bg-studio-sage-light text-studio-sage">
                 Interactive Schedule
               </span>
-              <span className="text-xs text-stone-500 font-medium">Main Shala • Pune</span>
+              <span className="text-xs text-studio-slate-light font-medium">Main Shala • Pune</span>
             </div>
-            <h1 className="text-3xl font-serif font-bold text-[#1E2421]">
+            <h1 className="text-fluid-h1 font-serif font-bold text-studio-slate">
               Reserve Your Practice Spot
             </h1>
-            <p className="text-sm text-stone-600 mt-1">
+            <p className="text-sm text-studio-slate-light mt-1">
               Select your preferred day, explore our teachers, and confirm your mat.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             {userData.authenticated ? (
-              <div className="flex items-center gap-3 bg-white border border-[#EAE3D6] px-4 py-2.5 rounded-xl shadow-sm">
+              <div className="flex items-center gap-3 bg-white border border-studio-linen-border px-4 py-2 rounded-studio-md shadow-studio-xs">
                 <div className="text-right">
-                  <div className="text-xs text-stone-500">Available Credits</div>
-                  <div className="text-base font-bold text-[#C86D51]">
+                  <div className="text-xs text-studio-slate-light">Available Credits</div>
+                  <div className="text-base font-bold text-studio-terracotta">
                     {userData.totalCredits || 0} Credits
                   </div>
                 </div>
                 <Link
                   href="/packs"
-                  className="text-xs font-semibold bg-[#C86D51] text-white px-3 py-2 rounded-lg hover:bg-[#B65A3E] transition"
+                  className="min-h-[44px] inline-flex items-center text-xs font-semibold bg-studio-terracotta text-white px-4 py-2 rounded-studio-sm hover:bg-studio-terracotta-hover transition-colors duration-fast"
                 >
                   Buy Packs
                 </Link>
               </div>
             ) : (
               <Link
-                href="/login"
-                className="text-xs font-semibold bg-white border border-[#EAE3D6] text-stone-700 px-4 py-2.5 rounded-xl shadow-sm hover:border-[#C86D51] transition"
+                href="/login?redirect=/book"
+                className="min-h-[44px] inline-flex items-center text-xs font-semibold bg-white border border-studio-linen-border text-studio-slate px-4 py-2.5 rounded-studio-md shadow-studio-xs hover:border-studio-terracotta transition-colors duration-fast"
               >
                 Sign in to book
               </Link>
@@ -196,283 +200,354 @@ export default function BookClassPage() {
           </div>
         </div>
 
-        {/* Date Selector Tabs */}
-        {availableDates.length > 0 && (
-          <div className="flex gap-2 overflow-x-auto pb-4 mb-6 scrollbar-none">
-            {availableDates.map((dateStr) => {
-              const d = new Date(dateStr);
-              const isSelected = selectedDate === dateStr;
-              const dayName = d.toLocaleDateString("en-IN", { weekday: "short" });
-              const monthDay = d.toLocaleDateString("en-IN", { month: "short", day: "numeric" });
-
-              return (
-                <button
-                  key={dateStr}
-                  onClick={() => setSelectedDate(dateStr)}
-                  className={`flex flex-col items-center min-w-[90px] py-3 px-4 rounded-xl border transition ${
-                    isSelected
-                      ? "bg-[#C86D51] border-[#C86D51] text-white shadow-sm"
-                      : "bg-white border-[#EAE3D6] text-stone-700 hover:border-[#C86D51]/50"
-                  }`}
-                >
-                  <span className={`text-xs font-medium uppercase ${isSelected ? "text-white/80" : "text-stone-400"}`}>
-                    {dayName}
-                  </span>
-                  <span className="text-sm font-bold mt-0.5">{monthDay}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Sessions Grid */}
+        {/* Date Selector Tabs & Sessions (skeleton reserves space for < 0.1 CLS) */}
         {loading ? (
-          <div className="py-20 flex flex-col items-center justify-center text-stone-400">
-            <Loader2 className="w-8 h-8 animate-spin mb-3 text-[#C86D51]" />
-            <p className="text-sm">Loading studio schedule...</p>
-          </div>
-        ) : filteredSessions.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-[#EAE3D6] p-12 text-center text-stone-500">
-            <Calendar className="w-10 h-10 mx-auto text-stone-300 mb-3" />
-            <p className="text-base font-medium text-stone-700">No sessions scheduled on this date.</p>
-            <p className="text-xs text-stone-400 mt-1">Please select another date above.</p>
-          </div>
+          <ScheduleSkeleton />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredSessions.map((session) => {
-              const startTime = new Date(session.start_time).toLocaleTimeString("en-IN", {
-                timeZone: "Asia/Kolkata",
-                hour: "2-digit",
-                minute: "2-digit",
-              });
-              const endTime = new Date(session.end_time).toLocaleTimeString("en-IN", {
-                timeZone: "Asia/Kolkata",
-                hour: "2-digit",
-                minute: "2-digit",
-              });
+          <>
+            {availableDates.length > 0 && (
+              <div className="flex gap-2 overflow-x-auto pb-3 mb-5 no-scrollbar">
+                {availableDates.map((dateStr) => {
+                  const d = new Date(dateStr);
+                  const isSelected = selectedDate === dateStr;
+                  const dayName = d.toLocaleDateString("en-IN", { weekday: "short" });
+                  const monthDay = d.toLocaleDateString("en-IN", { month: "short", day: "numeric" });
 
-              return (
-                <div
-                  key={session.id}
-                  className="bg-white rounded-2xl border border-[#EAE3D6] p-5 hover:border-[#C86D51]/60 transition shadow-sm flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-3 mb-3">
+                  return (
+                    <button
+                      type="button"
+                      key={dateStr}
+                      onClick={() => {
+                        setSelectedDate(dateStr);
+                        setHighlightedSession(null);
+                      }}
+                      className={`min-h-[60px] flex flex-col items-center justify-center min-w-[92px] py-2.5 px-4 rounded-studio-md border transition-colors duration-fast shrink-0 ${
+                        isSelected
+                          ? "bg-studio-terracotta border-studio-terracotta text-white shadow-studio-xs"
+                          : "bg-white border-studio-linen-border text-studio-slate hover:border-studio-terracotta/50"
+                      }`}
+                    >
+                      <span className={`text-xs font-semibold uppercase ${isSelected ? "text-white/90" : "text-studio-slate-light"}`}>
+                        {dayName}
+                      </span>
+                      <span className="text-sm font-bold mt-0.5">{monthDay}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {filteredSessions.length === 0 ? (
+              <div className="bg-white rounded-studio-xl border border-studio-linen-border p-12 text-center text-studio-slate-light">
+                <Calendar className="w-10 h-10 mx-auto text-stone-300 mb-3" />
+                <p className="text-base font-semibold text-studio-slate">No sessions scheduled on this date.</p>
+                <p className="text-xs mt-1">Please select another date above.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {filteredSessions.map((session) => {
+                  const startTime = new Date(session.start_time).toLocaleTimeString("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  });
+                  const endTime = new Date(session.end_time).toLocaleTimeString("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  });
+                  const isPicked = highlightedSession?.id === session.id;
+
+                  return (
+                    <div
+                      key={session.id}
+                      onClick={() => {
+                        if (!session.isFull) setHighlightedSession(session);
+                      }}
+                      className={`bg-white rounded-studio-xl border p-5 transition-colors duration-fast shadow-studio-xs flex flex-col justify-between ${
+                        isPicked
+                          ? "border-studio-terracotta ring-2 ring-studio-terracotta/20"
+                          : "border-studio-linen-border hover:border-studio-terracotta/60"
+                      }`}
+                    >
                       <div>
-                        <span
-                          className="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5"
-                          style={{
-                            backgroundColor: `${session.class_types.color_hex}15`,
-                            color: session.class_types.color_hex,
-                          }}
-                        >
-                          {session.class_types.name}
-                        </span>
-                        <h3 className="text-lg font-bold text-[#1E2421]">
-                          {session.class_types.name}
-                        </h3>
+                        <div className="flex items-start justify-between gap-3 mb-3">
+                          <div>
+                            <span
+                              className="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5"
+                              style={{
+                                backgroundColor: `${session.class_types.color_hex}18`,
+                                color: session.class_types.color_hex,
+                              }}
+                            >
+                              {session.class_types.duration_minutes} mins
+                            </span>
+                            <h2 className="text-lg font-serif font-bold text-studio-slate">
+                              {session.class_types.name}
+                            </h2>
+                          </div>
+
+                          <div
+                            className={`text-xs font-semibold px-2.5 py-1 rounded-full shrink-0 ${
+                              session.isFull
+                                ? "bg-red-50 text-red-700 border border-red-200"
+                                : session.spotsRemaining <= 3
+                                ? "bg-amber-50 text-amber-800 border border-amber-200"
+                                : "bg-studio-sage-light text-studio-sage border border-studio-sage/25"
+                            }`}
+                          >
+                            {session.isFull ? "Full" : `${session.spotsRemaining} spots left`}
+                          </div>
+                        </div>
+
+                        <p className="text-xs text-studio-slate-light line-clamp-2 mb-4">
+                          {session.class_types.description}
+                        </p>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-studio-slate mb-5">
+                          <div className="flex items-center gap-1.5">
+                            <Clock className="w-3.5 h-3.5 text-studio-terracotta shrink-0" />
+                            <span>
+                              {startTime} – {endTime}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <User className="w-3.5 h-3.5 text-studio-sage shrink-0" />
+                            <span>{session.trainers.name}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 sm:col-span-2">
+                            <MapPin className="w-3.5 h-3.5 text-stone-500 shrink-0" />
+                            <span>{session.room}</span>
+                          </div>
+                        </div>
                       </div>
 
-                      <div
-                        className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                      <button
+                        type="button"
+                        disabled={session.isFull}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setHighlightedSession(session);
+                          setSelectedSession(session);
+                          setBookingError(null);
+                          setBookingSuccess(null);
+                        }}
+                        className={`min-h-[44px] w-full py-2.5 rounded-studio-md font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-transform duration-fast active:scale-[0.98] ${
                           session.isFull
-                            ? "bg-red-50 text-red-700 border border-red-200"
-                            : session.spotsRemaining <= 3
-                            ? "bg-amber-50 text-amber-800 border border-amber-200"
-                            : "bg-[#EFF4F0] text-[#657E6B] border border-[#657E6B]/30"
+                            ? "bg-stone-100 text-stone-500 cursor-not-allowed"
+                            : "bg-studio-terracotta hover:bg-studio-terracotta-hover text-white shadow-studio-xs"
                         }`}
                       >
-                        {session.isFull ? "Full" : `${session.spotsRemaining} spots left`}
-                      </div>
+                        <span>{session.isFull ? "Class Full" : "Book Spot"}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
                     </div>
+                  );
+                })}
+              </div>
+            )}
+          </>
+        )}
 
-                    <p className="text-xs text-stone-600 line-clamp-2 mb-4">
-                      {session.class_types.description}
-                    </p>
-
-                    <div className="grid grid-cols-2 gap-2 text-xs text-stone-600 mb-5">
-                      <div className="flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-[#C86D51]" />
-                        <span>
-                          {startTime} - {endTime} ({session.class_types.duration_minutes}m)
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <User className="w-3.5 h-3.5 text-[#657E6B]" />
-                        <span>{session.trainers.name}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-stone-400" />
-                        <span>{session.room}</span>
-                      </div>
+        {/* Sticky Mobile Quick-Book Bar */}
+        {!loading && (highlightedSession || filteredSessions.find((s) => !s.isFull)) && (
+          <div className="sm:hidden fixed bottom-0 inset-x-0 z-sticky bg-white/95 backdrop-blur-md border-t border-studio-linen-border px-4 py-3 pb-safe shadow-studio-lg">
+            {(() => {
+              const target = highlightedSession || filteredSessions.find((s) => !s.isFull)!;
+              const t = new Date(target.start_time).toLocaleTimeString("en-IN", {
+                timeZone: "Asia/Kolkata",
+                hour: "2-digit",
+                minute: "2-digit",
+              });
+              return (
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-studio-slate truncate">
+                      {target.class_types.name}
+                    </div>
+                    <div className="text-[11px] text-studio-slate-light truncate">
+                      {t} • {target.trainers.name}
                     </div>
                   </div>
-
                   <button
-                    disabled={session.isFull}
+                    type="button"
                     onClick={() => {
-                      setSelectedSession(session);
+                      setSelectedSession(target);
                       setBookingError(null);
                       setBookingSuccess(null);
                     }}
-                    className={`w-full py-2.5 rounded-xl font-medium text-xs flex items-center justify-center gap-2 transition ${
-                      session.isFull
-                        ? "bg-stone-100 text-stone-400 cursor-not-allowed"
-                        : "bg-[#C86D51] hover:bg-[#B65A3E] text-white shadow-sm"
-                    }`}
+                    className="min-h-[44px] px-5 bg-studio-terracotta hover:bg-studio-terracotta-hover text-white text-xs font-bold uppercase tracking-wider rounded-studio-md shrink-0 transition-transform duration-fast active:scale-[0.98]"
                   >
-                    <span>{session.isFull ? "Join Waitlist" : "Book Spot"}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    Reserve
                   </button>
                 </div>
               );
-            })}
+            })()}
           </div>
         )}
 
-        {/* Booking Modal */}
-        {selectedSession && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in">
-            <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-[#EAE3D6] p-6 relative">
-              <button
-                onClick={() => setSelectedSession(null)}
-                className="absolute right-4 top-4 text-stone-400 hover:text-stone-700 p-1 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
-
-              {bookingSuccess ? (
-                <div className="text-center py-6">
-                  <div className="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <CheckCircle2 className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-xl font-serif font-bold text-[#1E2421] mb-2">
-                    Spot Confirmed!
-                  </h3>
-                  <p className="text-sm text-stone-600 mb-6">
-                    {bookingSuccess.message} A confirmation has been sent to your email.
-                  </p>
-                  <div className="bg-[#FAF7F2] border border-[#EAE3D6] p-4 rounded-xl text-left text-xs space-y-1.5 mb-6">
-                    <div><strong>Class:</strong> {bookingSuccess.sessionDetails?.className}</div>
-                    <div><strong>Teacher:</strong> {bookingSuccess.sessionDetails?.trainerName}</div>
-                    <div><strong>Time:</strong> {bookingSuccess.sessionDetails?.formattedDate}</div>
-                    <div><strong>Location:</strong> {bookingSuccess.sessionDetails?.room}</div>
-                  </div>
-                  <div className="flex gap-3">
-                    <Link
-                      href="/dashboard"
-                      className="flex-1 py-2.5 bg-[#C86D51] text-white rounded-xl text-xs font-semibold hover:bg-[#B65A3E] transition"
-                    >
-                      View in Dashboard
-                    </Link>
-                    <button
-                      onClick={() => setSelectedSession(null)}
-                      className="flex-1 py-2.5 bg-stone-100 text-stone-700 rounded-xl text-xs font-semibold hover:bg-stone-200 transition"
-                    >
-                      Book Another
-                    </button>
-                  </div>
+        {/* Accessible Booking Modal (max-h-90dvh, scroll locked, Escape & backdrop close) */}
+        <Modal
+          open={Boolean(selectedSession)}
+          onClose={() => setSelectedSession(null)}
+          title="Confirm Class Booking"
+        >
+          {selectedSession && (
+            bookingSuccess ? (
+              <div className="text-center py-4">
+                <div className="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <CheckCircle2 className="w-8 h-8" />
                 </div>
-              ) : (
-                <div>
-                  <h3 className="text-xl font-serif font-bold text-[#1E2421] mb-1">
-                    Confirm Class Booking
-                  </h3>
-                  <p className="text-xs text-stone-500 mb-5">
-                    {selectedSession.class_types.name} with {selectedSession.trainers.name}
-                  </p>
+                <h3 className="text-xl font-serif font-bold text-studio-slate mb-2">
+                  Spot Confirmed!
+                </h3>
+                <p className="text-sm text-studio-slate-light mb-5">
+                  {bookingSuccess.message} A confirmation has been sent to your email.
+                </p>
+                <div className="bg-studio-linen border border-studio-linen-border p-4 rounded-studio-md text-left text-xs space-y-1.5 mb-5">
+                  <div><strong>Class:</strong> {bookingSuccess.sessionDetails?.className}</div>
+                  <div><strong>Teacher:</strong> {bookingSuccess.sessionDetails?.trainerName}</div>
+                  <div><strong>Time:</strong> {bookingSuccess.sessionDetails?.formattedDate}</div>
+                  <div><strong>Location:</strong> {bookingSuccess.sessionDetails?.room}</div>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <Link
+                    href="/dashboard"
+                    className="min-h-[44px] flex-1 flex items-center justify-center bg-studio-terracotta text-white rounded-studio-md text-xs font-semibold hover:bg-studio-terracotta-hover transition-colors duration-fast"
+                  >
+                    View in Dashboard
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSession(null)}
+                    className="min-h-[44px] flex-1 bg-studio-linen text-studio-slate rounded-studio-md text-xs font-semibold hover:bg-studio-linen-dark transition-colors duration-fast"
+                  >
+                    Book Another
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <h3 className="text-xl font-serif font-bold text-studio-slate pr-10 mb-1">
+                  Confirm Class Booking
+                </h3>
+                <p className="text-xs text-studio-slate-light mb-5">
+                  {selectedSession.class_types.name} with {selectedSession.trainers.name}
+                </p>
 
-                  {bookingError && (
-                    <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2 text-xs text-red-700">
-                      <AlertCircle className="w-4 h-4 shrink-0" />
-                      <span>{bookingError}</span>
+                {!userData.authenticated ? (
+                  <div className="space-y-4">
+                    <div className="p-4 rounded-studio-md bg-studio-linen border border-studio-linen-border text-sm text-studio-slate space-y-1">
+                      <p className="font-semibold">Sign in to reserve your mat</p>
+                      <p className="text-xs text-studio-slate-light">
+                        New members receive 1 complimentary trial class after signing up.
+                      </p>
                     </div>
-                  )}
+                    <div className="flex flex-col gap-2.5">
+                      <Link
+                        href="/login?redirect=/book"
+                        className="min-h-[44px] w-full flex items-center justify-center gap-2 bg-studio-terracotta hover:bg-studio-terracotta-hover text-white font-semibold rounded-studio-md text-sm"
+                      >
+                        <span>Sign In to Continue</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </Link>
+                      <Link
+                        href="/signup"
+                        className="min-h-[44px] w-full flex items-center justify-center bg-white border border-studio-linen-border text-studio-slate font-semibold rounded-studio-md text-sm hover:bg-studio-linen"
+                      >
+                        Create Account (Free Trial)
+                      </Link>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {bookingError && (
+                      <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-studio-sm flex items-center gap-2 text-xs text-red-700">
+                        <AlertCircle className="w-4 h-4 shrink-0" />
+                        <span>{bookingError}</span>
+                      </div>
+                    )}
 
-                  <div className="space-y-3 mb-6">
-                    {!userData.hasUsedTrial && (
+                    <div className="space-y-3 mb-5">
+                      {!userData.hasUsedTrial && (
+                        <label
+                          className={`min-h-[56px] flex items-start gap-3 p-3.5 rounded-studio-md border cursor-pointer transition-colors duration-fast ${
+                            bookingMode === "trial"
+                              ? "bg-studio-terracotta-light border-studio-terracotta text-studio-terracotta"
+                              : "bg-studio-linen border-studio-linen-border text-studio-slate"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="option"
+                            checked={bookingMode === "trial"}
+                            onChange={() => setBookingMode("trial")}
+                            className="mt-1 text-studio-terracotta focus:ring-studio-terracotta"
+                          />
+                          <div className="text-xs">
+                            <div className="font-bold flex items-center gap-1.5">
+                              <span>Use Complimentary Free Trial</span>
+                              <span className="text-[10px] bg-studio-terracotta text-white px-2 py-0.5 rounded-full uppercase">
+                                ₹0
+                              </span>
+                            </div>
+                            <p className="text-studio-slate-light mt-0.5">
+                              First-time member benefit (1 per person).
+                            </p>
+                          </div>
+                        </label>
+                      )}
+
                       <label
-                        className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
-                          bookingMode === "trial"
-                            ? "bg-[#F7ECE8] border-[#C86D51] text-[#C86D51]"
-                            : "bg-[#FAF7F2] border-[#EAE3D6] text-stone-700"
+                        className={`min-h-[56px] flex items-start gap-3 p-3.5 rounded-studio-md border cursor-pointer transition-colors duration-fast ${
+                          bookingMode === "pack_credit"
+                            ? "bg-studio-sage-light border-studio-sage text-studio-sage"
+                            : "bg-studio-linen border-studio-linen-border text-studio-slate"
                         }`}
                       >
                         <input
                           type="radio"
                           name="option"
-                          checked={bookingMode === "trial"}
-                          onChange={() => setBookingMode("trial")}
-                          className="mt-0.5 text-[#C86D51] focus:ring-[#C86D51]"
+                          checked={bookingMode === "pack_credit"}
+                          onChange={() => setBookingMode("pack_credit")}
+                          className="mt-1 text-studio-sage focus:ring-studio-sage"
                         />
                         <div className="text-xs">
                           <div className="font-bold flex items-center gap-1.5">
-                            <span>Use Complimentary Free Trial</span>
-                            <span className="text-[10px] bg-[#C86D51] text-white px-2 py-0.5 rounded-full uppercase">
-                              ₹0
+                            <span>Use Class Pack Credit (1 Credit)</span>
+                            <span className="text-[10px] bg-studio-sage text-white px-2 py-0.5 rounded-full">
+                              Balance: {userData.totalCredits || 0}
                             </span>
                           </div>
-                          <p className="text-stone-500 mt-0.5">
-                            First-time member benefit (1 per person).
+                          <p className="text-studio-slate-light mt-0.5">
+                            Deducted from your active pack balance.
                           </p>
                         </div>
                       </label>
-                    )}
+                    </div>
 
-                    <label
-                      className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
-                        bookingMode === "pack_credit"
-                          ? "bg-[#EFF4F0] border-[#657E6B] text-[#657E6B]"
-                          : "bg-[#FAF7F2] border-[#EAE3D6] text-stone-700"
-                      }`}
+                    <div className="flex items-center gap-2 text-xs text-studio-slate-light mb-5 bg-studio-linen p-3 rounded-studio-sm border border-studio-linen-border">
+                      <ShieldCheck className="w-4 h-4 text-studio-sage shrink-0" />
+                      <span>
+                        Full credit refund if cancelled at least 12 hours prior to start time.
+                      </span>
+                    </div>
+
+                    <Button
+                      type="button"
+                      onClick={handleBook}
+                      loading={bookingLoading}
+                      fullWidth
                     >
-                      <input
-                        type="radio"
-                        name="option"
-                        checked={bookingMode === "pack_credit"}
-                        onChange={() => setBookingMode("pack_credit")}
-                        className="mt-0.5 text-[#657E6B] focus:ring-[#657E6B]"
-                      />
-                      <div className="text-xs">
-                        <div className="font-bold flex items-center gap-1.5">
-                          <span>Use Class Pack Credit (1 Credit)</span>
-                          <span className="text-[10px] bg-[#657E6B] text-white px-2 py-0.5 rounded-full">
-                            Balance: {userData.totalCredits || 0}
-                          </span>
-                        </div>
-                        <p className="text-stone-500 mt-0.5">
-                          Deducted from your active pack balance.
-                        </p>
-                      </div>
-                    </label>
-                  </div>
-
-                  <div className="flex items-center gap-2 text-[11px] text-stone-500 mb-6 bg-stone-50 p-2.5 rounded-lg border border-stone-200">
-                    <ShieldCheck className="w-4 h-4 text-[#657E6B] shrink-0" />
-                    <span>
-                      Full refund if cancelled at least 12 hours prior to start time.
-                    </span>
-                  </div>
-
-                  <button
-                    onClick={handleBook}
-                    disabled={bookingLoading}
-                    className="w-full py-3 bg-[#C86D51] hover:bg-[#B65A3E] text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 shadow-sm transition disabled:opacity-60"
-                  >
-                    {bookingLoading ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <>
-                        <span>Confirm Reservation</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+                      <span>Confirm Reservation</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  </>
+                )}
+              </div>
+            )
+          )}
+        </Modal>
       </div>
     </div>
   );

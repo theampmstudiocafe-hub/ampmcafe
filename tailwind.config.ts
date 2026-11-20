@@ -10,36 +10,66 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        background: "var(--color-bg)",
+        foreground: "var(--color-ink)",
         studio: {
           terracotta: {
-            DEFAULT: "#C86D51",
-            hover: "#B65A3E",
-            light: "#F7ECE8",
+            DEFAULT: "var(--color-accent)",
+            hover: "var(--color-accent-hover)",
+            light: "var(--color-accent-soft)",
           },
           sage: {
-            DEFAULT: "#657E6B",
-            hover: "#536A58",
-            light: "#EFF4F0",
+            DEFAULT: "var(--color-sage)",
+            hover: "var(--color-sage-hover)",
+            light: "var(--color-sage-soft)",
           },
           linen: {
-            DEFAULT: "#F9F6F0",
-            dark: "#EDE8DD",
+            DEFAULT: "var(--color-bg)",
+            dark: "var(--color-surface-muted)",
+            border: "var(--color-border)",
           },
           slate: {
-            DEFAULT: "#1E2421",
-            light: "#343E38",
+            DEFAULT: "var(--color-ink)",
+            light: "var(--color-ink-muted)",
+            dark: "var(--color-dark-surface)",
           },
           clay: {
-            DEFAULT: "#D4A373",
-            light: "#FAEDCD",
+            DEFAULT: "var(--color-clay)",
+            light: "var(--color-clay-soft)",
           },
         },
       },
       fontFamily: {
-        sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
         serif: ["var(--font-serif)", "Georgia", "serif"],
+      },
+      borderRadius: {
+        "studio-sm": "var(--radius-sm)",
+        "studio-md": "var(--radius-md)",
+        "studio-lg": "var(--radius-lg)",
+        "studio-xl": "var(--radius-xl)",
+      },
+      boxShadow: {
+        "studio-xs": "var(--shadow-xs)",
+        "studio-sm": "var(--shadow-sm)",
+        "studio-md": "var(--shadow-md)",
+        "studio-lg": "var(--shadow-lg)",
+      },
+      zIndex: {
+        sticky: "var(--z-sticky)",
+        header: "var(--z-header)",
+        backdrop: "var(--z-backdrop)",
+        drawer: "var(--z-drawer)",
+        modal: "var(--z-modal)",
+        toast: "var(--z-toast)",
+      },
+      transitionDuration: {
+        fast: "var(--duration-fast)",
+        normal: "var(--duration-normal)",
+        slow: "var(--duration-slow)",
+      },
+      transitionTimingFunction: {
+        "studio-out": "var(--ease-out)",
       },
     },
   },

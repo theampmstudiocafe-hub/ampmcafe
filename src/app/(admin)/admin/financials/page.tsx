@@ -292,7 +292,7 @@ export default function AdminFinancialsPage() {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-4 gap-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
                 <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-100">
                   <span className="text-stone-400 block text-[10px] font-mono">Beginning Inventory</span>
                   <span className="font-semibold text-stone-900">

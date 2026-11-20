@@ -386,8 +386,8 @@ export default function MemberDashboardPage() {
 
         {/* Cancellation Confirmation Modal */}
         {cancelModalBooking && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in">
-            <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-[#EAE3D6] p-6 relative">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px] studio-fade-in">
+            <div className="bg-white w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-studio-xl shadow-studio-lg border border-studio-linen-border p-6 relative studio-pop-in">
               <button
                 onClick={() => setCancelModalBooking(null)}
                 className="absolute right-4 top-4 text-stone-400 hover:text-stone-700 p-1"

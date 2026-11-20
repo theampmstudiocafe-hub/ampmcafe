@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useToast } from "@/components/ui/Toast";
 import {
   CreditCard,
   Banknote,
@@ -37,6 +38,7 @@ interface CartItem {
 }
 
 export default function CounterPosPage() {
+  const { toast } = useToast();
   const [categories, setCategories] = useState<string[]>(["All", "food", "beverage", "dessert"]);
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -197,12 +199,12 @@ export default function CounterPosPage() {
     if (cart.length === 0) return;
 
     if (discountPercent > 0 && (!discountReason || discountReason.trim().length < 5)) {
-      alert("A mandatory audit reason of at least 5 characters is required for any discount.");
+      toast("A mandatory audit reason of at least 5 characters is required for any discount.", "error");
       return;
     }
 
     if (orderType === "dine_in" && !selectedTable) {
-      alert("Please select an available dining table.");
+      toast("Please select an available dining table.", "error");
       return;
     }
 
@@ -279,10 +281,10 @@ export default function CounterPosPage() {
         setCustomerName("");
         setCustomerGstin("");
       } else {
-        alert(data.error || "Billing failed");
+        toast(data.error || "Billing failed", "error");
       }
     } catch (e: any) {
-      alert(e.message || "Network error");
+      toast(e.message || "Network error", "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -314,9 +316,9 @@ export default function CounterPosPage() {
   }
 
   return (
-    <div className="flex flex-col lg:flex-row h-screen bg-stone-100 overflow-hidden text-stone-900">
+    <div className="flex flex-col lg:flex-row lg:h-[calc(100dvh-5rem)] bg-stone-100 rounded-studio-xl border border-stone-200 overflow-hidden text-stone-900">
       {/* Left 65%: Fast Touch Menu Grid */}
-      <div className="flex-1 flex flex-col h-full border-r border-stone-200 overflow-hidden">
+      <div className="flex-1 flex flex-col min-h-0 lg:border-r border-stone-200">
         {/* Top Control Bar */}
         <div className="p-4 bg-white border-b border-stone-200 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -443,7 +445,7 @@ export default function CounterPosPage() {
       </div>
 
       {/* Right 35%: Order Ticket & Checkout Pane */}
-      <div className="w-full lg:w-96 bg-white flex flex-col h-full border-t lg:border-t-0 border-stone-200 shadow-xl overflow-hidden">
+      <div className="w-full lg:w-96 bg-white flex flex-col min-h-0 lg:h-full border-t lg:border-t-0 border-stone-200 shadow-studio-md overflow-y-auto">
         {/* Ticket Header & Dining Mode */}
         <div className="p-4 border-b border-stone-200 space-y-3 bg-stone-50">
           <div className="flex items-center justify-between">
@@ -570,7 +572,7 @@ export default function CounterPosPage() {
                     key={d}
                     onClick={() => {
                       if (userRole === "front_desk" && d > 10) {
-                        alert("Front Desk staff discount is capped at maximum 10%. Overrides require Manager or Owner.");
+                        toast("Front Desk staff discount is capped at maximum 10%. Overrides require Manager or Owner.", "error");
                         return;
                       }
                       setDiscountPercent(d);
@@ -803,8 +805,8 @@ export default function CounterPosPage() {
 
       {/* Printable Receipt Modal */}
       {receiptAscii && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-modal bg-black/70 flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-white rounded-studio-xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-6 space-y-4 shadow-studio-lg studio-pop-in">
             <div className="flex items-center justify-between">
               <h2 className="font-serif text-base font-bold text-stone-900 flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />

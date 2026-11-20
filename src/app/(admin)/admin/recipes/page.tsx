@@ -437,7 +437,7 @@ export default function AdminRecipesPage() {
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-stone-400">
                   Ingredient Breakdown & Yield
                 </h4>
-                <div className="border border-stone-200 rounded-xl overflow-hidden">
+                <div className="border border-stone-200 rounded-xl overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-stone-50 border-b border-stone-200 text-stone-500 text-[10px] font-mono uppercase">
                       <tr>
@@ -567,7 +567,7 @@ export default function AdminRecipesPage() {
                 </div>
 
                 {newIngredients.map((ing, idx) => (
-                  <div key={idx} className="grid grid-cols-5 gap-2 items-center p-2 rounded-lg bg-stone-50 border border-stone-200">
+                  <div key={idx} className="grid grid-cols-1 sm:grid-cols-5 gap-2 items-center p-2 rounded-lg bg-stone-50 border border-stone-200">
                     <input
                       type="text"
                       placeholder="Ingredient name"

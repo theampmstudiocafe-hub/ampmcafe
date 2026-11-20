@@ -307,7 +307,74 @@ export default function AdminBookingsPage() {
           </span>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card View (< 768px) */}
+        <div className="md:hidden divide-y divide-stone-100">
+          {filteredAttendees.map((a: any) => (
+            <div key={a.booking_id} className="p-4 space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-semibold text-sm text-stone-900 truncate">
+                    {a.display_name}
+                  </div>
+                  <div className="text-[11px] text-stone-500 font-mono truncate">
+                    {a.booking_id}
+                  </div>
+                </div>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase shrink-0 ${
+                    a.booking_type === "free_trial"
+                      ? "bg-purple-100 text-purple-800"
+                      : "bg-emerald-100 text-emerald-800"
+                  }`}
+                >
+                  {a.booking_type === "free_trial" ? "Free Trial" : "Class Pack"}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 text-xs text-stone-600">
+                <div>
+                  <span className="text-[10px] uppercase text-stone-400 block">Emergency</span>
+                  <span>{a.emergency_contact?.name || "Not on file"}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase text-stone-400 block">Status</span>
+                  <span className="font-semibold capitalize">{a.status?.replace("_", " ")}</span>
+                </div>
+              </div>
+
+              {a.practice_notes && (
+                <p className="text-xs text-stone-500 bg-stone-50 rounded-lg p-2">
+                  {a.practice_notes}
+                </p>
+              )}
+
+              <div>
+                {a.status === "confirmed" ? (
+                  <button
+                    type="button"
+                    onClick={() => handleCheckIn(a.booking_id)}
+                    className="min-h-[44px] w-full px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white rounded-studio-md text-xs font-semibold transition-colors duration-fast shadow-studio-xs inline-flex items-center justify-center gap-1.5"
+                  >
+                    <Check className="w-4 h-4" /> Check In Attendee
+                  </button>
+                ) : a.status === "cancelled" ? (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenOverride(a)}
+                    className="min-h-[44px] w-full px-4 py-2 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 rounded-studio-md text-xs font-semibold transition-colors duration-fast inline-flex items-center justify-center gap-1.5"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 text-amber-700" /> Override &amp; Refund
+                  </button>
+                ) : (
+                  <span className="text-xs text-stone-400">Completed</span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table View (>= 768px) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-stone-200 bg-stone-50 text-[10px] font-mono uppercase tracking-wider text-stone-500">
@@ -399,8 +466,8 @@ export default function AdminBookingsPage() {
 
       {/* Override Late Cancellation Modal */}
       {overrideModal.isOpen && (
-        <div className="fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-4">
+        <div className="fixed inset-0 z-modal bg-stone-950/50 backdrop-blur-[2px] flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-white rounded-studio-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 shadow-studio-lg border border-stone-200 space-y-4 studio-pop-in">
             <div>
               <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-900 mb-2">
                 Policy Exception Override

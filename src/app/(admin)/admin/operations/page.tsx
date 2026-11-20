@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useToast } from "@/components/ui/Toast";
 import {
   Activity,
   Banknote,
@@ -28,6 +29,7 @@ import {
 } from "lucide-react";
 
 export default function AdminOperationsPage() {
+  const { toast } = useToast();
   const [data, setData] = useState<any>(null);
   const [pendingCashOrders, setPendingCashOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -79,10 +81,10 @@ export default function AdminOperationsPage() {
         setTimeout(() => setApprovalMessage(null), 4000);
         fetchOperationsData(true);
       } else {
-        alert(resData.error || "Approval failed");
+        toast(resData.error || "Approval failed", "error");
       }
     } catch (err: any) {
-      alert(err.message || "Network error");
+      toast(err.message || "Network error", "error");
     } finally {
       setApprovingId(null);
     }
@@ -95,9 +97,9 @@ export default function AdminOperationsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ target: "printer_pos", action: "kick_drawer" }),
       });
-      alert("Cash drawer kick pulse sent successfully (ESC p)");
+      toast("Cash drawer kick pulse sent (ESC p).", "success");
     } catch {
-      alert("Failed to send drawer pulse");
+      toast("Failed to send drawer pulse.", "error");
     }
   };
 

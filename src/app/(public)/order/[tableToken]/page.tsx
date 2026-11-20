@@ -280,9 +280,9 @@ export default function TableOrderPage() {
   }
 
   return (
-    <div className="min-h-screen bg-stone-950 text-stone-100 pb-28">
-      {/* Top Header */}
-      <header className="sticky top-0 z-30 bg-stone-950/90 backdrop-blur-md border-b border-stone-800 px-5 py-4 flex items-center justify-between">
+    <div className="min-h-dvh bg-stone-950 text-stone-100 pb-28">
+      {/* Top Header (offset below public sticky Navbar) */}
+      <div className="sticky top-16 lg:top-20 z-sticky bg-stone-950/95 backdrop-blur-md border-b border-stone-800 px-5 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <span className="px-2.5 py-1 rounded-md bg-amber-500 text-stone-950 font-mono font-bold text-xs">
             AM:PM
@@ -291,7 +291,7 @@ export default function TableOrderPage() {
             <h1 className="font-serif text-sm font-semibold text-white tracking-wide">
               THE AM:PM CAFÉ
             </h1>
-            <p className="text-[10px] text-stone-400">Dine-In Self Ordering</p>
+            <p className="text-[11px] text-stone-400">Dine-In Self Ordering</p>
           </div>
         </div>
 
@@ -299,7 +299,7 @@ export default function TableOrderPage() {
           <Utensils className="w-3.5 h-3.5" />
           <span>{table?.tableNumber || "Table 1"}</span>
         </div>
-      </header>
+      </div>
 
       {/* Main Content */}
       <main className="max-w-md mx-auto p-4 space-y-5">
@@ -657,13 +657,14 @@ export default function TableOrderPage() {
 
       {/* Sticky Bottom Order Bar */}
       {cart.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 bg-stone-950/95 backdrop-blur-lg border-t border-stone-800 p-4">
+        <div className="fixed bottom-0 left-0 right-0 z-header bg-stone-950/95 backdrop-blur-lg border-t border-stone-800 p-4 pb-safe">
           <div className="max-w-md mx-auto flex items-center justify-between gap-4">
             <button
+              type="button"
               onClick={() => setIsCartOpen(true)}
-              className="text-left"
+              className="text-left min-h-[44px]"
             >
-              <p className="text-[10px] text-stone-400 uppercase tracking-wider font-semibold">
+              <p className="text-[11px] text-stone-400 uppercase tracking-wider font-semibold">
                 {totalItemsCount} item{totalItemsCount > 1 ? "s" : ""} selected
               </p>
               <p className="font-mono text-lg font-bold text-amber-400">
@@ -672,11 +673,12 @@ export default function TableOrderPage() {
             </button>
 
             <button
+              type="button"
               onClick={() => setIsCartOpen(true)}
-              className="flex-1 py-3 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20"
+              className="flex-1 min-h-[44px] py-3 px-5 rounded-studio-md bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs transition-colors duration-fast flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20"
             >
               <ShoppingBag className="w-4 h-4" />
-              <span>View Order & Checkout</span>
+              <span>View Order &amp; Checkout</span>
             </button>
           </div>
         </div>

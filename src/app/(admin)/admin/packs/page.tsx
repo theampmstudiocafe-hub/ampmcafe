@@ -592,8 +592,8 @@ export default function AdminPacksPage() {
 
       {/* CREATE / EDIT MODAL */}
       {(isCreating || editingPack) && (
-        <div className="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 relative shadow-2xl border border-stone-200">
+        <div className="fixed inset-0 z-modal bg-stone-950/65 backdrop-blur-[2px] flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-white rounded-studio-xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 md:p-8 relative shadow-studio-lg border border-stone-200 studio-pop-in">
             <button
               onClick={() => {
                 setIsCreating(false);

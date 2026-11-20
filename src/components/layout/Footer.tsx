@@ -4,43 +4,44 @@ import { MapPin, Phone, Mail, Instagram, Clock, Heart } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="bg-[#1E2421] text-[#F9F6F0] pt-16 pb-12 border-t border-[#343E38]">
+    <footer className="bg-studio-slate-dark text-studio-linen pt-14 pb-10 pb-safe border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-white/10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-10 border-b border-white/10">
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="px-2.5 py-1.5 rounded-xl bg-stone-800 text-amber-300 flex items-center justify-center font-mono text-xs font-bold tracking-wider border border-stone-700">
+              <div className="px-2.5 py-1.5 rounded-studio-md bg-stone-800 text-amber-300 flex items-center justify-center font-mono text-xs font-bold tracking-wider border border-stone-700">
                 AM:PM
               </div>
               <div>
                 <span className="block text-xl font-serif font-bold text-white tracking-tight">
                   THE AM:PM STUDIO
                 </span>
-                <span className="block text-[10px] tracking-[0.2em] uppercase font-semibold text-[#D4A373]">
-                  YOGA STUDIO & NOURISH CAFÉ • PUNE
+                <span className="block text-[10px] tracking-[0.2em] uppercase font-semibold text-amber-300/90">
+                  YOGA STUDIO &amp; NOURISH CAFÉ • PUNE
                 </span>
               </div>
             </div>
 
-            <p className="text-xs text-stone-300 leading-relaxed max-w-sm">
+            <p className="text-sm text-stone-300 leading-relaxed max-w-sm">
               Morning movement meets evening stillness in Koregaon Park, Pune. From sunrise dynamic vinyasa and ceremonial matcha to sunset sound baths and restorative herbal elixirs.
             </p>
 
-            <div className="flex items-center gap-3 pt-2">
+            <div className="flex items-center gap-3 pt-1">
               <a
                 href="https://instagram.com"
                 target="_blank"
                 rel="noreferrer"
-                className="w-8 h-8 rounded-lg bg-white/5 hover:bg-[#C86D51] text-stone-300 hover:text-white flex items-center justify-center transition"
+                aria-label="Follow THE AM:PM STUDIO on Instagram"
+                className="min-w-[44px] min-h-[44px] rounded-studio-md bg-white/10 hover:bg-studio-terracotta text-stone-200 hover:text-white flex items-center justify-center transition-colors duration-fast"
               >
-                <Instagram className="w-4 h-4" />
+                <Instagram className="w-5 h-5" />
               </a>
               <a
                 href="https://whatsapp.com"
                 target="_blank"
                 rel="noreferrer"
-                className="px-3 py-1.5 rounded-lg bg-[#657E6B]/30 hover:bg-[#657E6B] text-emerald-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition"
+                className="min-h-[44px] px-4 py-2 rounded-studio-md bg-studio-sage/40 hover:bg-studio-sage text-emerald-100 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors duration-fast"
               >
                 <span>WhatsApp Community</span>
               </a>
@@ -49,32 +50,32 @@ export function Footer() {
 
           {/* Quick Links: Yoga Studio */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#D4A373]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-amber-300">
               Yoga Studio
-            </h4>
-            <ul className="space-y-2 text-xs text-stone-300">
+            </h2>
+            <ul className="space-y-1 text-sm text-stone-300">
               <li>
-                <Link href="/book" className="hover:text-white transition">
+                <Link href="/book" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors duration-fast">
                   Book A Class
                 </Link>
               </li>
               <li>
-                <Link href="/packs" className="hover:text-white transition">
-                  Class Packs & Pricing
+                <Link href="/packs" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors duration-fast">
+                  Class Packs &amp; Pricing
                 </Link>
               </li>
               <li>
-                <Link href="/trainers" className="hover:text-white transition">
-                  Our Teachers & Lineage
+                <Link href="/trainers" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors duration-fast">
+                  Our Teachers &amp; Lineage
                 </Link>
               </li>
               <li>
-                <Link href="/events" className="hover:text-white transition">
-                  Sound Baths & Events
+                <Link href="/events" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors duration-fast">
+                  Sound Baths &amp; Events
                 </Link>
               </li>
               <li>
-                <Link href="/signup" className="hover:text-white transition">
+                <Link href="/signup" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors duration-fast">
                   Claim Free Trial Class
                 </Link>
               </li>
@@ -83,27 +84,27 @@ export function Footer() {
 
           {/* Quick Links: Courtyard Café */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#D4A373]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-amber-300">
               Nourish Café
-            </h4>
-            <ul className="space-y-2 text-xs text-stone-300">
+            </h2>
+            <ul className="space-y-1 text-sm text-stone-300">
               <li>
-                <Link href="/menu#food" className="hover:text-white transition">
-                  Nourish Bowls & Tartines
+                <Link href="/menu" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors duration-fast">
+                  Nourish Bowls &amp; Tartines
                 </Link>
               </li>
               <li>
-                <Link href="/menu#beverage" className="hover:text-white transition">
-                  Ceremonial Matcha & Elixirs
+                <Link href="/menu" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors duration-fast">
+                  Ceremonial Matcha &amp; Elixirs
                 </Link>
               </li>
               <li>
-                <Link href="/menu#dessert" className="hover:text-white transition">
+                <Link href="/menu" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors duration-fast">
                   Guilt-Free Raw Desserts
                 </Link>
               </li>
               <li>
-                <Link href="/about#space" className="hover:text-white transition">
+                <Link href="/about" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors duration-fast">
                   Courtyard Garden Space
                 </Link>
               </li>
@@ -112,36 +113,42 @@ export function Footer() {
 
           {/* Location & Timings */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#D4A373]">
-              Pune Location & Hours
-            </h4>
-            <div className="space-y-2.5 text-xs text-stone-300">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-amber-300">
+              Pune Location &amp; Hours
+            </h2>
+            <div className="space-y-3 text-sm text-stone-300">
               <div className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-[#C86D51] shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-studio-terracotta shrink-0 mt-1" />
                 <span>Lane 6, South Main Road, Koregaon Park, Pune 411001</span>
               </div>
               <div className="flex items-start gap-2">
-                <Clock className="w-4 h-4 text-[#657E6B] shrink-0 mt-0.5" />
+                <Clock className="w-4 h-4 text-emerald-400 shrink-0 mt-1" />
                 <div>
                   <p><strong>Shala:</strong> 6:30 AM – 8:30 PM</p>
                   <p><strong>Café:</strong> 7:30 AM – 10:00 PM</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-[#D4A373] shrink-0" />
+                <Phone className="w-4 h-4 text-amber-300 shrink-0" />
                 <span>+91 98230 12345</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom copyright & attribution */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-400 gap-4">
+        {/* Bottom copyright & subtle Login link */}
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-400 gap-3">
           <p>© {new Date().getFullYear()} THE AM:PM STUDIO (Pune). All rights reserved.</p>
-          <div className="flex items-center gap-6">
-            <Link href="/about" className="hover:text-white">Philosophy</Link>
-            <Link href="/contact" className="hover:text-white">Contact</Link>
-            <Link href="/login" className="hover:text-white">Member Sign In</Link>
+          <div className="flex items-center gap-5">
+            <Link href="/about" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors duration-fast">
+              Philosophy
+            </Link>
+            <Link href="/contact" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors duration-fast">
+              Contact
+            </Link>
+            <Link href="/login" className="min-h-[44px] inline-flex items-center text-stone-300 hover:text-white transition-colors duration-fast">
+              Login
+            </Link>
           </div>
         </div>
       </div>

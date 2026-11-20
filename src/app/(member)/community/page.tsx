@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { useToast } from "@/components/ui/Toast";
 import Link from "next/link";
 import {
   Sparkles,
@@ -42,6 +43,7 @@ interface CurrentUser {
 }
 
 export default function CommunityPage() {
+  const { confirm: confirmDialog } = useToast();
   const [messages, setMessages] = useState<Message[]>([]);
   const [pinnedAnnouncements, setPinnedAnnouncements] = useState<Message[]>([]);
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
@@ -143,7 +145,13 @@ export default function CommunityPage() {
   };
 
   const handleDeleteMessage = async (messageId: string) => {
-    if (!confirm("Delete this message from the community chat?")) return;
+    const ok = await confirmDialog({
+      title: "Delete Message?",
+      message: "Remove this message from the community chat?",
+      confirmLabel: "Delete",
+      destructive: true,
+    });
+    if (!ok) return;
 
     try {
       const res = await fetch("/api/community/moderate", {
@@ -547,8 +555,8 @@ export default function CommunityPage() {
 
       {/* REPORT MODAL */}
       {reportModalMessage && (
-        <div className="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 relative shadow-2xl border border-stone-200">
+        <div className="fixed inset-0 z-modal bg-stone-950/65 backdrop-blur-[2px] flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-white rounded-studio-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 relative shadow-studio-lg border border-stone-200 studio-pop-in">
             <button
               onClick={() => setReportModalMessage(null)}
               className="absolute top-5 right-5 text-stone-400 hover:text-stone-900 p-1"
@@ -627,8 +635,8 @@ export default function CommunityPage() {
 
       {/* MODERATION ACTION MODAL (Mute/Ban) */}
       {modModalMessage && (
-        <div className="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 relative shadow-2xl border border-stone-200">
+        <div className="fixed inset-0 z-modal bg-stone-950/65 backdrop-blur-[2px] flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-white rounded-studio-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 relative shadow-studio-lg border border-stone-200 studio-pop-in">
             <button
               onClick={() => setModModalMessage(null)}
               className="absolute top-5 right-5 text-stone-400 hover:text-stone-900 p-1"

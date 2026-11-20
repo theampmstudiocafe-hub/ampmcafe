@@ -566,8 +566,8 @@ export default function AdminInventoryPage() {
 
       {/* CONFIGURE THRESHOLDS MODAL */}
       {editingItem && (
-        <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 bg-stone-900/45 backdrop-blur-[2px] z-modal flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-white rounded-studio-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 shadow-studio-lg space-y-4 studio-pop-in">
             <div className="flex items-start justify-between pb-3 border-b border-stone-200">
               <div>
                 <h3 className="text-lg font-serif font-medium text-stone-900">

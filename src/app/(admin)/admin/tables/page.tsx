@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useToast } from "@/components/ui/Toast";
 import Link from "next/link";
 import {
   Utensils,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 
 export default function DiningTablesPage() {
+  const { toast, confirm: confirmDialog } = useToast();
   const [tables, setTables] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
@@ -49,7 +51,13 @@ export default function DiningTablesPage() {
   }, []);
 
   async function handleClearTable(tableIdOrToken: string, tableNumber: string) {
-    if (!confirm(`Are you sure you want to clear and reopen ${tableNumber}?`)) return;
+    const ok = await confirmDialog({
+      title: `Clear ${tableNumber}?`,
+      message: `Are you sure you want to clear and reopen ${tableNumber} for new guests?`,
+      confirmLabel: "Clear & Reopen",
+      destructive: true,
+    });
+    if (!ok) return;
     setIsClearing(tableIdOrToken);
     try {
       const res = await fetch(`/api/admin/tables/${encodeURIComponent(tableIdOrToken)}/clear`, {
@@ -64,11 +72,12 @@ export default function DiningTablesPage() {
         setActionMessage(`✓ ${tableNumber} successfully cleared and reopened.`);
         setTimeout(() => setActionMessage(null), 3000);
         await fetchTables();
+        toast(`${tableNumber} cleared and reopened.`, "success");
       } else {
-        alert(data.error || "Failed to clear table");
+        toast(data.error || "Failed to clear table", "error");
       }
     } catch (e: any) {
-      alert(e.message || "Network error");
+      toast(e.message || "Network error", "error");
     } finally {
       setIsClearing(null);
     }
@@ -96,11 +105,12 @@ export default function DiningTablesPage() {
         setNewTableNumber("");
         setNewCapacity("2");
         await fetchTables();
+        toast("Table created.", "success");
       } else {
-        alert(data.error || "Failed to create table");
+        toast(data.error || "Failed to create table", "error");
       }
     } catch (e: any) {
-      alert(e.message || "Network error");
+      toast(e.message || "Network error", "error");
     }
   }
 
@@ -321,8 +331,8 @@ export default function DiningTablesPage() {
 
       {/* Add Table Modal */}
       {isAdding && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-modal bg-black/60 flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-white rounded-studio-xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-6 space-y-4 shadow-studio-lg studio-pop-in">
             <h2 className="font-serif text-lg font-bold text-stone-900">Add Dining Table</h2>
             <form onSubmit={handleCreateTable} className="space-y-4">
               <div>
