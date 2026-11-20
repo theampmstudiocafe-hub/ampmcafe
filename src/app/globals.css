@@ -3,22 +3,36 @@
 @tailwind utilities;
 
 :root {
-  /* Color Tokens */
+  /* Color Tokens (hex + RGB triplets for Tailwind opacity modifiers) */
   --color-bg: #FAF7F2;
+  --color-bg-rgb: 250 247 242;
   --color-surface: #FFFFFF;
   --color-surface-muted: #F1EAE0;
+  --color-surface-muted-rgb: 241 234 224;
   --color-border: #E5DCD0;
+  --color-border-rgb: 229 220 208;
   --color-ink: #1B221E;
+  --color-ink-rgb: 27 34 30;
   --color-ink-muted: #525E57;
+  --color-ink-muted-rgb: 82 94 87;
   --color-accent: #B85C40;
+  --color-accent-rgb: 184 92 64;
   --color-accent-hover: #9E4A30;
+  --color-accent-hover-rgb: 158 74 48;
   --color-accent-soft: #F7EAE5;
+  --color-accent-soft-rgb: 247 234 229;
   --color-sage: #4B6552;
+  --color-sage-rgb: 75 101 82;
   --color-sage-hover: #3B5242;
+  --color-sage-hover-rgb: 59 82 66;
   --color-sage-soft: #ECF3EE;
+  --color-sage-soft-rgb: 236 243 238;
   --color-clay: #C59155;
+  --color-clay-rgb: 197 145 85;
   --color-clay-soft: #FAF0DC;
+  --color-clay-soft-rgb: 250 240 220;
   --color-dark-surface: #151A17;
+  --color-dark-surface-rgb: 21 26 23;
 
   /* Backward-compatible aliases */
   --background: var(--color-bg);
