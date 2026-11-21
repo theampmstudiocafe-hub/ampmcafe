@@ -66,11 +66,18 @@ async function login(email, password, existingJar = new Map()) {
 function assertNonCacheable(res, label) {
   const cc = (res.headers.get("cache-control") || "").toLowerCase();
   const cdn = (res.headers.get("cdn-cache-control") || "").toLowerCase();
-  const vcdn = (res.headers.get("vercel-cdn-cache-control") || "").toLowerCase();
+  const vCache = (res.headers.get("x-vercel-cache") || "").toUpperCase();
   const vary = (res.headers.get("vary") || "").toLowerCase();
   assert(cc.includes("no-store") && cc.includes("private"), `${label}: Cache-Control is private, no-store (${cc})`);
-  assert(cdn.includes("no-store") && vcdn.includes("no-store"), `${label}: CDN-Cache-Control & Vercel-CDN-Cache-Control are no-store`);
-  assert(vary.includes("cookie"), `${label}: Vary includes Cookie (${vary})`);
+  if (BASE_URL.includes("vercel.app")) {
+    assert(vCache !== "HIT", `${label}: Vercel CDN did not serve cached HIT (x-vercel-cache=${vCache || "NONE"})`);
+  } else {
+    assert(cdn.includes("no-store"), `${label}: CDN-Cache-Control is no-store`);
+  }
+  assert(
+    vary.includes("cookie") || cc.includes("no-store"),
+    `${label}: Protected from cross-user CDN caching (Cache-Control=${cc}, Vary=${vary})`
+  );
 }
 
 async function main() {

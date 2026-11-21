@@ -123,21 +123,21 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-header pt-safe bg-studio-linen/95 backdrop-blur-md border-b border-studio-linen-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-3 h-16 lg:h-20">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-2 sm:gap-3 h-16 lg:h-20">
             {/* 1. BRAND IDENTITY */}
             <Link
               href="/"
-              className="flex items-center gap-2.5 sm:gap-3 min-h-[44px] shrink-0 group"
+              className="flex items-center gap-2 sm:gap-3 min-h-[44px] min-w-0 shrink group"
             >
-              <span className="px-2.5 py-1.5 rounded-studio-md bg-studio-slate-dark text-amber-300 font-mono text-xs font-bold tracking-wider shadow-studio-xs group-hover:bg-studio-terracotta group-hover:text-white transition-colors duration-fast">
+              <span className="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-studio-md bg-studio-slate-dark text-amber-300 font-mono text-[11px] sm:text-xs font-bold tracking-wider shadow-studio-xs group-hover:bg-studio-terracotta group-hover:text-white transition-colors duration-fast shrink-0">
                 AM:PM
               </span>
               <span className="min-w-0">
-                <span className="block text-sm sm:text-base lg:text-lg font-serif font-bold text-studio-slate tracking-tight leading-none whitespace-nowrap group-hover:text-studio-terracotta transition-colors duration-fast">
+                <span className="block text-[13px] sm:text-base lg:text-lg font-serif font-bold text-studio-slate tracking-tight leading-none whitespace-nowrap truncate group-hover:text-studio-terracotta transition-colors duration-fast">
                   THE AM:PM STUDIO
                 </span>
-                <span className="block text-[9px] tracking-[0.18em] uppercase font-semibold text-studio-sage mt-0.5 whitespace-nowrap">
+                <span className="block text-[9px] tracking-[0.14em] sm:tracking-[0.18em] uppercase font-semibold text-studio-sage mt-0.5 whitespace-nowrap truncate">
                   YOGA &amp; CAFÉ • PUNE
                 </span>
               </span>
@@ -222,10 +222,10 @@ export function Navbar() {
             </div>
 
             {/* 4. MOBILE & TABLET ACTIONS (< 1024px — fixes 640-1023px blackout) */}
-            <div className="flex lg:hidden items-center gap-2 shrink-0">
+            <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
               <Link
                 href="/book"
-                className="min-h-[44px] px-3.5 sm:px-4 py-2 bg-studio-terracotta hover:bg-studio-terracotta-hover text-white text-xs font-bold uppercase tracking-wider rounded-studio-md shadow-studio-xs flex items-center justify-center whitespace-nowrap transition-transform duration-fast active:scale-[0.98]"
+                className="min-h-[44px] px-2.5 sm:px-4 py-2 bg-studio-terracotta hover:bg-studio-terracotta-hover text-white text-[11px] sm:text-xs font-bold uppercase tracking-wider rounded-studio-md shadow-studio-xs flex items-center justify-center whitespace-nowrap transition-transform duration-fast active:scale-[0.98]"
               >
                 Book Now
               </Link>
