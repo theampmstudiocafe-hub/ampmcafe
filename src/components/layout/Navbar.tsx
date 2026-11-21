@@ -8,8 +8,10 @@ import {
   Menu as MenuIcon,
   Calendar,
   User,
+  LayoutDashboard,
 } from "lucide-react";
 import { Drawer } from "@/components/ui/Drawer";
+import { isStaffRole } from "@/lib/auth/roles";
 
 interface DropdownItem {
   label: string;
@@ -80,7 +82,23 @@ export function Navbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  const [user, setUser] = useState<{ displayName?: string; role?: string } | null>(null);
+  const [user, setUser] = useState<{ displayName?: string; role?: string; roles?: string[] } | null>(null);
+  const [returningToPms, setReturningToPms] = useState(false);
+
+  const userIsStaff = Boolean(user && isStaffRole(user.roles || user.role));
+
+  const handleBackToDashboard = async () => {
+    setReturningToPms(true);
+    try {
+      await fetch("/api/auth/view-mode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "pms" }),
+      });
+    } finally {
+      window.location.assign("/");
+    }
+  };
 
   useEffect(() => {
     async function checkUser() {
@@ -174,7 +192,17 @@ export function Navbar() {
 
             {/* 3. DESKTOP ACTIONS (>= 1024px) */}
             <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-              {user && (
+              {userIsStaff ? (
+                <button
+                  type="button"
+                  disabled={returningToPms}
+                  onClick={handleBackToDashboard}
+                  className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-studio-md bg-studio-slate-dark text-amber-300 hover:bg-studio-slate text-xs font-semibold transition-colors duration-fast whitespace-nowrap disabled:opacity-50"
+                >
+                  <LayoutDashboard className="w-4 h-4 shrink-0" />
+                  <span>{returningToPms ? "Opening..." : "Back to dashboard"}</span>
+                </button>
+              ) : user ? (
                 <Link
                   href="/dashboard"
                   className="min-h-[44px] flex items-center gap-1.5 px-3 py-2 rounded-studio-md text-xs font-semibold text-studio-slate hover:bg-studio-linen-dark/60 transition-colors duration-fast whitespace-nowrap"
@@ -182,7 +210,7 @@ export function Navbar() {
                   <User className="w-4 h-4 text-studio-sage shrink-0" />
                   <span className="max-w-[120px] truncate">{user.displayName || "Member"}</span>
                 </Link>
-              )}
+              ) : null}
 
               <Link
                 href="/book"
@@ -231,7 +259,17 @@ export function Navbar() {
               <Calendar className="w-4 h-4" />
               <span>Book Now • Reserve Mat</span>
             </Link>
-            {user ? (
+            {userIsStaff ? (
+              <button
+                type="button"
+                disabled={returningToPms}
+                onClick={handleBackToDashboard}
+                className="min-h-[44px] w-full flex items-center justify-center gap-2 bg-studio-slate-dark text-amber-300 text-xs font-semibold rounded-studio-md hover:bg-studio-slate transition-colors duration-fast disabled:opacity-50"
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                <span>{returningToPms ? "Opening..." : "Back to dashboard"}</span>
+              </button>
+            ) : user ? (
               <Link
                 href="/dashboard"
                 className="min-h-[44px] w-full flex items-center justify-center gap-2 bg-white border border-studio-linen-border text-studio-slate text-xs font-semibold rounded-studio-md hover:bg-studio-linen transition-colors duration-fast"

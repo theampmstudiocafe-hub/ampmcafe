@@ -55,7 +55,7 @@ export function resolvePrimaryRole(roles: readonly AppRole[]): AppRole {
   return "member";
 }
 
-export function isStaffRole(roleOrRoles: AppRole | readonly AppRole[] | string | null | undefined): boolean {
+export function isStaffRole(roleOrRoles: AppRole | readonly string[] | string | null | undefined): boolean {
   if (!roleOrRoles) return false;
   if (Array.isArray(roleOrRoles)) {
     return roleOrRoles.some((r) => STAFF_ROLE_SET.has(r));

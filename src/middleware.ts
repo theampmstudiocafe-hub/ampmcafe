@@ -1,6 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isStaffRole, normalizeRoles } from "@/lib/auth/roles";
+import {
+  getStaffLandingPath,
+  isStaffRole,
+  normalizeRoles,
+  resolvePrimaryRole,
+} from "@/lib/auth/roles";
 
 const NO_STORE_HEADERS = {
   "Cache-Control": "private, no-store, no-cache, must-revalidate",
@@ -194,6 +199,40 @@ export async function middleware(request: NextRequest) {
       return applyNoStoreHeaders(NextResponse.redirect(redirectUrl));
     }
     return applyNoStoreHeaders(response);
+  }
+
+  // Single Main URL ("/"): Role-aware rewrite for authenticated staff.
+  // Anonymous visitors & members hit the fast path above or receive the untouched public "/".
+  if (path === "/" && authUser && !isProdLockdown) {
+    const viewMode = request.cookies.get("ampm_view_mode")?.value;
+    const [{ data: profile }, { data: roleRows }] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("is_banned")
+        .eq("id", authUser.id)
+        .maybeSingle(),
+      supabase.from("user_roles").select("role").eq("user_id", authUser.id),
+    ]);
+
+    const roles = normalizeRoles(roleRows?.map((r) => r.role));
+    if (!profile?.is_banned && isStaffRole(roles)) {
+      if (viewMode === "customer") {
+        // Staff explicitly viewing customer site: keep response uncacheable per user cookie
+        return applyNoStoreHeaders(response);
+      }
+
+      const primaryRole = resolvePrimaryRole(roles);
+      const landingPath = getStaffLandingPath(primaryRole);
+      const rewriteUrl = new URL(landingPath, request.url);
+      const rewriteRes = NextResponse.rewrite(rewriteUrl);
+
+      // Copy any refreshed Supabase auth cookies onto the rewritten response
+      for (const cookie of response.cookies.getAll()) {
+        rewriteRes.cookies.set(cookie);
+      }
+
+      return applyNoStoreHeaders(rewriteRes);
+    }
   }
 
   return response;

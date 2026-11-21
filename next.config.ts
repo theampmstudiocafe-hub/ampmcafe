@@ -37,6 +37,40 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: "/admin/:path*",
+        headers: [
+          { key: "Vary", value: "Cookie" },
+          { key: "Cache-Control", value: "private, no-store, no-cache, must-revalidate" },
+          { key: "CDN-Cache-Control", value: "no-store" },
+          { key: "Vercel-CDN-Cache-Control", value: "no-store" },
+        ],
+      },
+      {
+        source: "/admin",
+        headers: [
+          { key: "Vary", value: "Cookie" },
+          { key: "Cache-Control", value: "private, no-store, no-cache, must-revalidate" },
+          { key: "CDN-Cache-Control", value: "no-store" },
+          { key: "Vercel-CDN-Cache-Control", value: "no-store" },
+        ],
+      },
+      {
+        source: "/",
+        has: [
+          {
+            type: "header",
+            key: "cookie",
+            value: ".*sb-.*",
+          },
+        ],
+        headers: [
+          { key: "Vary", value: "Cookie" },
+          { key: "Cache-Control", value: "private, no-store, no-cache, must-revalidate" },
+          { key: "CDN-Cache-Control", value: "no-store" },
+          { key: "Vercel-CDN-Cache-Control", value: "no-store" },
+        ],
+      },
     ];
   },
 };

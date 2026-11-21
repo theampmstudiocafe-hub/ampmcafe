@@ -6,7 +6,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Lock, Mail, ArrowRight, Loader2, AlertCircle } from "lucide-react";
 import {
   type AppRole,
-  getStaffLandingPath,
   isSafeRedirectPath,
   isStaffRole,
 } from "@/lib/auth/roles";
@@ -40,9 +39,8 @@ function LoginForm() {
       }
 
       const role = (data.user?.role || "member") as AppRole;
-      const defaultDest = isStaffRole(role)
-        ? getStaffLandingPath(role)
-        : "/dashboard";
+      // Staff land on single main URL "/" (which middleware rewrites to their role's PMS landing)
+      const defaultDest = isStaffRole(role) ? "/" : "/dashboard";
 
       let destination = defaultDest;
       if (isSafeRedirectPath(redirectParam)) {
@@ -52,6 +50,11 @@ function LoginForm() {
         } else {
           destination = redirectParam;
         }
+      }
+
+      if (destination === "/" && isStaffRole(role)) {
+        window.location.assign("/");
+        return;
       }
 
       router.push(destination);
