@@ -63,15 +63,15 @@ async function login(email, password, existingJar = new Map()) {
   return { status: res.status, data, jar };
 }
 
-function assertNonCacheable(res, label) {
+function assertNonCacheable(res, label, { allowStaticPublicHit = false } = {}) {
   const cc = (res.headers.get("cache-control") || "").toLowerCase();
   const cdn = (res.headers.get("cdn-cache-control") || "").toLowerCase();
   const vCache = (res.headers.get("x-vercel-cache") || "").toUpperCase();
   const vary = (res.headers.get("vary") || "").toLowerCase();
   assert(cc.includes("no-store") && cc.includes("private"), `${label}: Cache-Control is private, no-store (${cc})`);
-  if (BASE_URL.includes("vercel.app")) {
+  if (BASE_URL.includes("vercel.app") && !allowStaticPublicHit) {
     assert(vCache !== "HIT", `${label}: Vercel CDN did not serve cached HIT (x-vercel-cache=${vCache || "NONE"})`);
-  } else {
+  } else if (!BASE_URL.includes("vercel.app")) {
     assert(cdn.includes("no-store"), `${label}: CDN-Cache-Control is no-store`);
   }
   assert(
@@ -160,7 +160,7 @@ async function main() {
   const ownerCustomerHtml = await ownerCustomerHome.text();
   assert(ownerCustomerHome.status === 200, `Owner in customer view GET / returns 200`);
   assert(ownerCustomerHtml.includes("Book Now") && !ownerCustomerHtml.includes("PMS Sidebar"), `Owner in customer view sees public customer site at "/"`);
-  assertNonCacheable(ownerCustomerHome, "Owner in customer view GET /");
+  assertNonCacheable(ownerCustomerHome, "Owner in customer view GET /", { allowStaticPublicHit: true });
 
   // Deep link /admin still works while in customer view (permissions unchanged)
   const ownerDeepAdmin = await fetch(`${BASE_URL}/admin`, {

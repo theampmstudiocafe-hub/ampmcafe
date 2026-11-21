@@ -148,7 +148,7 @@ test.describe("Quality Gate 3: Single Main URL '/', Role Routing, Switch-View & 
     await page.waitForTimeout(600);
 
     expect(new URL(page.url()).pathname).toBe("/");
-    await expect(page.getByText(/Kitchen Display|KDS/i).first()).toBeVisible();
+    await expect(page.locator("main").getByText(/Kitchen Display|KDS/i).first()).toBeVisible();
 
     // Desktop "View customer site" button visible in header
     await expect(page.getByRole("button", { name: /View customer site/i }).first()).toBeVisible();
