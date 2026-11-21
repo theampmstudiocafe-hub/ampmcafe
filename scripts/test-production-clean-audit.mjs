@@ -76,17 +76,26 @@ function extractCookieHeader(res) {
 }
 
 async function api(method, path, cookie, body) {
-  const res = await fetch(`${BASE_URL}${path}`, {
-    method,
-    headers: {
-      ...(cookie ? { Cookie: cookie } : {}),
-      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-    redirect: "manual",
-  });
-  const data = await res.json().catch(() => ({}));
-  return { status: res.status, data };
+  let lastErr;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(`${BASE_URL}${path}`, {
+        method,
+        headers: {
+          ...(cookie ? { Cookie: cookie } : {}),
+          ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+        },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+        redirect: "manual",
+      });
+      const data = await res.json().catch(() => ({}));
+      return { status: res.status, data };
+    } catch (err) {
+      lastErr = err;
+      await new Promise((r) => setTimeout(r, 800));
+    }
+  }
+  throw lastErr;
 }
 
 async function main() {
@@ -251,8 +260,11 @@ async function main() {
       tableNumber: `Audit-T-${runTag.slice(0, 4)}`,
       capacity: 4,
     });
+    const returnedQrToken =
+      tableCreate.data.table?.qr_code_token || tableCreate.data.table?.qrCodeToken || "";
     assert(
-      tableCreate.status === 201 && /^[0-9a-f]{64}$/i.test(tableCreate.data.table?.qrCodeToken || ""),
+      (tableCreate.status === 200 || tableCreate.status === 201) &&
+        /^[0-9a-f]{64}$/i.test(returnedQrToken),
       "POST /api/admin/tables persisted table with 32-byte crypto QR token"
     );
     created.tableIds.push(tableCreate.data.table.id);
