@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
+import { MANAGEMENT_ROLES } from "@/lib/auth/roles";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const auth = await requireRole(MANAGEMENT_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     // Seeded/realistic audit log records of staff overrides and adjustments
     const auditLogs = [
@@ -76,13 +81,16 @@ export async function GET() {
       };
     });
 
-    return NextResponse.json({
-      success: true,
-      report_title: "Owner Audit: Staff Overrides & Credit Adjustments",
-      total_records: processedLogs.length,
-      repeat_flagged_count: processedLogs.filter((r) => r.is_repeat).length,
-      audit_records: processedLogs,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        report_title: "Owner Audit: Staff Overrides & Credit Adjustments",
+        total_records: processedLogs.length,
+        repeat_flagged_count: processedLogs.filter((r) => r.is_repeat).length,
+        audit_records: processedLogs,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err.message || "Failed to load audit report" },

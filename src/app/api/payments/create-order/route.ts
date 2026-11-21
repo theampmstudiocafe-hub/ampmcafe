@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient as createServerClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { paymentProvider } from "@/lib/providers/payment/razorpay-provider";
 
 const CreateOrderSchema = z.object({
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { itemType, itemId } = parsed.data;
-    const admin = createAdminClient();
+    const admin = createServiceRoleClient();
 
     let amountInr = 0;
     let description = "";

@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
+  const auth = await requireRole(["owner", "admin", "manager", "front_desk", "trainer"]);
+  if (!auth.ok) return auth.response;
+
   try {
     const { searchParams } = new URL(request.url);
     const date = searchParams.get("date") || new Date().toISOString().split("T")[0];
@@ -119,15 +121,18 @@ export async function GET(request: Request) {
       },
     ];
 
-    return NextResponse.json({
-      success: true,
-      date,
-      sessions,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        date,
+        sessions,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err.message || "Failed to fetch bookings roster" },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

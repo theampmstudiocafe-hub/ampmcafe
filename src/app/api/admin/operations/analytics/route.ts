@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireRole, NO_STORE_HEADERS } from '@/lib/auth/session';
 import { memoryOrdersMap } from '@/lib/cafe/order-store';
 import { memoryKotsStore } from '@/lib/cafe/kot-router';
 import { getAllTables } from '@/lib/cafe/table-service';
@@ -6,7 +7,17 @@ import { getAllTables } from '@/lib/cafe/table-service';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const orders = Array.from(memoryOrdersMap.values());
+  const auth = await requireRole(['owner', 'admin', 'manager', 'kitchen_staff']);
+  if (!auth.ok) return auth.response;
+
+  const seen = new Set<string>();
+  const orders: any[] = [];
+  for (const ord of memoryOrdersMap.values()) {
+    if (ord && ord.id && !seen.has(ord.id)) {
+      seen.add(ord.id);
+      orders.push(ord);
+    }
+  }
   const tables = await getAllTables();
   const kots = memoryKotsStore;
 

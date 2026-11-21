@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireRole, NO_STORE_HEADERS } from '@/lib/auth/session';
 import { calculateOrderBill } from '@/lib/cafe/pricing-tax-engine';
 import { routeOrderToStations } from '@/lib/cafe/kot-router';
 import { memoryOrdersMap } from '@/lib/cafe/order-store';
@@ -9,9 +10,12 @@ export const dynamic = 'force-dynamic';
 let posTerminalLockedCounter = 1;
 
 export async function POST(request: Request) {
+  const auth = await requireRole(['owner', 'admin', 'manager', 'front_desk']);
+  if (!auth.ok) return auth.response;
+
   try {
-    const callerRole = request.headers.get('x-ampm-role') || 'front_desk';
-    const staffName = request.headers.get('x-ampm-user') || 'Counter Cashier';
+    const callerRole = auth.user.role;
+    const staffName = auth.user.fullName;
 
     const body = await request.json();
     const {

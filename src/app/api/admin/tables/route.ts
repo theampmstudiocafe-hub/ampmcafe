@@ -1,32 +1,36 @@
 import { NextResponse } from 'next/server';
+import { requireRole, NO_STORE_HEADERS } from '@/lib/auth/session';
+import { MANAGEMENT_ROLES } from '@/lib/auth/roles';
 import { getAllTables, createOrUpdateTable } from '@/lib/cafe/table-service';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: Request) {
+export async function GET() {
+  const auth = await requireRole(['owner', 'admin', 'manager', 'front_desk', 'kitchen_staff']);
+  if (!auth.ok) return auth.response;
+
   try {
     const tables = await getAllTables();
-    return NextResponse.json({
-      success: true,
-      tables,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        tables,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err.message || 'Failed to list tables' },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }
 
 export async function POST(request: Request) {
+  const auth = await requireRole(MANAGEMENT_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
-    const callerRole = request.headers.get('x-ampm-role') || 'manager';
-    if (callerRole !== 'owner' && callerRole !== 'manager') {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized: Only Owner and Managers can configure dining tables.' },
-        { status: 403 }
-      );
-    }
 
     const body = await request.json();
     const { tableNumber, capacity, qrCodeToken } = body;

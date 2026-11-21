@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient as createServerClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { notificationService } from "@/lib/providers/notification";
 
 const BookPrivateSlotSchema = z.object({
@@ -10,7 +9,7 @@ const BookPrivateSlotSchema = z.object({
 
 export async function GET() {
   try {
-    const admin = createAdminClient();
+    const admin = await createServerClient();
     const { data: slots, error } = await admin
       .from("one_on_one_slots")
       .select(`
@@ -58,7 +57,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { slotId } = parsed.data;
-    const admin = createAdminClient();
+    const admin = supabase;
 
     // Lock and verify slot
     const { data: slot, error: slotError } = await admin

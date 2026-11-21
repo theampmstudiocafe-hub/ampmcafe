@@ -1,21 +1,17 @@
 import { NextResponse } from "next/server";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
+import { MANAGEMENT_ROLES } from "@/lib/auth/roles";
 
 export const dynamic = "force-dynamic";
 
 let cnSeriesLockedCounter = 2;
 
 export async function POST(request: Request) {
+  const auth = await requireRole(MANAGEMENT_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
-    const callerRole = request.headers.get("x-ampm-role") || "owner";
-    if (callerRole !== "owner" && callerRole !== "manager") {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Permission denied: Pack refunds are restricted exclusively to Owner and General Manager roles (Amendment 6)",
-        },
-        { status: 403 }
-      );
-    }
+    const callerRole = auth.user.role;
 
     const body = await request.json();
     const {

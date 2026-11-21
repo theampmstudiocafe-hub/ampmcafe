@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
+import { MANAGEMENT_ROLES } from "@/lib/auth/roles";
 import { memoryOrdersMap } from "@/lib/cafe/order-store";
 import { activeMovementsStore } from "@/lib/services/recipe-depletion-service";
 
@@ -45,20 +47,21 @@ export interface FinancialPLReport {
 }
 
 export async function GET(request: Request) {
+  const auth = await requireRole(MANAGEMENT_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const { searchParams } = new URL(request.url);
     const mode = (searchParams.get("mode") as "cash" | "consumption") || "cash";
     const periodBounded = searchParams.get("bounded") !== "false"; // default true (bounded by Oct 1 - Oct 15 stocktake)
 
     // Financial calculations adhering strictly to Amendment 1, 2, 9 & Approved Plan:
-    // 1. Gross collections:
-    // Packs: ₹1,65,000 (inc 18% GST) -> Taxable: ₹1,39,830.51, GST: ₹25,169.49
-    // Drop-ins: ₹28,000 (inc 18% GST) -> Taxable: ₹23,728.81, GST: ₹4,271.19
-    // Cafe: ₹64,200 (inc 5% GST) -> Taxable: ₹61,142.86, GST: ₹3,057.14
-    // Live Cafe Sales from Phase 3 Orders
+    // Live Cafe Sales from Phase 3 Orders (deduplicated by order id)
     let liveCafeTaxableInr = 0;
+    const seenOrderIds = new Set<string>();
     for (const [, ord] of memoryOrdersMap.entries()) {
-      if (ord && ord.status !== 'cancelled' && ord.status !== 'payment_failed') {
+      if (ord && ord.id && !seenOrderIds.has(ord.id) && ord.status !== 'cancelled' && ord.status !== 'payment_failed') {
+        seenOrderIds.add(ord.id);
         liveCafeTaxableInr += (ord.subtotalPaise || 0) / 100;
       }
     }
@@ -159,10 +162,13 @@ export async function GET(request: Request) {
       },
     };
 
-    return NextResponse.json({
-      success: true,
-      report,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        report,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err.message || "Failed to generate financial statement" },

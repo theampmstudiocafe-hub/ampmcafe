@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
+import { requireRole, NO_STORE_HEADERS } from '@/lib/auth/session';
 import { memoryPrintJobsStore } from '@/lib/cafe/kot-router';
 import { renderStructuredJobToAscii, StructuredPrintJobData, ESC_POS_COMMANDS } from '@/lib/hardware/escpos';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
+  const auth = await requireRole(['owner', 'admin', 'manager', 'front_desk', 'kitchen_staff']);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const { target = 'printer_pos', action = 'test_print' } = body;

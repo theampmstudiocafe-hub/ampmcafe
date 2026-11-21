@@ -1,18 +1,29 @@
 import { NextResponse } from 'next/server';
+import { requireRole, NO_STORE_HEADERS } from '@/lib/auth/session';
+import { ADMIN_ONLY_ROLES } from '@/lib/auth/roles';
 import { getDynamicPricingSettings, updateDynamicPricingSettings } from '@/lib/cafe/pricing-tax-engine';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  const auth = await requireRole(['owner', 'admin', 'manager', 'front_desk']);
+  if (!auth.ok) return auth.response;
+
   const settings = getDynamicPricingSettings();
-  return NextResponse.json({
-    success: true,
-    settings,
-    notice: 'Statutory GST classification and invoice numbering format are Pending CA Confirmation.',
-  });
+  return NextResponse.json(
+    {
+      success: true,
+      settings,
+      notice: 'Statutory GST classification and invoice numbering format are Pending CA Confirmation.',
+    },
+    { headers: NO_STORE_HEADERS }
+  );
 }
 
 export async function POST(request: Request) {
+  const auth = await requireRole(ADMIN_ONLY_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const { foodGstPercent, serviceChargePercent, serviceChargeEnabled } = body;

@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
+import { MANAGEMENT_ROLES } from "@/lib/auth/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -97,6 +99,9 @@ let feedbackStore: FeedbackItem[] = [
 ];
 
 export async function GET(request: Request) {
+  const auth = await requireRole(MANAGEMENT_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const { searchParams } = new URL(request.url);
     const targetType = searchParams.get("target_type");
@@ -139,22 +144,25 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const auth = await requireRole(MANAGEMENT_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
-    const { id, status, resolution_notes, resolved_by } = body;
+    const { id, status, resolution_notes } = body;
 
     const itemIndex = feedbackStore.findIndex((f) => f.id === id);
     if (itemIndex === -1) {
       return NextResponse.json(
         { success: false, error: "Feedback record not found" },
-        { status: 404 }
+        { status: 404, headers: NO_STORE_HEADERS }
       );
     }
 
     feedbackStore[itemIndex].status = status || "reviewed";
     if (resolution_notes) {
       feedbackStore[itemIndex].resolution_notes = resolution_notes;
-      feedbackStore[itemIndex].resolved_by = resolved_by || "Admin Staff";
+      feedbackStore[itemIndex].resolved_by = auth.user.fullName;
       feedbackStore[itemIndex].resolved_at = new Date().toISOString();
     }
 

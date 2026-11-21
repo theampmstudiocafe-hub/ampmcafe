@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
+import { MANAGEMENT_ROLES } from "@/lib/auth/roles";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
+export async function GET() {
+  const auth = await requireRole(MANAGEMENT_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
-    const callerRole = request.headers.get("x-ampm-role") || "owner"; // In production, verified from session JWT
-    const isOwner = callerRole === "owner";
+    const callerRole = auth.user.role;
+    const isOwner = auth.user.roles.includes("owner");
 
     // Seeded/realistic staff records for THE AM:PM STUDIO
     const staffMembersRaw = [
@@ -115,12 +119,15 @@ export async function GET(request: Request) {
       return s;
     });
 
-    return NextResponse.json({
-      success: true,
-      staff: sanitizedStaff,
-      caller_role: callerRole,
-      owner_security_active: !isOwner,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        staff: sanitizedStaff,
+        caller_role: callerRole,
+        owner_security_active: !isOwner,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err.message || "Failed to fetch staff directory" },

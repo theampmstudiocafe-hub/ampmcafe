@@ -1,10 +1,16 @@
 import { NextResponse } from 'next/server';
+import { requireRole, NO_STORE_HEADERS } from '@/lib/auth/session';
 import { memoryPrintJobsStore } from '@/lib/cafe/kot-router';
 import { renderStructuredJobToAscii } from '@/lib/hardware/escpos';
 
 export const dynamic = 'force-dynamic';
 
+const PRINT_ROLES = ['owner', 'admin', 'manager', 'kitchen_staff', 'front_desk'] as const;
+
 export async function GET(request: Request) {
+  const auth = await requireRole(PRINT_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const { searchParams } = new URL(request.url);
     const target = searchParams.get('target'); // 'printer_food', 'printer_bev', 'printer_dessert', 'printer_pos', or 'all'
@@ -32,6 +38,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const auth = await requireRole(PRINT_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const { jobId, status, errorMessage } = body;

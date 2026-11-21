@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getVerifiedSession, NO_STORE_HEADERS } from "@/lib/auth/session";
+import { hasAnyRole } from "@/lib/auth/roles";
 import { checkRateLimit } from "@/lib/services/rate-limiter";
 
 const FALLBACK_MESSAGES = [
@@ -44,42 +45,32 @@ const FALLBACK_MESSAGES = [
 
 export async function GET(req: NextRequest) {
   try {
-    const supabase = await createClient();
-    const admin = createAdminClient();
+    const session = await getVerifiedSession();
+    const supabase = session?.supabase || (await createClient());
+    const user = session?.user || null;
 
-    // 1. Check current session
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    let currentUserProfile: any = null;
-    let userRole = "visitor";
     let isMuted = false;
     let mutedUntil: string | null = null;
     let canModerate = false;
     let canAnnounce = false;
 
     if (user) {
-      const { data: profile } = await admin
+      const { data: profile } = await supabase
         .from("profiles")
-        .select("id, full_name, role, is_banned, muted_until")
+        .select("id, full_name, is_banned, muted_until")
         .eq("id", user.id)
-        .single();
+        .maybeSingle();
 
-      if (profile) {
-        currentUserProfile = profile;
-        userRole = profile.role || "member";
-        if (profile.muted_until && new Date(profile.muted_until) > new Date()) {
-          isMuted = true;
-          mutedUntil = profile.muted_until;
-        }
-        canModerate = ["trainer", "manager", "admin", "owner", "front_desk"].includes(userRole);
-        canAnnounce = ["trainer", "manager", "admin", "owner"].includes(userRole);
+      if (profile?.muted_until && new Date(profile.muted_until) > new Date()) {
+        isMuted = true;
+        mutedUntil = profile.muted_until;
       }
+      canModerate = hasAnyRole(user.roles, ["trainer", "manager", "admin", "owner", "front_desk"]);
+      canAnnounce = hasAnyRole(user.roles, ["trainer", "manager", "admin", "owner"]);
     }
 
-    // 2. Fetch active messages from database
-    const { data: dbMessages, error } = await admin
+    // 2. Fetch active messages from database (RLS enforced)
+    const { data: dbMessages, error } = await supabase
       .from("community_messages")
       .select("id, sender_id, sender_display_name, content, is_announcement, is_pinned, created_at, is_deleted")
       .eq("is_deleted", false)
@@ -89,7 +80,6 @@ export async function GET(req: NextRequest) {
     let messages = FALLBACK_MESSAGES;
 
     if (!error && dbMessages && dbMessages.length > 0) {
-      // Map to strictly privacy-safe objects (NEVER expose sender_id, email, phone)
       messages = dbMessages.map((msg) => ({
         id: msg.id,
         sender_display_name: msg.sender_display_name,
@@ -103,62 +93,60 @@ export async function GET(req: NextRequest) {
 
     const pinnedAnnouncements = messages.filter((m) => m.is_pinned);
 
-    return NextResponse.json({
-      success: true,
-      messages,
-      pinnedAnnouncements,
-      currentUser: user
-        ? {
-            id: user.id,
-            displayName: currentUserProfile?.full_name || "Member",
-            role: userRole,
-            isMuted,
-            mutedUntil,
-            canModerate,
-            canAnnounce,
-          }
-        : null,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        messages,
+        pinnedAnnouncements,
+        currentUser: user
+          ? {
+              id: user.id,
+              displayName: user.fullName || "Member",
+              role: user.role,
+              isMuted,
+              mutedUntil,
+              canModerate,
+              canAnnounce,
+            }
+          : null,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: any) {
     return NextResponse.json(
       { error: err?.message || "Internal server error" },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = await createClient();
-    const admin = createAdminClient();
-
-    // 1. Require authenticated session
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
+    const session = await getVerifiedSession();
+    if (!session) {
       return NextResponse.json(
         { error: "Authentication required to participate in community chat" },
-        { status: 401 }
+        { status: 401, headers: NO_STORE_HEADERS }
       );
     }
 
+    const { supabase, user } = session;
+
     // 2. Check profile & ban/mute standing
-    const { data: profile, error: profileErr } = await admin
+    const { data: profile, error: profileErr } = await supabase
       .from("profiles")
-      .select("id, full_name, role, is_banned, muted_until")
+      .select("id, full_name, is_banned, muted_until")
       .eq("id", user.id)
-      .single();
+      .maybeSingle();
 
     if (profileErr || !profile) {
-      return NextResponse.json({ error: "Member profile not found" }, { status: 404 });
+      return NextResponse.json({ error: "Member profile not found" }, { status: 404, headers: NO_STORE_HEADERS });
     }
 
     if (profile.is_banned) {
       return NextResponse.json(
         { error: "Your account is banned from posting in community chat." },
-        { status: 403 }
+        { status: 403, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -169,7 +157,7 @@ export async function POST(req: NextRequest) {
             profile.muted_until
           ).toLocaleTimeString()}.`,
         },
-        { status: 403 }
+        { status: 403, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -186,7 +174,7 @@ export async function POST(req: NextRequest) {
           error: "You are posting too quickly. Please pause a moment before sending.",
           resetAt: rateLimit.resetAt,
         },
-        { status: 429 }
+        { status: 429, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -197,37 +185,33 @@ export async function POST(req: NextRequest) {
     if (!rawContent || rawContent.length === 0) {
       return NextResponse.json(
         { error: "Message content cannot be empty." },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
     if (rawContent.length > 1000) {
       return NextResponse.json(
         { error: "Message exceeds 1000 character limit." },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
-    // Basic script tag sanitization
     const sanitizedContent = rawContent.replace(/<[^>]*>?/gm, "");
 
-    // 5. Check announcement permissions
-    const canAnnounce = ["trainer", "manager", "admin", "owner"].includes(
-      profile.role || "member"
-    );
+    // 5. Check announcement permissions from verified user_roles
+    const canAnnounce = hasAnyRole(user.roles, ["trainer", "manager", "admin", "owner"]);
     const isAnnouncement = canAnnounce && Boolean(body.is_announcement);
     const isPinned = canAnnounce && Boolean(body.is_pinned);
 
-    // Compute display name with privacy protection
     let displayName = profile.full_name || "Community Member";
-    if (profile.role === "trainer") {
+    if (user.role === "trainer") {
       displayName += " (Studio Guide)";
-    } else if (["admin", "owner"].includes(profile.role)) {
+    } else if (user.role === "admin" || user.role === "owner") {
       displayName += " (Shala Admin)";
     }
 
-    // 6. Insert message
-    const { data: inserted, error: insertErr } = await admin
+    // 6. Insert message via user-scoped RLS client
+    const { data: inserted, error: insertErr } = await supabase
       .from("community_messages")
       .insert({
         sender_id: user.id,
@@ -241,39 +225,31 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (insertErr) {
-      // If table insert failed due to database placeholder in dev, return simulated message
-      const simulated = {
-        id: `msg-sim-${Date.now()}`,
-        sender_display_name: displayName,
-        content: sanitizedContent,
-        is_announcement: isAnnouncement,
-        is_pinned: isPinned,
-        created_at: new Date().toISOString(),
-        isOwn: true,
-      };
-
-      return NextResponse.json({
-        success: true,
-        message: simulated,
-      });
+      return NextResponse.json(
+        { error: insertErr.message },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
     }
 
-    return NextResponse.json({
-      success: true,
-      message: {
-        id: inserted.id,
-        sender_display_name: inserted.sender_display_name,
-        content: inserted.content,
-        is_announcement: inserted.is_announcement,
-        is_pinned: inserted.is_pinned,
-        created_at: inserted.created_at,
-        isOwn: true,
+    return NextResponse.json(
+      {
+        success: true,
+        message: {
+          id: inserted.id,
+          sender_display_name: inserted.sender_display_name,
+          content: inserted.content,
+          is_announcement: inserted.is_announcement,
+          is_pinned: inserted.is_pinned,
+          created_at: inserted.created_at,
+          isOwn: true,
+        },
       },
-    });
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: any) {
     return NextResponse.json(
       { error: err?.message || "Internal server error" },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

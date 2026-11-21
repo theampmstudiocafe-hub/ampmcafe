@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient as createServerClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 
 const CancelBookingSchema = z.object({
   bookingId: z.string().uuid(),
@@ -28,7 +27,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { bookingId, reason } = parsed.data;
-    const admin = createAdminClient();
+    const admin = supabase;
 
     // 1. Fetch booking and session details
     const { data: booking, error: bookError } = await admin

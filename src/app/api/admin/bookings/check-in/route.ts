@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  const auth = await requireRole(["owner", "admin", "manager", "front_desk", "trainer"]);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const { booking_id, session_id, client_mutation_id, is_offline_sync } = body;

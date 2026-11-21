@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { requireRole, NO_STORE_HEADERS } from '@/lib/auth/session';
+import { MANAGEMENT_ROLES } from '@/lib/auth/roles';
 import { memoryOrdersMap } from '@/lib/cafe/order-store';
 import { routeOrderToStations } from '@/lib/cafe/kot-router';
 import { ESC_POS_COMMANDS } from '@/lib/hardware/escpos';
@@ -7,24 +9,35 @@ import { memoryPrintJobsStore } from '@/lib/cafe/kot-router';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  const auth = await requireRole(['owner', 'admin', 'manager', 'front_desk']);
+  if (!auth.ok) return auth.response;
+
   const pendingOrders: any[] = [];
+  const seen = new Set<string>();
   for (const [, ord] of memoryOrdersMap.entries()) {
-    if (ord && ord.status === 'cash_verification_pending') {
+    if (ord && ord.id && !seen.has(ord.id) && ord.status === 'cash_verification_pending') {
+      seen.add(ord.id);
       pendingOrders.push(ord);
     }
   }
 
-  return NextResponse.json({
-    success: true,
-    count: pendingOrders.length,
-    orders: pendingOrders,
-  });
+  return NextResponse.json(
+    {
+      success: true,
+      count: pendingOrders.length,
+      orders: pendingOrders,
+    },
+    { headers: NO_STORE_HEADERS }
+  );
 }
 
 export async function POST(request: Request) {
+  const auth = await requireRole(MANAGEMENT_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
-    const callerRole = request.headers.get('x-ampm-role') || 'manager';
-    const staffName = request.headers.get('x-ampm-user') || 'Admin Reception';
+    const callerRole = auth.user.role;
+    const staffName = auth.user.fullName;
 
     const body = await request.json();
     const { orderId, approved = true } = body;

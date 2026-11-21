@@ -1,69 +1,61 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { useParams } from "next/navigation";
+import React, { Suspense, useState, useEffect, useCallback } from "react";
+import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { CheckCircle2, Clock, Utensils, Download, Send, AlertTriangle, ArrowRight, RefreshCw, ChefHat, CheckCheck, PlusCircle } from "lucide-react";
+import { CheckCircle2, Clock, Utensils, Download, Send, RefreshCw, ChefHat, CheckCheck, PlusCircle, AlertTriangle } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
 
-export default function OrderStatusPage() {
+function OrderStatusContent() {
   const { toast } = useToast();
   const params = useParams();
+  const searchParams = useSearchParams();
   const orderId = params?.orderId as string;
+  const statusToken = searchParams.get("token") || "";
 
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [statusError, setStatusError] = useState<string | null>(null);
   const [receiptSent, setReceiptSent] = useState(false);
   const [phoneOrEmail, setPhoneOrEmail] = useState("");
 
-  async function fetchStatus(isSilent = false) {
+  const fetchStatus = useCallback(async (isSilent = false) => {
+    if (!statusToken) {
+      setStatusError("Missing order tracking token. Please open this page from your order confirmation.");
+      setLoading(false);
+      return;
+    }
+
     if (!isSilent) setLoading(true);
     else setRefreshing(true);
 
     try {
-      // In the vertical slice, we query the KDS state endpoint
-      const res = await fetch(`/api/admin/kds?station=all`);
+      const res = await fetch(
+        `/api/cafe/orders/${encodeURIComponent(orderId)}/status?token=${encodeURIComponent(statusToken)}`,
+        { cache: "no-store" }
+      );
       const data = await res.json();
-      if (data.success && data.kots) {
-        const orderKots = data.kots.filter((k: any) => k.orderId === orderId);
-        if (orderKots.length > 0) {
-          const firstKot = orderKots[0];
-          setOrder({
-            id: orderId,
-            orderNumber: firstKot.orderNumber,
-            tableNumber: firstKot.tableNumber,
-            orderStatus: firstKot.orderStatus || firstKot.status,
-            kotNumber: firstKot.kotNumber,
-            items: firstKot.items || [],
-            invoiceNumber: "AMPM/26-27/0101",
-          });
-        } else {
-          // If not in active queue, check if marked served
-          setOrder((prev: any) => ({
-            ...prev,
-            id: orderId,
-            orderNumber: prev?.orderNumber || "AMPM-20261026-001",
-            tableNumber: prev?.tableNumber || "Table 1",
-            orderStatus: "served",
-            items: prev?.items || [{ name: "AM:PM Earth Bowl", quantity: 1 }],
-            invoiceNumber: "AMPM/26-27/0101",
-          }));
-        }
+      if (res.ok && data.success && data.order) {
+        setOrder(data.order);
+        setStatusError(null);
+      } else {
+        setStatusError(data.error || "Unable to load order status.");
       }
-    } catch (e) {
-      console.warn("Failed to refresh status", e);
+    } catch {
+      setStatusError("Could not reach order status service. Please retry.");
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }
+  }, [orderId, statusToken]);
 
   useEffect(() => {
     fetchStatus();
-    const interval = setInterval(() => fetchStatus(true), 5000); // Poll status every 5s
+    if (!statusToken) return;
+    const interval = setInterval(() => fetchStatus(true), 5000);
     return () => clearInterval(interval);
-  }, [orderId]);
+  }, [fetchStatus, statusToken]);
 
   const steps = [
     { key: "paid", label: "Order Placed", icon: Clock },
@@ -102,6 +94,14 @@ export default function OrderStatusPage() {
           <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin text-amber-400" : ""}`} />
         </button>
       </div>
+
+      {/* Status Error Banner */}
+      {statusError && (
+        <div className="rounded-xl bg-red-950/60 border border-red-800/70 p-4 flex items-start gap-2.5 text-xs text-red-200">
+          <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+          <span>{statusError}</span>
+        </div>
+      )}
 
       {/* Visual Status Progress */}
       <div className="rounded-2xl bg-stone-900 border border-stone-800 p-5 space-y-5">
@@ -222,5 +222,19 @@ export default function OrderStatusPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function OrderStatusPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-dvh bg-stone-950 text-stone-300 flex items-center justify-center text-xs font-mono">
+          Loading order tracker...
+        </div>
+      }
+    >
+      <OrderStatusContent />
+    </Suspense>
   );
 }

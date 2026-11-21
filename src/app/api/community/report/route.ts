@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { checkRateLimit } from "@/lib/services/rate-limiter";
 
 export async function POST(req: NextRequest) {
   try {
     const supabase = await createClient();
-    const admin = createAdminClient();
+    const admin = supabase;
 
     // 1. Require authenticated session
     const {

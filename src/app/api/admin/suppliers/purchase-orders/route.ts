@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
+
+const PO_ROLES = ["owner", "admin", "manager", "inventory_staff"] as const;
 
 export interface POItem {
   id: string;
@@ -136,6 +139,9 @@ let purchaseOrdersStore: PurchaseOrder[] = [
 ];
 
 export async function GET(request: Request) {
+  const auth = await requireRole(PO_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status");
@@ -158,6 +164,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const auth = await requireRole(PO_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const { supplier_id, supplier_name, items, expected_delivery_at, notes } = body;
@@ -224,6 +233,9 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const auth = await requireRole(PO_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const { id, status } = body;

@@ -1,35 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
+import { MANAGEMENT_ROLES } from "@/lib/auth/roles";
 
 export async function POST(req: NextRequest) {
+  const auth = await requireRole(MANAGEMENT_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
-    const supabase = await createClient();
-    const admin = createAdminClient();
-
-    // 1. Authenticate user
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    // 2. Verify staff/management/trainer permissions
-    const { data: profile } = await admin
-      .from("profiles")
-      .select("id, full_name, role")
-      .eq("id", user.id)
-      .single();
-
-    const allowedRoles = ["trainer", "front_desk", "manager", "admin", "owner"];
-    if (!profile || !allowedRoles.includes(profile.role)) {
-      return NextResponse.json(
-        { error: "Insufficient permissions to execute moderation actions" },
-        { status: 403 }
-      );
-    }
+    const { supabase: admin, user } = auth;
+    const profile = { role: user.role };
 
     const body = await req.json();
     const { action, messageId, targetUserId, reason, durationMinutes } = body;

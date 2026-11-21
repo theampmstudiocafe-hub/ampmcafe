@@ -1,18 +1,29 @@
 import { NextResponse } from 'next/server';
+import { requireRole, NO_STORE_HEADERS } from '@/lib/auth/session';
+import { STAFF_ROLES } from '@/lib/auth/roles';
 import { toggleItemAvailability, getAllMenuItems } from '@/lib/cafe/menu-store';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  return NextResponse.json({
-    success: true,
-    items: getAllMenuItems(),
-  });
+  const auth = await requireRole(STAFF_ROLES);
+  if (!auth.ok) return auth.response;
+
+  return NextResponse.json(
+    {
+      success: true,
+      items: getAllMenuItems(),
+    },
+    { headers: NO_STORE_HEADERS }
+  );
 }
 
 export async function POST(request: Request) {
+  const auth = await requireRole(['owner', 'admin', 'manager', 'kitchen_staff']);
+  if (!auth.ok) return auth.response;
+
   try {
-    const callerRole = request.headers.get('x-ampm-role') || 'kitchen_staff';
+    const callerRole = auth.user.role;
     const body = await request.json();
     const { itemId, modifierId } = body;
 

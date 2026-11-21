@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
+
+const STOCKTAKE_ROLES = ["owner", "admin", "manager", "inventory_staff", "kitchen_staff"] as const;
 
 export interface AreaCountEntry {
   area: string;
@@ -79,6 +82,9 @@ const ingredientNames: Record<string, { name: string; unit: string; cost: number
 };
 
 export async function GET() {
+  const auth = await requireRole(STOCKTAKE_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     // Compute current aggregated counts per ingredient across all storage areas
     const aggregatedCounts: Record<string, number> = {};
@@ -128,6 +134,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const auth = await requireRole(STOCKTAKE_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const { area, counts, client_mutation_id } = body;
@@ -182,6 +191,9 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const auth = await requireRole(STOCKTAKE_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     // Reconcile and post stock adjustments
     const aggregatedCounts: Record<string, number> = {};

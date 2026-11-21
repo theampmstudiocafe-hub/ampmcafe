@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
+
+const INVENTORY_ROLES = ["owner", "admin", "manager", "inventory_staff", "kitchen_staff"] as const;
 
 export interface IngredientInventoryItem {
   id: string;
@@ -105,6 +108,9 @@ let inventoryStore: IngredientInventoryItem[] = [
 ];
 
 export async function GET() {
+  const auth = await requireRole(INVENTORY_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const totalVal = inventoryStore.reduce((acc, it) => acc + it.total_inventory_value_inr, 0);
     const lowStockCount = inventoryStore.filter((it) => it.current_stock <= it.minimum_stock_level).length;
@@ -129,6 +135,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const auth = await requireRole(INVENTORY_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const { id, minimum_stock_level, days_of_supply_threshold_days, reorder_quantity } = body;

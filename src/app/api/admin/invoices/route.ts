@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
+
+const INVOICE_ALLOWED_ROLES = ["owner", "admin", "manager", "front_desk"] as const;
 
 export interface InvoiceSnapshotItem {
   description: string;
@@ -153,6 +156,9 @@ let invoicesStore: InvoiceRecord[] = [
 ];
 
 export async function GET(request: Request) {
+  const auth = await requireRole(INVOICE_ALLOWED_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search") || "";
@@ -186,6 +192,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const auth = await requireRole(INVOICE_ALLOWED_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const { customer_id, customer_name, customer_email, customer_phone, items } = body;

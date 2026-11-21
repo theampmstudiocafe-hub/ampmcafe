@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { paymentProvider } from "@/lib/providers/payment/razorpay-provider";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { notificationService } from "@/lib/providers/notification";
 
 export async function POST(req: NextRequest) {
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
     const eventType = event.event;
     console.log(`[Razorpay Webhook Event] ${eventType}`);
 
-    const admin = createAdminClient();
+    const admin = createServiceRoleClient();
 
     // 2. Process order.paid or payment.captured
     if (eventType === "order.paid" || eventType === "payment.captured") {

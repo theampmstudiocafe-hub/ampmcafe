@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
+
+const RECIPE_ROLES = ["owner", "admin", "manager", "kitchen_staff", "inventory_staff"] as const;
 
 export interface RecipeIngredientItem {
   id: string;
@@ -237,6 +240,9 @@ let subRecipesStore: SubRecipe[] = [
 ];
 
 export async function GET() {
+  const auth = await requireRole(RECIPE_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const avgFoodCost =
       dishRecipesStore.reduce((acc, d) => acc + d.food_cost_pct, 0) / dishRecipesStore.length;
@@ -263,6 +269,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const auth = await requireRole(RECIPE_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const { dish_name, category, selling_price_inr, ingredients, preparation_instructions } = body;

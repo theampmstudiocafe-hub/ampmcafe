@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { NO_STORE_HEADERS } from "@/lib/auth/session";
 
 export async function GET() {
   try {
@@ -8,10 +8,13 @@ export async function GET() {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Authentication required" },
+        { status: 401, headers: NO_STORE_HEADERS }
+      );
     }
 
-    const admin = createAdminClient();
+    const admin = supabase;
 
     // 1. Fetch upcoming bookings
     const { data: bookings } = await admin

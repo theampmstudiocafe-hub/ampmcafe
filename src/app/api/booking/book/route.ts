@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient as createServerClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { TrialAbuseService } from "@/lib/services/trial-abuse-service";
 import { EntitlementService } from "@/lib/services/entitlement-service";
 import { notificationService } from "@/lib/providers/notification";
@@ -31,7 +30,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { sessionId, paymentOption } = parsed.data;
-    const admin = createAdminClient();
+    const admin = supabase;
 
     // 1. Fetch user profile
     const { data: profile } = await admin

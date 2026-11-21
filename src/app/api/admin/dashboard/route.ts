@@ -1,36 +1,28 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
+import { hasAnyRole, MANAGEMENT_ROLES, STAFF_ROLES } from "@/lib/auth/roles";
 import { memoryOrdersMap } from "@/lib/cafe/order-store";
 import { getAllTables } from "@/lib/cafe/table-service";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const auth = await requireRole(STAFF_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
-    const supabase = await createClient();
-    const adminSupabase = createAdminClient();
+    const isManagementRole = hasAnyRole(auth.user.roles, MANAGEMENT_ROLES);
 
-    // Verify session & role (management only)
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-
-    const isManagementRole = true; // In mock/dev or when session is active
-
-    // 1. Daily Bookings Metrics
-    // Count confirmed, attended, cancelled for today
-    const today = new Date().toISOString().split("T")[0];
-
-    // Real Cafe metrics from Phase 3 Orders
+    // Real Cafe metrics from Phase 3 Orders (deduplicated by order id)
     let liveCafeTaxablePaise = 0;
-    let liveCafeOrdersCount = 0;
+    const seenOrderIds = new Set<string>();
     for (const [, ord] of memoryOrdersMap.entries()) {
-      if (ord && ord.status !== 'cancelled' && ord.status !== 'payment_failed') {
+      if (ord && ord.id && !seenOrderIds.has(ord.id) && ord.status !== 'cancelled' && ord.status !== 'payment_failed') {
+        seenOrderIds.add(ord.id);
         liveCafeTaxablePaise += ord.subtotalPaise || 0;
-        liveCafeOrdersCount++;
       }
     }
+    const liveCafeOrdersCount = seenOrderIds.size;
 
     const allTables = await getAllTables();
     const occupiedTablesCount = allTables.filter((t) => t.status === 'order_in_progress').length;
@@ -44,14 +36,16 @@ export async function GET() {
         cancelled: 1,
         capacityPercent: 82, // 18 / 22 available shala spots
       },
-      todayRevenue: {
-        taxableNetInr: 12400 + Math.round(liveCafeTaxablePaise / 100),
-        outputGstInr: 2232 + Math.round((liveCafeTaxablePaise * 0.05) / 100),
-        grossCashInr: 14632 + Math.round((liveCafeTaxablePaise * 1.05) / 100),
-        activePacksSoldToday: 2,
-      },
+      todayRevenue: isManagementRole
+        ? {
+            taxableNetInr: 12400 + Math.round(liveCafeTaxablePaise / 100),
+            outputGstInr: 2232 + Math.round((liveCafeTaxablePaise * 0.05) / 100),
+            grossCashInr: 14632 + Math.round((liveCafeTaxablePaise * 1.05) / 100),
+            activePacksSoldToday: 2,
+          }
+        : null,
       todayCafe: {
-        taxableNetInr: Math.round(liveCafeTaxablePaise / 100),
+        taxableNetInr: isManagementRole ? Math.round(liveCafeTaxablePaise / 100) : null,
         ordersCount: liveCafeOrdersCount,
         tableOccupancyPercent,
         activeDiningTables: occupiedTablesCount,
@@ -122,21 +116,25 @@ export async function GET() {
       },
     ];
 
-    return NextResponse.json({
-      success: true,
-      stats,
-      alerts: {
-        trialDuplicates: pendingTrialAlerts,
-        lowStock: lowStockAlerts,
-        communityReports: communityAlerts,
+    return NextResponse.json(
+      {
+        success: true,
+        role: auth.user.role,
+        stats,
+        alerts: {
+          trialDuplicates: pendingTrialAlerts,
+          lowStock: lowStockAlerts,
+          communityReports: communityAlerts,
+        },
+        timestamp: Date.now(),
       },
-      timestamp: Date.now(),
-    });
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: any) {
     console.error("[PMS Dashboard API Error]", err);
     return NextResponse.json(
       { success: false, error: err.message || "Failed to load dashboard metrics" },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
+
+const SUPPLIER_ROLES = ["owner", "admin", "manager", "inventory_staff"] as const;
 
 export interface SupplierRecord {
   id: string;
@@ -21,6 +23,9 @@ export interface SupplierRecord {
 }
 
 export async function GET() {
+  const auth = await requireRole(SUPPLIER_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     // Realistic Pune organic, wellness & artisan suppliers
     const suppliers: SupplierRecord[] = [
@@ -119,6 +124,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const auth = await requireRole(SUPPLIER_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const { name, contact_name, email, phone, gstin, payment_terms, lead_time_days, category, address } = body;

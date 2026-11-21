@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +21,9 @@ export interface DeliveryIntakePayload {
 }
 
 export async function POST(request: Request) {
+  const auth = await requireRole(["owner", "admin", "manager", "inventory_staff"]);
+  if (!auth.ok) return auth.response;
+
   try {
     const body: DeliveryIntakePayload = await request.json();
     const { purchase_order_id, delivery_note_number, invoice_amount_inr, items } = body;

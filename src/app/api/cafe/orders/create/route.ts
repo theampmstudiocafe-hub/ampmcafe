@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { reserveTableAtomic } from '@/lib/cafe/table-service';
 import { calculateOrderBill } from '@/lib/cafe/pricing-tax-engine';
@@ -26,7 +27,8 @@ export async function POST(request: Request) {
     // Server-side calculated bill (client prices are strictly ignored)
     const bill = calculateOrderBill(items);
 
-    const orderId = `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+    const orderId = `ord_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+    const statusToken = crypto.randomBytes(24).toString('base64url');
     const orderNumber = `AMPM-20261026-${String(Math.floor(1000 + Math.random() * 9000))}`;
 
     // 1. Atomic table hold reservation (4 min TTL, allows reordering if table is dining)
@@ -59,6 +61,7 @@ export async function POST(request: Request) {
       totalGrossPaise: bill.totalGrossPaise,
       items: bill.lineItems,
       idempotencyKey: idempotencyKey || orderId,
+      statusToken,
       razorpayOrderId,
       specialInstructions: specialInstructions || null,
       createdAt: new Date().toISOString(),
@@ -80,6 +83,7 @@ export async function POST(request: Request) {
         sgstPaise: bill.sgstPaise,
         totalGrossPaise: bill.totalGrossPaise,
         razorpayOrderId,
+        statusToken,
         status: 'payment_pending',
       },
     });

@@ -242,8 +242,11 @@ export default function TableOrderPage() {
         return;
       }
 
-      // Step C: Redirect to live tracking page
-      router.push(`/order/status/${order.id}`);
+      // Step C: Redirect to live tracking page with scoped guest order token
+      const tokenQuery = order.statusToken
+        ? `?token=${encodeURIComponent(order.statusToken)}`
+        : "";
+      router.push(`/order/status/${order.id}${tokenQuery}`);
     } catch (err: any) {
       setError(err.message || "Failed to initiate payment.");
       setIsSubmitting(false);

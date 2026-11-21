@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
+import { hasAnyRole, MANAGEMENT_ROLES } from "@/lib/auth/roles";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  const auth = await requireRole(["owner", "admin", "manager", "front_desk"]);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const {
@@ -11,9 +15,13 @@ export async function POST(request: Request) {
       member_name,
       credit_delta, // e.g. +2, -1
       reason,
-      staff_role = "front_desk", // in production, verified from session
-      staff_name = "Front Desk Staff",
     } = body;
+
+    // Strictly derive role & actor from verified server session (never trust request body)
+    const staff_role = hasAnyRole(auth.user.roles, MANAGEMENT_ROLES)
+      ? auth.user.role
+      : "front_desk";
+    const staff_name = auth.user.fullName;
 
     if (!member_id || credit_delta === undefined || credit_delta === 0) {
       return NextResponse.json(
@@ -105,19 +113,22 @@ export async function POST(request: Request) {
     console.log("[CREDIT LEDGER ENTRY]", ledgerEntry);
     console.log("[AUDIT LOG]", auditEntry);
 
-    return NextResponse.json({
-      success: true,
-      member_id,
-      credit_delta: deltaNum,
-      balance_before: balanceBefore,
-      balance_after: balanceAfter,
-      cumulative_daily_total: staff_role === "front_desk" ? dailyTracker.get(todayKey) : undefined,
-      daily_cap: staff_role === "front_desk" ? 2 : "unlimited",
-      reason: reason.trim(),
-      ledger_entry: ledgerEntry,
-      audit_entry: auditEntry,
-      message: `Successfully adjusted ${deltaNum > 0 ? "+" : ""}${deltaNum} credit(s). New balance: ${balanceAfter}.`,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        member_id,
+        credit_delta: deltaNum,
+        balance_before: balanceBefore,
+        balance_after: balanceAfter,
+        cumulative_daily_total: staff_role === "front_desk" ? dailyTracker.get(todayKey) : undefined,
+        daily_cap: staff_role === "front_desk" ? 2 : "unlimited",
+        reason: reason.trim(),
+        ledger_entry: ledgerEntry,
+        audit_entry: auditEntry,
+        message: `Successfully adjusted ${deltaNum > 0 ? "+" : ""}${deltaNum} credit(s). New balance: ${balanceAfter}.`,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err.message || "Failed to adjust credits" },

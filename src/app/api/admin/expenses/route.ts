@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
+import { MANAGEMENT_ROLES } from "@/lib/auth/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -91,6 +93,9 @@ let expensesStore: ExpenseRecord[] = [
 ];
 
 export async function GET() {
+  const auth = await requireRole(MANAGEMENT_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const totalTaxable = expensesStore.reduce((acc, it) => acc + it.amount_inr, 0);
     const totalGstCredit = expensesStore.reduce((acc, it) => acc + it.tax_inr, 0);
@@ -121,6 +126,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const auth = await requireRole(MANAGEMENT_ROLES);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const { category, vendor, amount_inr, tax_inr, invoice_ref, payment_method, notes, date } = body;

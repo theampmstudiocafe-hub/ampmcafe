@@ -1,175 +1,167 @@
-import { cookies } from "next/headers";
+import "server-only";
+import { NextResponse } from "next/server";
+import { redirect } from "next/navigation";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient as createServerClient } from "@/lib/supabase/server";
+import {
+  type AppRole,
+  getStaffLandingPath,
+  hasAnyRole,
+  isStaffRole,
+  normalizeRoles,
+  resolvePrimaryRole,
+} from "@/lib/auth/roles";
 
 export interface AppUserSession {
   id: string;
   email: string;
   fullName: string;
   displayName: string;
-  role: string;
-  roles: string[];
-  department?: string;
-  jobTitle?: string;
+  role: AppRole;
+  roles: AppRole[];
+  isBanned?: boolean;
 }
 
-export const DEMO_PASSWORD = "demo1234";
-
-export const DEMO_USERS: Record<string, AppUserSession> = {
-  "owner@ampm.com": {
-    id: "usr_owner_001",
-    email: "owner@ampm.com",
-    fullName: "Amrita Rao (Studio Owner)",
-    displayName: "Amrita (Owner)",
-    role: "owner",
-    roles: ["owner", "admin"],
-    department: "management",
-    jobTitle: "Founder & Studio Owner",
-  },
-  "admin@ampm.com": {
-    id: "usr_admin_002",
-    email: "admin@ampm.com",
-    fullName: "Aditi Sharma (Studio Admin)",
-    displayName: "Aditi (Admin)",
-    role: "admin",
-    roles: ["admin"],
-    department: "operations",
-    jobTitle: "Studio Administrator",
-  },
-  "manager@ampm.com": {
-    id: "usr_manager_003",
-    email: "manager@ampm.com",
-    fullName: "Vikram Mehta (Operations Manager)",
-    displayName: "Vikram (Manager)",
-    role: "manager",
-    roles: ["manager"],
-    department: "operations",
-    jobTitle: "General Manager",
-  },
-  "frontdesk@ampm.com": {
-    id: "usr_frontdesk_004",
-    email: "frontdesk@ampm.com",
-    fullName: "Pooja Patil (Front Desk)",
-    displayName: "Pooja (FrontDesk)",
-    role: "front_desk",
-    roles: ["front_desk"],
-    department: "front_desk",
-    jobTitle: "Front Desk Receptionist",
-  },
-  "trainer@ampm.com": {
-    id: "usr_trainer_005",
-    email: "trainer@ampm.com",
-    fullName: "Ananya Kulkarni (Senior Trainer)",
-    displayName: "Ananya (Trainer)",
-    role: "trainer",
-    roles: ["trainer"],
-    department: "studio",
-    jobTitle: "Lead Yoga Instructor",
-  },
-  "kitchen@ampm.com": {
-    id: "usr_kitchen_006",
-    email: "kitchen@ampm.com",
-    fullName: "Chef Arjun Kapoor (Head Chef)",
-    displayName: "Arjun (Kitchen)",
-    role: "kitchen_staff",
-    roles: ["kitchen_staff"],
-    department: "cafe",
-    jobTitle: "Head Chef",
-  },
-  "inventory@ampm.com": {
-    id: "usr_inventory_007",
-    email: "inventory@ampm.com",
-    fullName: "Karan Johar (Inventory Manager)",
-    displayName: "Karan (Inventory)",
-    role: "inventory_staff",
-    roles: ["inventory_staff"],
-    department: "operations",
-    jobTitle: "Inventory & Purchasing Lead",
-  },
-  "member@ampm.com": {
-    id: "usr_member_008",
-    email: "member@ampm.com",
-    fullName: "Priya Sharma (Loyal Member)",
-    displayName: "Priya",
-    role: "member",
-    roles: ["member"],
-    department: "guest",
-    jobTitle: "Yoga Member",
-  },
-  "trial@ampm.com": {
-    id: "usr_trial_009",
-    email: "trial@ampm.com",
-    fullName: "Rhea Sen (Trial Member)",
-    displayName: "Rhea",
-    role: "member",
-    roles: ["member"],
-    department: "guest",
-    jobTitle: "Trial Member",
-  },
+export const NO_STORE_HEADERS: Record<string, string> = {
+  "Cache-Control": "private, no-store, no-cache, must-revalidate",
+  "CDN-Cache-Control": "no-store",
+  "Vercel-CDN-Cache-Control": "no-store",
+  Vary: "Cookie",
 };
 
+export interface VerifiedSessionContext {
+  user: AppUserSession;
+  supabase: SupabaseClient;
+}
+
 /**
- * Returns current authenticated user either from Supabase Auth or secure demo cookie fallback.
+ * Verifies the caller's Supabase Auth JWT via `@supabase/ssr` (`getUser()`)
+ * and loads authoritative roles from Postgres `user_roles` using the
+ * user-scoped client (RLS enforced).
+ *
+ * Returns null if unauthenticated, invalid/expired JWT, or suspended account.
  */
-export async function getSessionUser(): Promise<AppUserSession | null> {
-  // 1. Try Supabase Auth
+export async function getVerifiedSession(): Promise<VerifiedSessionContext | null> {
   try {
     const supabase = await createServerClient();
     const { data, error } = await supabase.auth.getUser();
-    if (!error && data?.user) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("full_name, display_name")
-        .eq("id", data.user.id)
-        .single();
+    if (error || !data?.user) {
+      return null;
+    }
 
-      const { data: roles } = await supabase
+    const authUser = data.user;
+
+    const [{ data: profile }, { data: roleRows }] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("full_name, display_name, is_banned")
+        .eq("id", authUser.id)
+        .maybeSingle(),
+      supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", data.user.id);
+        .eq("user_id", authUser.id),
+    ]);
 
-      const userRoles = roles?.map((r) => r.role) || ["member"];
-      const primaryRole = userRoles.includes("owner")
-        ? "owner"
-        : userRoles.includes("admin")
-        ? "admin"
-        : userRoles.includes("manager")
-        ? "manager"
-        : userRoles.includes("front_desk")
-        ? "front_desk"
-        : userRoles.includes("kitchen_staff")
-        ? "kitchen_staff"
-        : userRoles.includes("inventory_staff")
-        ? "inventory_staff"
-        : userRoles.includes("trainer")
-        ? "trainer"
-        : "member";
-
-      return {
-        id: data.user.id,
-        email: data.user.email || "",
-        fullName: profile?.full_name || "Member",
-        displayName: profile?.display_name || "Member",
-        role: primaryRole,
-        roles: userRoles,
-      };
+    if (profile?.is_banned) {
+      return null;
     }
+
+    const roles = normalizeRoles(roleRows?.map((r) => r.role));
+    const primaryRole = resolvePrimaryRole(roles);
+
+    const user: AppUserSession = {
+      id: authUser.id,
+      email: authUser.email || "",
+      fullName: profile?.full_name || authUser.user_metadata?.full_name || "Member",
+      displayName: profile?.display_name || profile?.full_name?.split(/\s+/)[0] || "Member",
+      role: primaryRole,
+      roles,
+      isBanned: false,
+    };
+
+    return { user, supabase };
   } catch {
-    // Supabase offline or unreachable, fall back to cookie
+    return null;
+  }
+}
+
+/**
+ * Convenience wrapper returning only the verified `AppUserSession` or `null`.
+ */
+export async function getSessionUser(): Promise<AppUserSession | null> {
+  const ctx = await getVerifiedSession();
+  return ctx?.user ?? null;
+}
+
+export type RequireRoleResult =
+  | { ok: true; user: AppUserSession; supabase: SupabaseClient }
+  | { ok: false; response: NextResponse };
+
+/**
+ * Server-side RBAC guard for API Route Handlers.
+ * - Unauthenticated / invalid JWT -> 401 Unauthorized
+ * - Authenticated without an allowed role -> 403 Forbidden
+ * - Authorized -> returns `{ ok: true, user, supabase }` with the user-scoped RLS client.
+ */
+export async function requireRole(
+  allowedRoles: readonly AppRole[]
+): Promise<RequireRoleResult> {
+  const ctx = await getVerifiedSession();
+
+  if (!ctx) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "Unauthorized: valid authenticated session required." },
+        { status: 401, headers: NO_STORE_HEADERS }
+      ),
+    };
   }
 
-  // 2. Cookie fallback for demo accounts
-  try {
-    const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get("ampm_session_user");
-    if (sessionCookie?.value) {
-      const parsed = JSON.parse(decodeURIComponent(sessionCookie.value));
-      if (parsed && parsed.email) {
-        return parsed as AppUserSession;
+  if (!hasAnyRole(ctx.user.roles, allowedRoles)) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "Forbidden: insufficient role privileges for this resource." },
+        { status: 403, headers: NO_STORE_HEADERS }
+      ),
+    };
+  }
+
+  return { ok: true, user: ctx.user, supabase: ctx.supabase };
+}
+
+/**
+ * Server-side RBAC guard for Next.js Server Components (pages & layouts).
+ * - Unauthenticated -> redirects to `/login` (preserving safe redirect target)
+ * - Authenticated without an allowed role -> redirects non-staff to `/dashboard`,
+ *   or staff lacking privileges for a restricted admin module to their own landing page.
+ */
+export async function requirePageRole(
+  allowedRoles: readonly AppRole[],
+  currentPath?: string
+): Promise<VerifiedSessionContext> {
+  const ctx = await getVerifiedSession();
+
+  if (!ctx) {
+    const loginTarget = currentPath
+      ? `/login?redirect=${encodeURIComponent(currentPath)}`
+      : "/login";
+    redirect(loginTarget);
+  }
+
+  if (!hasAnyRole(ctx.user.roles, allowedRoles)) {
+    if (isStaffRole(ctx.user.roles)) {
+      const fallback = getStaffLandingPath(ctx.user.role);
+      // Avoid redirect loop if fallback is already currentPath
+      if (fallback !== currentPath) {
+        redirect(fallback);
       }
+      redirect("/admin");
     }
-  } catch {
-    // Ignore error
+    redirect("/dashboard");
   }
 
-  return null;
+  return ctx;
 }

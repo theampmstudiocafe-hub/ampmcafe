@@ -1,16 +1,20 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
+import { hasAnyRole } from "@/lib/auth/roles";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
+  const auth = await requireRole(["owner", "admin", "manager", "front_desk", "trainer"]);
+  if (!auth.ok) return auth.response;
+
   try {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search")?.toLowerCase() || "";
     const filter = searchParams.get("filter") || "all";
-    const callerRole = request.headers.get("x-ampm-role") || "front_desk"; // In production, verified from session JWT
+    const callerRole = auth.user.role;
 
-    const isTrainer = callerRole === "trainer";
+    const isTrainer = !hasAnyRole(auth.user.roles, ["owner", "admin", "manager", "front_desk"]);
 
     // Seeded/realistic members database for THE AM:PM STUDIO
     const membersRaw = [
@@ -197,12 +201,15 @@ export async function GET(request: Request) {
       return m;
     });
 
-    return NextResponse.json({
-      success: true,
-      members: sanitized,
-      caller_role: callerRole,
-      trainer_privacy_applied: isTrainer,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        members: sanitized,
+        caller_role: callerRole,
+        trainer_privacy_applied: isTrainer,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err.message || "Failed to fetch members directory" },

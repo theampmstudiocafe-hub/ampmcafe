@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 export async function GET() {
   try {
-    const admin = createAdminClient();
+    const admin = await createClient();
     const { data: packs, error } = await admin
       .from("pack_types")
       .select("*")

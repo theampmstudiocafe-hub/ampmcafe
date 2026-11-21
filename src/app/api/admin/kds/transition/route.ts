@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireRole, NO_STORE_HEADERS } from '@/lib/auth/session';
 import { memoryKotsStore, memoryPrintJobsStore } from '@/lib/cafe/kot-router';
 import { memoryOrdersMap } from '@/lib/cafe/order-store';
 import { deriveOrderStatus } from '@/lib/cafe/kot-state-derivation';
@@ -11,6 +12,9 @@ export const dynamic = 'force-dynamic';
 let creditNoteSequenceCounter = 20;
 
 export async function POST(request: Request) {
+  const auth = await requireRole(['owner', 'admin', 'manager', 'kitchen_staff']);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const { kotId, action, rejectionReason } = body;
@@ -119,14 +123,16 @@ export async function POST(request: Request) {
 
         const reprintJob = {
           id: `print_reprint_${Date.now()}`,
-          orderId: kot.orderId,
-          kotId: kot.id,
-          target: printerTarget,
+          order_id: kot.orderId,
+          kot_id: kot.id,
+          station: kot.station,
+          job_type: 'kot_ticket',
+          printer_target: printerTarget,
           status: 'queued' as const,
-          data: reprintPayload,
+          job_data: reprintPayload,
           renderedText,
-          retryCount: 0,
-          createdAt: new Date().toISOString(),
+          retry_count: 0,
+          created_at: new Date().toISOString(),
         };
 
         memoryPrintJobsStore.push(reprintJob as any);

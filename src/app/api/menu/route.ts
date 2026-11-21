@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 export async function GET() {
   try {
-    const admin = createAdminClient();
+    const admin = await createClient();
 
     // 1. Fetch active categories
     const { data: categories, error: catError } = await admin

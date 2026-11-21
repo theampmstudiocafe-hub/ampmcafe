@@ -55,7 +55,14 @@ export default function SignupPage() {
       const res = await fetch("/api/auth/otp/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, purpose: "signup" }),
+        body: JSON.stringify({
+          email,
+          purpose: "signup",
+          fullName,
+          password,
+          phone: phone || undefined,
+          whatsappOptIn,
+        }),
       });
 
       const data = await res.json();
@@ -119,7 +126,11 @@ export default function SignupPage() {
       const res = await fetch("/api/auth/otp/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, purpose: "signup" }),
+        body: JSON.stringify({
+          email,
+          purpose: "signup",
+          resend: true,
+        }),
       });
 
       const data = await res.json();
