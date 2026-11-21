@@ -4,45 +4,6 @@ import { getVerifiedSession, NO_STORE_HEADERS } from "@/lib/auth/session";
 import { hasAnyRole } from "@/lib/auth/roles";
 import { checkRateLimit } from "@/lib/services/rate-limiter";
 
-const FALLBACK_MESSAGES = [
-  {
-    id: "msg-welcome-pinned",
-    sender_display_name: "Ananya Kulkarni (Studio Guide)",
-    content: "🙏 Namaste and welcome to our Koregaon Park Shala Satsang! We share daily class updates, café specials, and mindful wellness insights here. Please maintain sacred, respectful communication.",
-    is_announcement: true,
-    is_pinned: true,
-    created_at: new Date(Date.now() - 86400000 * 2).toISOString(),
-    isOwn: false,
-  },
-  {
-    id: "msg-1",
-    sender_display_name: "Rohan Deshmukh (Ashtanga Guide)",
-    content: "Gentle reminder for tomorrow's 7:00 AM Mysore Practice: please arrive 10 minutes prior to set up your mat and begin ujjayi breathing.",
-    is_announcement: true,
-    is_pinned: false,
-    created_at: new Date(Date.now() - 3600000 * 5).toISOString(),
-    isOwn: false,
-  },
-  {
-    id: "msg-2",
-    sender_display_name: "Priya S.",
-    content: "The Yin Yoga & Sound Bath last night was sublime. My nervous system feels completely reset after a long week!",
-    is_announcement: false,
-    is_pinned: false,
-    created_at: new Date(Date.now() - 3600000 * 3).toISOString(),
-    isOwn: false,
-  },
-  {
-    id: "msg-3",
-    sender_display_name: "Karan M.",
-    content: "Has anyone tried the new AM:PM Earth Bowl at Nourish Café? The turmeric tahini dressing is incredible 🥗",
-    is_announcement: false,
-    is_pinned: false,
-    created_at: new Date(Date.now() - 3600000).toISOString(),
-    isOwn: false,
-  },
-];
-
 export async function GET(req: NextRequest) {
   try {
     const session = await getVerifiedSession();
@@ -69,7 +30,7 @@ export async function GET(req: NextRequest) {
       canAnnounce = hasAnyRole(user.roles, ["trainer", "manager", "admin", "owner"]);
     }
 
-    // 2. Fetch active messages from database (RLS enforced)
+    // Fetch active messages strictly from Postgres (RLS enforced, zero fake fallback)
     const { data: dbMessages, error } = await supabase
       .from("community_messages")
       .select("id, sender_id, sender_display_name, content, is_announcement, is_pinned, created_at, is_deleted")
@@ -77,19 +38,17 @@ export async function GET(req: NextRequest) {
       .order("created_at", { ascending: true })
       .limit(100);
 
-    let messages = FALLBACK_MESSAGES;
-
-    if (!error && dbMessages && dbMessages.length > 0) {
-      messages = dbMessages.map((msg) => ({
-        id: msg.id,
-        sender_display_name: msg.sender_display_name,
-        content: msg.content,
-        is_announcement: msg.is_announcement,
-        is_pinned: msg.is_pinned,
-        created_at: msg.created_at,
-        isOwn: user ? user.id === msg.sender_id : false,
-      }));
-    }
+    const messages = !error && dbMessages
+      ? dbMessages.map((msg) => ({
+          id: msg.id,
+          sender_display_name: msg.sender_display_name,
+          content: msg.content,
+          is_announcement: msg.is_announcement,
+          is_pinned: msg.is_pinned,
+          created_at: msg.created_at,
+          isOwn: user ? user.id === msg.sender_id : false,
+        }))
+      : [];
 
     const pinnedAnnouncements = messages.filter((m) => m.is_pinned);
 

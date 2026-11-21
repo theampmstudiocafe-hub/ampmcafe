@@ -1,13 +1,28 @@
-import { NextResponse } from 'next/server';
-import { requireRole, NO_STORE_HEADERS } from '@/lib/auth/session';
-import { listPersistedOrders } from '@/lib/cafe/db-cafe-store';
-import { listKotsFromDb } from '@/lib/cafe/kot-router';
-import { getAllTables } from '@/lib/cafe/table-service';
+import { NextResponse } from "next/server";
+import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
+import { listPersistedOrders } from "@/lib/cafe/db-cafe-store";
+import { listKotsFromDb } from "@/lib/cafe/kot-router";
+import { getAllTables } from "@/lib/cafe/table-service";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+
+function computeAvgPrepMinutes(kots: any[]): number {
+  const durations: number[] = [];
+  for (const k of kots) {
+    if (k.createdAt && k.completedAt) {
+      const mins =
+        (new Date(k.completedAt).getTime() - new Date(k.createdAt).getTime()) / 60000;
+      if (mins > 0 && mins < 240) durations.push(mins);
+    }
+  }
+  if (durations.length === 0) return 0;
+  return Number(
+    (durations.reduce((a, b) => a + b, 0) / durations.length).toFixed(1)
+  );
+}
 
 export async function GET() {
-  const auth = await requireRole(['owner', 'admin', 'manager', 'kitchen_staff']);
+  const auth = await requireRole(["owner", "admin", "manager", "kitchen_staff"]);
   if (!auth.ok) return auth.response;
 
   const [orders, tables, kots] = await Promise.all([
@@ -16,7 +31,6 @@ export async function GET() {
     listKotsFromDb({ includeServed: true }),
   ]);
 
-  // 1. Financial KPIs
   let totalGrossInr = 0;
   let totalCashCollectedInr = 0;
   let totalUpiInr = 0;
@@ -24,70 +38,84 @@ export async function GET() {
   let totalGstInr = 0;
   let pendingCashApprovalCount = 0;
 
-  // Hourly volume distribution (8 AM to 10 PM IST)
+  // Real IST hourly distribution initialized strictly to 0
   const hourlyOrders: Record<string, number> = {
-    "08:00": 3, "09:00": 7, "10:00": 12, "11:00": 8,
-    "12:00": 14, "13:00": 18, "14:00": 11, "15:00": 5,
-    "16:00": 9, "17:00": 15, "18:00": 19, "19:00": 16,
-    "20:00": 10, "21:00": 4
+    "08:00": 0, "09:00": 0, "10:00": 0, "11:00": 0,
+    "12:00": 0, "13:00": 0, "14:00": 0, "15:00": 0,
+    "16:00": 0, "17:00": 0, "18:00": 0, "19:00": 0,
+    "20:00": 0, "21:00": 0,
   };
 
-  // Channel breakdown
   let dineInCount = 0;
   let takeawayCount = 0;
   let aggregatorCount = 0;
 
+  const hourFormatter = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    hour12: false,
+  });
+
   for (const ord of orders) {
-    if (ord.status === 'paid' || ord.status === 'served' || ord.status === 'ready' || ord.status === 'preparing') {
+    if (
+      ord.status === "paid" ||
+      ord.status === "served" ||
+      ord.status === "ready" ||
+      ord.status === "preparing"
+    ) {
       const gross = (ord.totalGrossPaise || 0) / 100;
       totalGrossInr += gross;
       totalGstInr += ((ord.cgstPaise || 0) + (ord.sgstPaise || 0)) / 100;
 
-      if (ord.tenderMode === 'cash') {
+      if (ord.tenderMode === "cash") {
         totalCashCollectedInr += gross;
-      } else if (ord.tenderMode === 'card_swipe') {
+      } else if (ord.tenderMode === "card_swipe") {
         totalCardInr += gross;
       } else {
         totalUpiInr += gross;
       }
 
-      if (ord.source === 'aggregator') aggregatorCount++;
-      else if (ord.orderType === 'dine_in' || ord.tableToken) dineInCount++;
+      if (ord.source === "aggregator") aggregatorCount++;
+      else if (ord.orderType === "dine_in" || ord.tableToken) dineInCount++;
       else takeawayCount++;
+
+      if (ord.createdAt) {
+        const hh = `${hourFormatter.format(new Date(ord.createdAt))}:00`;
+        if (hh in hourlyOrders) hourlyOrders[hh]++;
+      }
     }
 
-    if (ord.status === 'cash_verification_pending') {
+    if (ord.status === "cash_verification_pending") {
       pendingCashApprovalCount++;
     }
   }
 
-  // Base fallback stats for demo if memory store is fresh
-  if (totalGrossInr === 0) {
-    totalGrossInr = 28450;
-    totalCashCollectedInr = 9200;
-    totalUpiInr = 14850;
-    totalCardInr = 4400;
-    totalGstInr = 1354.76;
-    dineInCount = 18;
-    takeawayCount = 14;
-    aggregatorCount = 9;
-  }
+  const pendingKots = kots.filter(
+    (k) => k.status !== "served" && k.status !== "rejected"
+  );
+  const foodKots = pendingKots.filter((k) => k.station === "food");
+  const bevKots = pendingKots.filter((k) => k.station === "beverage");
+  const dessertKots = pendingKots.filter((k) => k.station === "dessert");
 
-  // 2. KDS Station Queues
-  const pendingKots = kots.filter((k) => k.status !== 'served' && k.status !== 'rejected');
-  const foodKots = pendingKots.filter((k) => k.station === 'food');
-  const bevKots = pendingKots.filter((k) => k.station === 'beverage');
-  const dessertKots = pendingKots.filter((k) => k.station === 'dessert');
-
-  // 3. Top Selling Dishes
-  const itemCounts: Record<string, { name: string; count: number; revenuePaise: number }> = {};
+  const itemCounts: Record<
+    string,
+    { name: string; count: number; revenuePaise: number }
+  > = {};
   for (const ord of orders) {
+    if (
+      ord.status === "cancelled" ||
+      ord.status === "payment_failed" ||
+      ord.status === "rejected"
+    ) {
+      continue;
+    }
     for (const it of ord.items || []) {
       if (!itemCounts[it.name]) {
         itemCounts[it.name] = { name: it.name, count: 0, revenuePaise: 0 };
       }
       itemCounts[it.name].count += it.quantity || 1;
-      itemCounts[it.name].revenuePaise += (it.unitPricePaise || 30000) * (it.quantity || 1);
+      itemCounts[it.name].revenuePaise +=
+        (it.unitPricePaise || 0) * (it.quantity || 1);
     }
   }
 
@@ -95,50 +123,54 @@ export async function GET() {
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
 
-  if (topItems.length === 0) {
-    topItems.push(
-      { name: "AM:PM Earth Bowl", count: 28, revenuePaise: 1064000 },
-      { name: "Ceremonial Uji Matcha Latte", count: 24, revenuePaise: 624000 },
-      { name: "Artisan Sourdough Tartine", count: 19, revenuePaise: 646000 },
-      { name: "Raw Cacao Silk Mousse", count: 15, revenuePaise: 420000 }
-    );
-  }
-
-  return NextResponse.json({
-    success: true,
-    kpis: {
-      totalGrossInr,
-      totalCashCollectedInr,
-      totalUpiInr,
-      totalCardInr,
-      totalGstInr,
-      activeOrdersCount: pendingKots.length,
-      pendingCashApprovalCount,
-      occupiedTablesCount: tables.filter((t) => t.status !== 'available').length,
-      totalTablesCount: tables.length,
+  return NextResponse.json(
+    {
+      success: true,
+      kpis: {
+        totalGrossInr: Number(totalGrossInr.toFixed(2)),
+        totalCashCollectedInr: Number(totalCashCollectedInr.toFixed(2)),
+        totalUpiInr: Number(totalUpiInr.toFixed(2)),
+        totalCardInr: Number(totalCardInr.toFixed(2)),
+        totalGstInr: Number(totalGstInr.toFixed(2)),
+        activeOrdersCount: pendingKots.length,
+        pendingCashApprovalCount,
+        occupiedTablesCount: tables.filter((t) => t.status !== "available").length,
+        totalTablesCount: tables.length,
+      },
+      channels: {
+        dineIn: dineInCount,
+        takeaway: takeawayCount,
+        aggregator: aggregatorCount,
+      },
+      tenders: {
+        cash: Number(totalCashCollectedInr.toFixed(2)),
+        upi: Number(totalUpiInr.toFixed(2)),
+        card: Number(totalCardInr.toFixed(2)),
+      },
+      hourlyOrders,
+      stations: {
+        food: {
+          count: foodKots.length,
+          avgPrepMins: computeAvgPrepMinutes(
+            kots.filter((k) => k.station === "food")
+          ),
+        },
+        beverage: {
+          count: bevKots.length,
+          avgPrepMins: computeAvgPrepMinutes(
+            kots.filter((k) => k.station === "beverage")
+          ),
+        },
+        dessert: {
+          count: dessertKots.length,
+          avgPrepMins: computeAvgPrepMinutes(
+            kots.filter((k) => k.station === "dessert")
+          ),
+        },
+      },
+      topSellingItems: topItems,
+      hardware: [],
     },
-    channels: {
-      dineIn: dineInCount,
-      takeaway: takeawayCount,
-      aggregator: aggregatorCount,
-    },
-    tenders: {
-      cash: totalCashCollectedInr,
-      upi: totalUpiInr,
-      card: totalCardInr,
-    },
-    hourlyOrders,
-    stations: {
-      food: { count: foodKots.length, avgPrepMins: 8.5 },
-      beverage: { count: bevKots.length, avgPrepMins: 4.2 },
-      dessert: { count: dessertKots.length, avgPrepMins: 3.8 },
-    },
-    topSellingItems: topItems,
-    hardware: [
-      { id: "printer_food", name: "Food Station Thermal", ipOrPort: "192.168.1.101:9100", status: "online", paper: "ok" },
-      { id: "printer_bev", name: "Barista Thermal", ipOrPort: "192.168.1.102:9100", status: "online", paper: "ok" },
-      { id: "printer_dessert", name: "Bakery Thermal", ipOrPort: "192.168.1.103:9100", status: "online", paper: "ok" },
-      { id: "printer_pos", name: "Counter 2-Inch (58mm)", ipOrPort: "USB001 / Bluetooth", status: "online", paper: "ok" },
-    ],
-  });
+    { headers: NO_STORE_HEADERS }
+  );
 }

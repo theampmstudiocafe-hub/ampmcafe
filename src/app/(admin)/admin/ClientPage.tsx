@@ -39,9 +39,10 @@ export default function AdminDashboardPage() {
   }, []);
 
   const stats = data?.stats || {
-    todayBookings: { total: 18, attended: 12, confirmed: 5, cancelled: 1, capacityPercent: 82 },
-    todayRevenue: { taxableNetInr: 12400, outputGstInr: 2232, grossCashInr: 14632 },
-    lowStockIngredientsCount: 2,
+    todayBookings: { total: 0, attended: 0, confirmed: 0, cancelled: 0, capacityPercent: 0 },
+    todayRevenue: { taxableNetInr: 0, outputGstInr: 0, grossCashInr: 0, activePacksSoldToday: 0 },
+    members: { total: 0, activePackHolders: 0, packRetentionPercent: 0 },
+    lowStockIngredientsCount: 0,
   };
 
   const alerts = data?.alerts || {
@@ -50,26 +51,7 @@ export default function AdminDashboardPage() {
     communityReports: [],
   };
 
-  const recentAudit = [
-    {
-      action: "check_in_member",
-      actor: "Front Desk (Staff)",
-      details: "Checked in Priya S. for Morning Vinyasa Flow (attended)",
-      time: "15m ago",
-    },
-    {
-      action: "offline_stocktake_sync",
-      actor: "Inventory Staff",
-      details: "Reconciled Espresso Bar counts (+250g matcha variance)",
-      time: "42m ago",
-    },
-    {
-      action: "flagged_trial_duplicate",
-      actor: "System Heuristic",
-      details: "Flagged duplicate phone hash on reservation",
-      time: "2h ago",
-    },
-  ];
+  const recentAudit: any[] = data?.recentAudit || [];
 
   return (
     <div className="space-y-8">
@@ -126,11 +108,13 @@ export default function AdminDashboardPage() {
             <IndianRupee className="w-4 h-4 text-amber-600 group-hover:scale-110 transition-transform" />
           </div>
           <div className="text-3xl font-serif font-bold text-stone-900">
-            ₹{stats.todayRevenue.taxableNetInr.toLocaleString()}
+            ₹{(stats.todayRevenue?.taxableNetInr ?? 0).toLocaleString("en-IN")}
           </div>
           <p className="text-[11px] text-amber-800 font-medium flex items-center justify-between">
             <span>Taxable (excl. GST)</span>
-            <span className="text-stone-400 text-[10px]">+₹{stats.todayRevenue.outputGstInr} GST Liab.</span>
+            <span className="text-stone-400 text-[10px]">
+              +₹{(stats.todayRevenue?.outputGstInr ?? 0).toLocaleString("en-IN")} GST Liab.
+            </span>
           </p>
         </Link>
 
@@ -143,7 +127,8 @@ export default function AdminDashboardPage() {
             <Boxes className="w-4 h-4 text-rose-600 group-hover:scale-110 transition-transform" />
           </div>
           <div className="text-3xl font-serif font-bold text-rose-600">
-            {stats.lowStockIngredientsCount} <span className="text-sm font-sans font-normal text-stone-500">items</span>
+            {stats.lowStockIngredientsCount ?? 0}{" "}
+            <span className="text-sm font-sans font-normal text-stone-500">items</span>
           </div>
           <p className="text-[11px] text-rose-700 font-medium flex items-center gap-1">
             <AlertCircle className="w-3 h-3" /> Stock ≤ Minimum threshold
@@ -159,10 +144,11 @@ export default function AdminDashboardPage() {
             <Users className="w-4 h-4 text-stone-700 group-hover:scale-110 transition-transform" />
           </div>
           <div className="text-3xl font-serif font-bold text-stone-900">
-            142 <span className="text-sm font-sans font-normal text-stone-500">active</span>
+            {stats.members?.total ?? 0}{" "}
+            <span className="text-sm font-sans font-normal text-stone-500">members</span>
           </div>
           <p className="text-[11px] text-emerald-700 font-medium flex items-center gap-1">
-            <CheckCircle2 className="w-3 h-3" /> 84% pack retention rate
+            <CheckCircle2 className="w-3 h-3" /> {stats.members?.activePackHolders ?? 0} active pack holder(s) ({stats.members?.packRetentionPercent ?? 0}%)
           </p>
         </Link>
       </div>
@@ -338,23 +324,36 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="bg-white rounded-2xl border border-stone-200 shadow-sm divide-y divide-stone-100 overflow-hidden">
-            {recentAudit.map((log, idx) => (
-              <div key={idx} className="p-4 flex items-start justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono font-semibold text-stone-800 uppercase">
-                      {log.action}
-                    </span>
-                    <span className="text-[11px] text-stone-400">•</span>
-                    <span className="text-xs text-stone-500">{log.actor}</span>
-                  </div>
-                  <p className="text-xs text-stone-600 font-light">{log.details}</p>
-                </div>
-                <span className="text-[11px] text-stone-400 font-light whitespace-nowrap">
-                  {log.time}
-                </span>
+            {recentAudit.length === 0 ? (
+              <div className="p-8 text-center text-xs text-stone-400">
+                No audit events recorded yet. Staff actions will appear here in real time.
               </div>
-            ))}
+            ) : (
+              recentAudit.map((log, idx) => (
+                <div key={log.id || idx} className="p-4 flex items-start justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-mono font-semibold text-stone-800 uppercase">
+                        {log.action}
+                      </span>
+                      <span className="text-[11px] text-stone-400">•</span>
+                      <span className="text-xs text-stone-500">{log.actor}</span>
+                    </div>
+                    <p className="text-xs text-stone-600 font-light">{log.details}</p>
+                  </div>
+                  <span className="text-[11px] text-stone-400 font-light whitespace-nowrap">
+                    {log.created_at
+                      ? new Date(log.created_at).toLocaleString("en-IN", {
+                          month: "short",
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })
+                      : ""}
+                  </span>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>

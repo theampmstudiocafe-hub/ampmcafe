@@ -9,121 +9,78 @@ export async function GET() {
   if (!auth.ok) return auth.response;
 
   try {
-    const callerRole = auth.user.role;
-    const isOwner = auth.user.roles.includes("owner");
+    const { supabase, user } = auth;
+    const isOwner = user.roles.includes("owner");
 
-    // Seeded/realistic staff records for THE AM:PM STUDIO
-    const staffMembersRaw = [
-      {
-        id: "emp-001",
-        employee_id: "AMPM-EMP-001",
-        name: "Ananya Kulkarni",
-        job_title: "Lead Yoga Guide & Studio Director",
-        department: "studio",
-        role: "trainer",
-        email: "ananya@theampmstudio.com",
-        phone: "+91 98230 44551",
-        date_of_joining: "2025-06-01",
-        is_active: true,
-        hourly_rate_inr: 1200,
-        monthly_salary_inr: 85000,
-        emergency_contact: { name: "Sunil Kulkarni", relation: "Father", phone: "+91 98230 11990" },
-      },
-      {
-        id: "emp-002",
-        employee_id: "AMPM-EMP-002",
-        name: "Rohan Deshmukh",
-        job_title: "Ashtanga Guide & Breathwork Teacher",
-        department: "studio",
-        role: "trainer",
-        email: "rohan@theampmstudio.com",
-        phone: "+91 98230 77882",
-        date_of_joining: "2025-08-15",
-        is_active: true,
-        hourly_rate_inr: 1000,
-        monthly_salary_inr: 70000,
-        emergency_contact: { name: "Pooja Deshmukh", relation: "Sister", phone: "+91 98230 88771" },
-      },
-      {
-        id: "emp-003",
-        employee_id: "AMPM-EMP-003",
-        name: "Maya Shenoy",
-        job_title: "Sound Alchemist & Yin Guide",
-        department: "studio",
-        role: "trainer",
-        email: "maya@theampmstudio.com",
-        phone: "+91 98231 22334",
-        date_of_joining: "2025-09-01",
-        is_active: true,
-        hourly_rate_inr: 1100,
-        monthly_salary_inr: 75000,
-        emergency_contact: { name: "Karan Shenoy", relation: "Spouse", phone: "+91 98231 66554" },
-      },
-      {
-        id: "emp-004",
-        employee_id: "AMPM-EMP-004",
-        name: "Vikram Nair",
-        job_title: "Operations & General Manager",
-        department: "operations",
-        role: "manager",
-        email: "vikram@theampmstudio.com",
-        phone: "+91 98232 55667",
-        date_of_joining: "2025-05-10",
-        is_active: true,
-        hourly_rate_inr: null,
-        monthly_salary_inr: 95000,
-        emergency_contact: { name: "Lakshmi Nair", relation: "Mother", phone: "+91 98232 11229" },
-      },
-      {
-        id: "emp-005",
-        employee_id: "AMPM-EMP-005",
-        name: "Rhea Merchant",
-        job_title: "Front Desk & Member Experience Lead",
-        department: "front_desk",
-        role: "front_desk",
-        email: "rhea@theampmstudio.com",
-        phone: "+91 98233 88990",
-        date_of_joining: "2025-11-01",
-        is_active: true,
-        hourly_rate_inr: null,
-        monthly_salary_inr: 45000,
-        emergency_contact: { name: "Dinesh Merchant", relation: "Father", phone: "+91 98233 44558" },
-      },
-      {
-        id: "emp-006",
-        employee_id: "AMPM-EMP-006",
-        name: "Chef Arjun Salunkhe",
-        job_title: "Head Chef - Nourish Café",
-        department: "kitchen",
-        role: "kitchen_staff",
-        email: "arjun@theampmstudio.com",
-        phone: "+91 98234 11228",
-        date_of_joining: "2025-10-01",
-        is_active: true,
-        hourly_rate_inr: null,
-        monthly_salary_inr: 65000,
-        emergency_contact: { name: "Meena Salunkhe", relation: "Wife", phone: "+91 98234 77884" },
-      },
-    ];
+    // Read real staff records from Postgres via user-scoped RLS client
+    const [{ data: staffRows, error: staffErr }, { data: rolesRows }] =
+      await Promise.all([
+        supabase
+          .from("staff_members")
+          .select(`
+            id,
+            user_id,
+            employee_id,
+            department,
+            job_title,
+            hourly_rate_inr,
+            monthly_salary_inr,
+            emergency_contact,
+            date_of_joining,
+            is_active,
+            profiles (
+              full_name,
+              display_name,
+              email,
+              phone
+            )
+          `)
+          .order("date_of_joining", { ascending: true }),
+        supabase.from("user_roles").select("user_id, role"),
+      ]);
 
-    // Enforce Owner-Only Compensation Security (Amendment 6)
-    // Non-owners (managers, front_desk, trainers) receive strictly nullified compensation fields
-    const sanitizedStaff = staffMembersRaw.map((s) => {
-      if (!isOwner) {
-        return {
-          ...s,
-          monthly_salary_inr: null, // Strictly masked for non-owners
-          hourly_rate_inr: null,    // Strictly masked for non-owners
-        };
-      }
-      return s;
+    if (staffErr) {
+      return NextResponse.json(
+        { success: false, error: staffErr.message },
+        { status: 500, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const roleByUser = new Map<string, string>();
+    for (const r of rolesRows || []) {
+      if (!roleByUser.has(r.user_id)) roleByUser.set(r.user_id, r.role);
+    }
+
+    const sanitizedStaff = (staffRows || []).map((s: any) => {
+      const prof = s.profiles || {};
+      const ec = s.emergency_contact || {};
+      return {
+        id: s.id,
+        user_id: s.user_id,
+        employee_id: s.employee_id,
+        name: prof.full_name || prof.display_name || s.employee_id,
+        job_title: s.job_title,
+        department: s.department,
+        role: roleByUser.get(s.user_id) || "staff",
+        email: prof.email || "",
+        phone: prof.phone || "",
+        date_of_joining: s.date_of_joining,
+        is_active: Boolean(s.is_active),
+        hourly_rate_inr: isOwner ? s.hourly_rate_inr : null,
+        monthly_salary_inr: isOwner ? s.monthly_salary_inr : null,
+        emergency_contact: {
+          name: ec.name || "Not on file",
+          relation: ec.relation || "",
+          phone: ec.phone || "",
+        },
+      };
     });
 
     return NextResponse.json(
       {
         success: true,
         staff: sanitizedStaff,
-        caller_role: callerRole,
+        caller_role: user.role,
         owner_security_active: !isOwner,
       },
       { headers: NO_STORE_HEADERS }
@@ -131,7 +88,7 @@ export async function GET() {
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err.message || "Failed to fetch staff directory" },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

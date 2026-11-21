@@ -63,7 +63,7 @@ export default function AdminInvoicesPage() {
 
   // Refund Modal State
   const [showRefundModal, setShowRefundModal] = useState(false);
-  const [refundTargetCustomer, setRefundTargetCustomer] = useState("Priya Sharma");
+  const [refundTargetCustomer, setRefundTargetCustomer] = useState("");
   const [refundPackType, setRefundPackType] = useState("10-Class Practice Pack");
   const [refundTotalCredits, setRefundTotalCredits] = useState("10");
   const [refundRemainingCredits, setRefundRemainingCredits] = useState("4");

@@ -69,7 +69,7 @@ export default function AdminStaffPage() {
 
   useEffect(() => {
     fetchStaff();
-  }, [isOwnerView]);
+  }, []);
 
   const filteredStaff = staff.filter((member) => {
     const matchesSearch =
@@ -88,45 +88,28 @@ export default function AdminStaffPage() {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-900 text-[11px] font-semibold uppercase tracking-wider border border-emerald-200 mb-2">
             <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
-            Human Resources & Governance
+            Human Resources &amp; Governance
           </div>
           <h1 className="text-3xl font-serif text-stone-900">
-            Staff & Practitioner Directory
+            Staff &amp; Practitioner Directory
           </h1>
           <p className="text-xs text-stone-500 font-light mt-1">
-            Certified yoga guides, sound alchemists, front desk hosts, and kitchen crew. Compensation strictly restricted to owner role.
+            Live staff records from Postgres. Compensation is strictly enforced server-side for the owner role.
           </p>
         </div>
 
-        {/* Role View Toggle: Owner vs Non-Owner */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 bg-stone-100 p-1.5 rounded-xl border border-stone-200 text-xs">
-            <span className="text-[11px] font-medium text-stone-600 pl-1">
-              Viewer Role:
-            </span>
-            <button
-              onClick={() => setIsOwnerView(true)}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all text-xs flex items-center gap-1.5 ${
-                isOwnerView
-                  ? "bg-stone-900 text-stone-50 shadow-sm"
-                  : "text-stone-600 hover:text-stone-900"
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              Owner (Unlocked)
-            </button>
-            <button
-              onClick={() => setIsOwnerView(false)}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all text-xs flex items-center gap-1.5 ${
-                !isOwnerView
-                  ? "bg-amber-600 text-white shadow-sm"
-                  : "text-stone-600 hover:text-stone-900"
-              }`}
-            >
-              <Lock className="w-3.5 h-3.5" />
-              Staff / Manager (Masked)
-            </button>
-          </div>
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-stone-100 border border-stone-200 text-xs text-stone-700 self-start sm:self-auto">
+          {isOwnerView ? (
+            <>
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="font-medium">Owner Access Verified</span>
+            </>
+          ) : (
+            <>
+              <Lock className="w-3.5 h-3.5 text-amber-700" />
+              <span className="font-medium">Payroll Masked (Non-Owner)</span>
+            </>
+          )}
         </div>
       </div>
 

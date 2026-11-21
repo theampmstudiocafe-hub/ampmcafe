@@ -1157,3 +1157,373 @@ export async function createFeedbackInDb(params: {
 
   return { ok: true as const, feedback: data };
 }
+
+/**
+ * Fetches real persisted invoices from Postgres `invoices` + `orders` tables.
+ * Strictly called after `requireRole(["owner", "admin", "manager", "front_desk"])`.
+ */
+export async function fetchPersistedInvoicesFromDb() {
+  const service = createServiceRoleClient();
+  const [{ data: invRows }, { data: cafeOrders }] = await Promise.all([
+    service
+      .from("invoices")
+      .select(`
+        id,
+        payment_id,
+        user_id,
+        invoice_number,
+        subtotal_inr,
+        tax_gst_inr,
+        total_inr,
+        pdf_url,
+        created_at,
+        profiles (full_name, display_name, email, phone),
+        payments (id, status, item_type, metadata, created_at)
+      `)
+      .order("created_at", { ascending: false })
+      .limit(200),
+    service
+      .from("orders")
+      .select(`
+        id,
+        order_number,
+        status,
+        total_inr,
+        subtotal_paise,
+        tax_gst_paise,
+        total_paise,
+        notes,
+        created_at,
+        order_items (
+          quantity,
+          unit_price_inr,
+          menu_items (name)
+        )
+      `)
+      .order("created_at", { ascending: false })
+      .limit(200),
+  ]);
+
+  const seenNumbers = new Set<string>();
+  const records: any[] = [];
+
+  for (const row of invRows || []) {
+    seenNumbers.add(row.invoice_number);
+    const meta = ((row.payments as any)?.metadata || {}) as Record<string, any>;
+    const prof = row.profiles as any;
+    const isCreditNote = String(row.invoice_number || "").startsWith("CN/");
+    const rawItems = Array.isArray(meta.items)
+      ? meta.items
+      : [
+          {
+            description:
+              meta.description ||
+              (isCreditNote ? "Credit Note Refund" : "Studio Class Pack / Service"),
+            quantity: 1,
+            unit_price_inr: Number(row.subtotal_inr || 0),
+            taxable_amount_inr: Number(row.subtotal_inr || 0),
+            gst_rate_pct:
+              row.subtotal_inr > 0
+                ? Number(((row.tax_gst_inr / row.subtotal_inr) * 100).toFixed(1))
+                : 18,
+            gst_amount_inr: Number(row.tax_gst_inr || 0),
+            total_inr: Number(row.total_inr || 0),
+          },
+        ];
+
+    records.push({
+      id: row.id,
+      invoice_number: row.invoice_number,
+      fy: "26-27",
+      customer_id: row.user_id || "",
+      customer_name: meta.customer_name || prof?.full_name || prof?.display_name || "Customer",
+      customer_email: meta.customer_email || prof?.email || "",
+      customer_phone: meta.customer_phone || prof?.phone || "",
+      type: isCreditNote ? "credit_note" : "tax_invoice",
+      related_invoice_number: meta.related_invoice_number || undefined,
+      status:
+        (row.payments as any)?.status === "refunded" || isCreditNote
+          ? "refunded"
+          : "paid",
+      issued_at: row.created_at,
+      taxable_amount_inr: Number(row.subtotal_inr || 0),
+      gst_amount_inr: Number(row.tax_gst_inr || 0),
+      total_amount_inr: Number(row.total_inr || 0),
+      items: rawItems,
+      ca_confirmation_notice:
+        "Tax invoice format and GST rates (18% Yoga / 5% Café) are pending final confirmation by Chartered Accountant (CA).",
+      locked_counter_verified: true,
+    });
+  }
+
+  for (const ord of cafeOrders || []) {
+    let meta: Record<string, any> = {};
+    try {
+      if (ord.notes && ord.notes.startsWith("{")) meta = JSON.parse(ord.notes);
+    } catch {
+      // ignore non-JSON notes
+    }
+    const invNum = meta.invoiceNumber;
+    if (!invNum || seenNumbers.has(invNum)) continue;
+    seenNumbers.add(invNum);
+
+    const taxable = Number(((ord.subtotal_paise || 0) / 100).toFixed(2));
+    const gst = Number(((ord.tax_gst_paise || 0) / 100).toFixed(2));
+    const total = Number(
+      ((ord.total_paise ? ord.total_paise / 100 : ord.total_inr) || 0).toFixed(2)
+    );
+    const items = (ord.order_items || []).map((it: any) => {
+      const qty = Number(it.quantity || 1);
+      const unit = Number(it.unit_price_inr || 0);
+      const lineTaxable = qty * unit;
+      const lineGst = Number((lineTaxable * 0.05).toFixed(2));
+      return {
+        description: it.menu_items?.name || "Café Item",
+        quantity: qty,
+        unit_price_inr: unit,
+        taxable_amount_inr: lineTaxable,
+        gst_rate_pct: 5,
+        gst_amount_inr: lineGst,
+        total_inr: Number((lineTaxable + lineGst).toFixed(2)),
+      };
+    });
+
+    records.push({
+      id: ord.id,
+      invoice_number: invNum,
+      fy: "26-27",
+      customer_id: "",
+      customer_name: meta.customerName || "Café Guest",
+      customer_email: "",
+      customer_phone: meta.customerPhone || "",
+      type: String(invNum).startsWith("CN/") ? "credit_note" : "tax_invoice",
+      status: ord.status === "cancelled" ? "cancelled" : "paid",
+      issued_at: ord.created_at,
+      taxable_amount_inr: taxable,
+      gst_amount_inr: gst,
+      total_amount_inr: total,
+      items,
+      ca_confirmation_notice:
+        "Tax invoice format and GST rates (18% Yoga / 5% Café) are pending final confirmation by Chartered Accountant (CA).",
+      locked_counter_verified: true,
+    });
+  }
+
+  records.sort(
+    (a, b) => new Date(b.issued_at).getTime() - new Date(a.issued_at).getTime()
+  );
+  return records;
+}
+
+/**
+ * Persists a manually created tax invoice into real Postgres `payments` + `invoices`.
+ */
+export async function createManualInvoiceInDb(params: {
+  invoiceNumber: string;
+  customerId?: string | null;
+  customerName: string;
+  customerEmail?: string;
+  customerPhone?: string;
+  totalTaxable: number;
+  totalGst: number;
+  totalAmount: number;
+  items: any[];
+  actorId: string;
+  actorRole: string;
+}) {
+  const service = createServiceRoleClient();
+  const UUID_RE =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const validUserId =
+    params.customerId && UUID_RE.test(params.customerId) ? params.customerId : null;
+
+  const { data: payment, error: payErr } = await service
+    .from("payments")
+    .insert({
+      user_id: validUserId,
+      provider: "manual",
+      provider_order_id: `manual_${params.invoiceNumber}_${Date.now()}`,
+      amount_inr: Math.round(params.totalAmount),
+      currency: "INR",
+      status: "captured",
+      settlement_status: "reconciled",
+      item_type: "manual_invoice",
+      item_id: crypto.randomUUID(),
+      metadata: {
+        customer_name: params.customerName,
+        customer_email: params.customerEmail || "",
+        customer_phone: params.customerPhone || "",
+        items: params.items,
+        created_by: params.actorId,
+      },
+    })
+    .select("id")
+    .single();
+
+  if (payErr || !payment) {
+    return { ok: false as const, error: payErr?.message || "Failed to persist payment record." };
+  }
+
+  const { data: invoice, error: invErr } = await service
+    .from("invoices")
+    .insert({
+      payment_id: payment.id,
+      user_id: validUserId,
+      invoice_number: params.invoiceNumber,
+      subtotal_inr: Math.round(params.totalTaxable),
+      tax_gst_inr: Math.round(params.totalGst),
+      total_inr: Math.round(params.totalAmount),
+    })
+    .select("id, invoice_number, created_at")
+    .single();
+
+  if (invErr || !invoice) {
+    await service.from("payments").delete().eq("id", payment.id);
+    return { ok: false as const, error: invErr?.message || "Failed to persist invoice record." };
+  }
+
+  await recordStudioAuditLog({
+    actorId: params.actorId,
+    actorRole: params.actorRole,
+    action: "manual_invoice_created",
+    resourceTable: "invoices",
+    resourceId: invoice.id,
+    newData: {
+      invoice_number: invoice.invoice_number,
+      customer_name: params.customerName,
+      total_amount_inr: params.totalAmount,
+    },
+  });
+
+  return { ok: true as const, invoice, paymentId: payment.id };
+}
+
+/**
+ * Management financial snapshot directly from real Postgres tables
+ * (`payments`, `refunds`, `user_packs`, `deliveries`, `stock_movements`).
+ */
+export async function fetchManagementFinancialSnapshot() {
+  const service = createServiceRoleClient();
+  const [
+    { data: payments },
+    { data: refunds },
+    { data: userPacks },
+    { data: deliveries },
+    { data: stockMovements },
+  ] = await Promise.all([
+    service
+      .from("payments")
+      .select("id, amount_inr, status, item_type, commission_amount_inr, created_at")
+      .eq("status", "captured"),
+    service
+      .from("refunds")
+      .select("id, amount_inr, status, created_at")
+      .eq("status", "processed"),
+    service
+      .from("user_packs")
+      .select("id, initial_credits, remaining_credits, status, pack_types(price_inr)"),
+    service
+      .from("deliveries")
+      .select("id, invoice_amount, status"),
+    service
+      .from("stock_movements")
+      .select("id, movement_type, quantity, cost_per_unit, balance_after"),
+  ]);
+
+  return {
+    payments: payments || [],
+    refunds: refunds || [],
+    userPacks: userPacks || [],
+    deliveries: deliveries || [],
+    stockMovements: stockMovements || [],
+  };
+}
+
+/**
+ * Management dashboard real-time studio snapshot from Postgres.
+ */
+export async function fetchDashboardStudioSnapshot(todayIstStartIso: string, todayIstEndIso: string) {
+  const service = createServiceRoleClient();
+  const [
+    { data: todaySessions },
+    { data: todayPayments },
+    { data: todayPacks },
+    { count: totalMembers },
+    { data: activePacks },
+    { data: flaggedTrials },
+    { data: pendingReports },
+    { data: ingredients },
+    { data: stockMovements },
+    { data: recentAudits },
+  ] = await Promise.all([
+    service
+      .from("class_sessions")
+      .select("id, capacity, status")
+      .gte("start_time", todayIstStartIso)
+      .lte("start_time", todayIstEndIso)
+      .neq("status", "cancelled"),
+    service
+      .from("payments")
+      .select("amount_inr, item_type")
+      .eq("status", "captured")
+      .gte("created_at", todayIstStartIso)
+      .lte("created_at", todayIstEndIso),
+    service
+      .from("user_packs")
+      .select("id")
+      .gte("created_at", todayIstStartIso)
+      .lte("created_at", todayIstEndIso),
+    service.from("profiles").select("id", { count: "exact", head: true }),
+    service.from("user_packs").select("user_id").eq("status", "active").gt("remaining_credits", 0),
+    service
+      .from("trial_usage")
+      .select("id, normalized_name, normalized_email, flag_reason, created_at, profiles!trial_usage_user_id_fkey(full_name, email)")
+      .eq("is_flagged_duplicate", true)
+      .eq("is_revoked", false)
+      .order("created_at", { ascending: false })
+      .limit(10),
+    service
+      .from("message_reports")
+      .select("id, reason, created_at, community_messages(content, sender_display_name), profiles!message_reports_reported_by_fkey(display_name, full_name)")
+      .eq("status", "pending")
+      .order("created_at", { ascending: false })
+      .limit(10),
+    service
+      .from("ingredients")
+      .select("id, name, minimum_stock_level, reorder_quantity, units_of_measure(symbol)")
+      .eq("is_active", true),
+    service
+      .from("stock_movements")
+      .select("ingredient_id, balance_after, created_at")
+      .order("created_at", { ascending: false }),
+    service
+      .from("audit_logs")
+      .select("id, actor_role, action, resource_table, new_data, created_at")
+      .order("created_at", { ascending: false })
+      .limit(8),
+  ]);
+
+  const sessionIds = (todaySessions || []).map((s) => s.id);
+  let todayBookings: any[] = [];
+  if (sessionIds.length > 0) {
+    const { data } = await service
+      .from("bookings")
+      .select("id, status")
+      .in("session_id", sessionIds);
+    todayBookings = data || [];
+  }
+
+  return {
+    todaySessions: todaySessions || [],
+    todayBookings,
+    todayPayments: todayPayments || [],
+    todayPacksCount: (todayPacks || []).length,
+    totalMembers: totalMembers || 0,
+    activePackHoldersCount: new Set((activePacks || []).map((p) => p.user_id)).size,
+    flaggedTrials: flaggedTrials || [],
+    pendingReports: pendingReports || [],
+    ingredients: ingredients || [],
+    stockMovements: stockMovements || [],
+    recentAudits: recentAudits || [],
+  };
+}
