@@ -47,7 +47,7 @@ export default function AdminMembersPage() {
 
   useEffect(() => {
     fetchMembers();
-  }, [search, filter, isTrainerMode]);
+  }, [search, filter]);
 
   return (
     <div className="space-y-6">
@@ -56,43 +56,21 @@ export default function AdminMembersPage() {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-900 text-[11px] font-semibold uppercase tracking-wider border border-amber-200 mb-2">
             <Users className="w-3.5 h-3.5 text-amber-600" />
-            Members & Studio Community
+            Members &amp; Studio Community
           </div>
           <h1 className="text-3xl font-serif text-stone-900">
             Members Directory
           </h1>
           <p className="text-xs text-stone-500 font-light mt-1">
-            Complete member records, pack credit balances, attendance history, trial integrity, and lifetime spend.
+            Live member records, pack credit balances, attendance history, trial integrity, and lifetime spend.
           </p>
         </div>
 
-        {/* Role View Toggle to demonstrate Trainer Privacy Guard */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 bg-stone-100 p-1.5 rounded-xl border border-stone-200 text-xs">
-            <span className="text-[11px] font-medium text-stone-600 pl-1">
-              Role Simulator:
-            </span>
-            <button
-              onClick={() => setIsTrainerMode(false)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
-                !isTrainerMode
-                  ? "bg-white text-stone-900 shadow-sm"
-                  : "text-stone-500 hover:text-stone-900"
-              }`}
-            >
-              Management / Front Desk
-            </button>
-            <button
-              onClick={() => setIsTrainerMode(true)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
-                isTrainerMode
-                  ? "bg-amber-500 text-stone-950 font-bold shadow-sm"
-                  : "text-stone-500 hover:text-stone-900"
-              }`}
-            >
-              Trainer View (Masked)
-            </button>
-          </div>
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-stone-100 border border-stone-200 text-xs text-stone-700 self-start sm:self-auto">
+          <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+          <span className="font-medium">
+            {isTrainerMode ? "Trainer Privacy Enforced" : "Verified Staff Access"}
+          </span>
         </div>
       </div>
 
@@ -142,119 +120,183 @@ export default function AdminMembersPage() {
         </div>
       </div>
 
-      {/* Members Table */}
+      {/* Members List */}
       <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-stone-200 bg-stone-50 text-[10px] font-mono uppercase tracking-wider text-stone-500">
-                <th className="py-3 px-4">Member</th>
-                <th className="py-3 px-4">Contact Info</th>
-                <th className="py-3 px-4">Active Pack Credits</th>
-                <th className="py-3 px-4">Attendance Rate</th>
-                <th className="py-3 px-4">Trial Status</th>
-                <th className="py-3 px-4">Lifetime Spend</th>
-                <th className="py-3 px-4 text-right">Details</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-stone-100 text-xs">
+        {loading ? (
+          <div className="p-10 text-center text-xs text-stone-500">
+            Loading members from database...
+          </div>
+        ) : members.length === 0 ? (
+          <div className="p-10 text-center text-xs text-stone-500">
+            No members match the current search or filter.
+          </div>
+        ) : (
+          <>
+            {/* Mobile Card View (< 768px) */}
+            <div className="md:hidden divide-y divide-stone-100">
               {members.map((m) => {
+                const primaryPack = m.active_packs?.[0];
                 const totalBookings = m.attendance?.total_booked || 0;
                 const attended = m.attendance?.attended || 0;
                 const attendanceRate =
-                  totalBookings > 0
-                    ? Math.round((attended / totalBookings) * 100)
-                    : 0;
-
-                const primaryPack = m.active_packs?.[0];
+                  totalBookings > 0 ? Math.round((attended / totalBookings) * 100) : 0;
 
                 return (
-                  <tr key={m.id} className="hover:bg-stone-50/60 transition">
-                    <td className="py-3.5 px-4">
-                      <div className="font-semibold text-stone-900">
-                        {m.display_name}
-                      </div>
-                      <div className="text-[10px] text-stone-400 font-mono">
-                        ID: {m.id} • Joined {m.date_joined}
-                      </div>
-                    </td>
-
-                    <td className="py-3.5 px-4">
-                      {isTrainerMode ? (
-                        <span className="text-[11px] text-stone-400 italic">
-                          Protected (Trainer RLS)
-                        </span>
-                      ) : (
-                        <div className="space-y-0.5 text-[11px]">
-                          <div className="text-stone-700 font-mono">{m.email}</div>
-                          <div className="text-stone-400 font-mono">{m.phone}</div>
+                  <div key={m.id} className="p-4 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-semibold text-sm text-stone-900 truncate">
+                          {m.display_name}
                         </div>
-                      )}
-                    </td>
-
-                    <td className="py-3.5 px-4">
+                        {!isTrainerMode && m.email && (
+                          <div className="text-[11px] text-stone-500 truncate">{m.email}</div>
+                        )}
+                      </div>
                       {primaryPack ? (
-                        <div className="space-y-0.5">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900">
-                            <Layers className="w-3 h-3" />
-                            {primaryPack.credits_remaining} Credits Left
-                          </span>
-                          <div className="text-[10px] text-stone-400 truncate max-w-xs">
-                            {primaryPack.name}
-                          </div>
-                        </div>
-                      ) : (
-                        <span className="text-stone-400 text-[11px]">No active pack</span>
-                      )}
-                    </td>
-
-                    <td className="py-3.5 px-4">
-                      <div className="font-semibold text-stone-800">
-                        {attendanceRate}%
-                      </div>
-                      <div className="text-[10px] text-stone-400">
-                        {attended}/{totalBookings} attended
-                      </div>
-                    </td>
-
-                    <td className="py-3.5 px-4">
-                      {m.trial_status === "eligible" ? (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">
-                          Trial Eligible
-                        </span>
-                      ) : m.trial_status === "flagged_duplicate" ? (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 flex items-center gap-1 w-max">
-                          <AlertTriangle className="w-3 h-3" /> Flagged Duplicate
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 shrink-0">
+                          <Layers className="w-3 h-3" />
+                          {primaryPack.credits_remaining} cr
                         </span>
                       ) : (
-                        <span className="text-[11px] text-stone-500">Trial Used</span>
+                        <span className="text-[10px] text-stone-400 shrink-0">No pack</span>
                       )}
-                    </td>
+                    </div>
 
-                    <td className="py-3.5 px-4 font-mono font-semibold">
-                      {isTrainerMode ? (
-                        <span className="text-stone-400 italic font-sans font-normal text-[11px]">
-                          —
+                    <div className="flex items-center justify-between text-xs text-stone-600">
+                      <span>Attendance: {attendanceRate}% ({attended}/{totalBookings})</span>
+                      {!isTrainerMode && (
+                        <span className="font-mono font-semibold">
+                          ₹{(m.lifetime_spend_inr || 0).toLocaleString()}
                         </span>
-                      ) : (
-                        `₹${(m.lifetime_spend_inr || 0).toLocaleString()}`
                       )}
-                    </td>
+                    </div>
 
-                    <td className="py-3.5 px-4 text-right">
-                      <button
-                        onClick={() => setSelectedMember(m)}
-                        className="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-lg text-xs font-semibold transition inline-flex items-center gap-1"
-                      >
-                        <Eye className="w-3.5 h-3.5" /> Dossier
-                      </button>
-                    </td>
-                  </tr>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedMember(m)}
+                      className="min-h-[44px] w-full px-3 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-xl text-xs font-semibold transition inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Eye className="w-3.5 h-3.5" /> View Member Dossier
+                    </button>
+                  </div>
                 );
               })}
-            </tbody>
-          </table>
-        </div>
+            </div>
+
+            {/* Desktop Table View (>= 768px) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-stone-200 bg-stone-50 text-[10px] font-mono uppercase tracking-wider text-stone-500">
+                    <th className="py-3 px-4">Member</th>
+                    <th className="py-3 px-4">Contact Info</th>
+                    <th className="py-3 px-4">Active Pack Credits</th>
+                    <th className="py-3 px-4">Attendance Rate</th>
+                    <th className="py-3 px-4">Trial Status</th>
+                    <th className="py-3 px-4">Lifetime Spend</th>
+                    <th className="py-3 px-4 text-right">Details</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100 text-xs">
+                  {members.map((m) => {
+                    const totalBookings = m.attendance?.total_booked || 0;
+                    const attended = m.attendance?.attended || 0;
+                    const attendanceRate =
+                      totalBookings > 0
+                        ? Math.round((attended / totalBookings) * 100)
+                        : 0;
+
+                    const primaryPack = m.active_packs?.[0];
+
+                    return (
+                      <tr key={m.id} className="hover:bg-stone-50/60 transition">
+                        <td className="py-3.5 px-4">
+                          <div className="font-semibold text-stone-900">
+                            {m.display_name}
+                          </div>
+                          <div className="text-[10px] text-stone-400 font-mono">
+                            ID: {String(m.id).slice(0, 8)} • Joined {m.date_joined || "—"}
+                          </div>
+                        </td>
+
+                        <td className="py-3.5 px-4">
+                          {isTrainerMode ? (
+                            <span className="text-[11px] text-stone-400 italic">
+                              Protected (Trainer RLS)
+                            </span>
+                          ) : (
+                            <div className="space-y-0.5 text-[11px]">
+                              <div className="text-stone-700 font-mono">{m.email || "—"}</div>
+                              <div className="text-stone-400 font-mono">{m.phone || "—"}</div>
+                            </div>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4">
+                          {primaryPack ? (
+                            <div className="space-y-0.5">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900">
+                                <Layers className="w-3 h-3" />
+                                {primaryPack.credits_remaining} Credits Left
+                              </span>
+                              <div className="text-[10px] text-stone-400 truncate max-w-xs">
+                                {primaryPack.name}
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-stone-400 text-[11px]">No active pack</span>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4">
+                          <div className="font-semibold text-stone-800">
+                            {attendanceRate}%
+                          </div>
+                          <div className="text-[10px] text-stone-400">
+                            {attended}/{totalBookings} attended
+                          </div>
+                        </td>
+
+                        <td className="py-3.5 px-4">
+                          {m.trial_status === "eligible" ? (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">
+                              Trial Eligible
+                            </span>
+                          ) : m.trial_status === "flagged_duplicate" ? (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 flex items-center gap-1 w-max">
+                              <AlertTriangle className="w-3 h-3" /> Flagged Duplicate
+                            </span>
+                          ) : (
+                            <span className="text-[11px] text-stone-500">Trial Used</span>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4 font-mono font-semibold">
+                          {isTrainerMode ? (
+                            <span className="text-stone-400 italic font-sans font-normal text-[11px]">
+                              —
+                            </span>
+                          ) : (
+                            `₹${(m.lifetime_spend_inr || 0).toLocaleString()}`
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4 text-right">
+                          <button
+                            onClick={() => setSelectedMember(m)}
+                            className="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-lg text-xs font-semibold transition inline-flex items-center gap-1"
+                          >
+                            <Eye className="w-3.5 h-3.5" /> Dossier
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Member Dossier Drawer Modal */}

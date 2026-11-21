@@ -19,10 +19,77 @@ try {
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
+/**
+ * HARD PRODUCTION GUARD
+ * Demo accounts with known passwords MUST NEVER be seeded into production.
+ */
+function assertSafeDemoSeedTarget(supabaseUrl) {
+  const envChecks = [
+    ["NODE_ENV", process.env.NODE_ENV],
+    ["VERCEL_ENV", process.env.VERCEL_ENV],
+    ["APP_ENV", process.env.APP_ENV],
+    ["ENVIRONMENT", process.env.ENVIRONMENT],
+    ["SUPABASE_ENV", process.env.SUPABASE_ENV],
+    ["NEXT_PUBLIC_APP_ENV", process.env.NEXT_PUBLIC_APP_ENV],
+  ];
+
+  for (const [name, val] of envChecks) {
+    if (String(val || "").trim().toLowerCase() === "production") {
+      console.error(
+        `REFUSED: seed-demo-accounts.mjs must NEVER run when ${name}=production.`
+      );
+      process.exit(1);
+    }
+  }
+
+  const appUrl = String(process.env.NEXT_PUBLIC_APP_URL || "").toLowerCase();
+  const isLocalAppUrl =
+    !appUrl || appUrl.includes("localhost") || appUrl.includes("127.0.0.1");
+  if (
+    !isLocalAppUrl &&
+    !appUrl.includes("staging") &&
+    !appUrl.includes("preview") &&
+    !appUrl.includes("-git-")
+  ) {
+    console.error(
+      `REFUSED: NEXT_PUBLIC_APP_URL (${process.env.NEXT_PUBLIC_APP_URL}) appears to be production. Refusing to create demo users with known passwords.`
+    );
+    process.exit(1);
+  }
+
+  const prodSupabaseUrl = String(process.env.PRODUCTION_SUPABASE_URL || "").trim();
+  const prodSupabaseRef = String(process.env.PRODUCTION_SUPABASE_REF || "").trim();
+  if (
+    (prodSupabaseUrl && supabaseUrl.includes(prodSupabaseUrl)) ||
+    (prodSupabaseRef && supabaseUrl.includes(prodSupabaseRef))
+  ) {
+    console.error(
+      "REFUSED: Target Supabase URL matches production project. Refusing to create demo accounts."
+    );
+    process.exit(1);
+  }
+
+  const isLocalSupabase =
+    supabaseUrl.includes("localhost") || supabaseUrl.includes("127.0.0.1");
+
+  if (
+    !isLocalSupabase &&
+    process.env.ALLOW_NON_PROD_SEED !== "I_CONFIRM_NOT_PRODUCTION"
+  ) {
+    console.error(
+      "REFUSED: Remote Supabase target detected. Demo accounts with known passwords are forbidden in production. " +
+        "For staging/test projects only, explicitly set ALLOW_NON_PROD_SEED=I_CONFIRM_NOT_PRODUCTION."
+    );
+    process.exit(1);
+  }
+}
+
 if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
   console.error("Missing required env vars: NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY");
   process.exit(1);
 }
+
+assertSafeDemoSeedTarget(SUPABASE_URL);
 
 const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: {

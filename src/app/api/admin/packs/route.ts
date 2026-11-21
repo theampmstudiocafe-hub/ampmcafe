@@ -101,7 +101,7 @@ export async function PATCH(req: NextRequest) {
   try {
     const { supabase } = auth;
     const body = await req.json();
-    const { id, ...updates } = body;
+    const { id, name, description, price_inr, credits, validity_days, active, display_order } = body;
 
     if (!id) {
       return NextResponse.json(
@@ -110,9 +110,26 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
+    const allowedUpdates: Record<string, unknown> = {};
+    if (name !== undefined) allowedUpdates.name = String(name).trim();
+    if (description !== undefined)
+      allowedUpdates.description = description ? String(description).trim() : null;
+    if (price_inr !== undefined) allowedUpdates.price_inr = Number(price_inr);
+    if (credits !== undefined) allowedUpdates.credits = Number(credits);
+    if (validity_days !== undefined) allowedUpdates.validity_days = Number(validity_days);
+    if (active !== undefined) allowedUpdates.active = Boolean(active);
+    if (display_order !== undefined) allowedUpdates.display_order = Number(display_order);
+
+    if (Object.keys(allowedUpdates).length === 0) {
+      return NextResponse.json(
+        { error: "No valid pack fields supplied to update." },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
     const { data: updatedPack, error: updateErr } = await supabase
       .from("pack_types")
-      .update(updates)
+      .update(allowedUpdates)
       .eq("id", id)
       .select()
       .single();

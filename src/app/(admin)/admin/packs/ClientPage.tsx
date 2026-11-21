@@ -29,8 +29,26 @@ interface PackType {
   display_order: number;
 }
 
-export default function AdminPacksPage() {
+interface AdminPacksPageProps {
+  callerRole?: string;
+  callerRoles?: string[];
+}
+
+export default function AdminPacksPage({
+  callerRole = "front_desk",
+  callerRoles = [],
+}: AdminPacksPageProps) {
+  const effectiveRoles = callerRoles.length > 0 ? callerRoles : [callerRole];
+  const isManagement = effectiveRoles.some((r) =>
+    ["owner", "admin", "manager"].includes(r)
+  );
+  const canEditPackTiers = effectiveRoles.some((r) =>
+    ["owner", "admin"].includes(r)
+  );
+
   const [packs, setPacks] = useState<PackType[]>([]);
+  const [members, setMembers] = useState<any[]>([]);
+  const [loadingMembers, setLoadingMembers] = useState(false);
   const [loading, setLoading] = useState(true);
   const [editingPack, setEditingPack] = useState<PackType | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -38,13 +56,11 @@ export default function AdminPacksPage() {
   const [feedback, setFeedback] = useState<{ text: string; isError: boolean } | null>(null);
   const [activeTab, setActiveTab] = useState<"tiers" | "adjust" | "audit">("tiers");
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
+  const [loadingAudit, setLoadingAudit] = useState(false);
 
-  // Manual Credit Adjustment state
+  // Manual Credit Adjustment state (real member UUIDs from Postgres)
   const [adjustmentForm, setAdjustmentForm] = useState({
-    member_id: "mem-01",
-    member_name: "Priya Sharma",
-    staff_role: "front_desk",
-    staff_name: "Front Desk Staff",
+    member_id: "",
     credit_delta: 1,
     reason: "",
     submitting: false,
@@ -163,7 +179,31 @@ export default function AdminPacksPage() {
     }
   };
 
+  const loadMembers = async () => {
+    setLoadingMembers(true);
+    try {
+      const res = await fetch("/api/admin/members");
+      const data = await res.json();
+      if (data.success && Array.isArray(data.members)) {
+        setMembers(data.members);
+        setAdjustmentForm((prev) => ({
+          ...prev,
+          member_id:
+            prev.member_id && data.members.some((m: any) => m.id === prev.member_id)
+              ? prev.member_id
+              : data.members[0]?.id || "",
+        }));
+      }
+    } catch (err) {
+      console.error("Failed to load members", err);
+    } finally {
+      setLoadingMembers(false);
+    }
+  };
+
   const loadAuditReport = async () => {
+    if (!isManagement) return;
+    setLoadingAudit(true);
     try {
       const res = await fetch("/api/admin/packs/audit-report");
       const data = await res.json();
@@ -172,14 +212,18 @@ export default function AdminPacksPage() {
       }
     } catch (err) {
       console.error("Failed to load audit report", err);
+    } finally {
+      setLoadingAudit(false);
     }
   };
 
   useEffect(() => {
-    if (activeTab === "audit") {
+    if (activeTab === "adjust") {
+      loadMembers();
+    } else if (activeTab === "audit" && isManagement) {
       loadAuditReport();
     }
-  }, [activeTab]);
+  }, [activeTab, isManagement]);
 
   const handleCreditAdjustment = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -191,16 +235,13 @@ export default function AdminPacksPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           member_id: adjustmentForm.member_id,
-          member_name: adjustmentForm.member_name,
           credit_delta: adjustmentForm.credit_delta,
           reason: adjustmentForm.reason,
-          staff_role: adjustmentForm.staff_role,
-          staff_name: adjustmentForm.staff_name,
         }),
       });
 
       const data = await res.json();
-      if (!data.success) {
+      if (!res.ok || !data.success) {
         throw new Error(data.error || "Failed to adjust credits");
       }
 
@@ -210,6 +251,7 @@ export default function AdminPacksPage() {
         reason: "",
         message: data.message,
       }));
+      loadMembers();
     } catch (err: any) {
       setAdjustmentForm((prev) => ({
         ...prev,
@@ -232,18 +274,17 @@ export default function AdminPacksPage() {
             <span className="text-stone-900 font-medium">Class Packs</span>
           </div>
           <h1 className="text-3xl font-serif text-stone-900">
-            Class Packs & Credits Pricing
+            Class Packs &amp; Credits Pricing
           </h1>
           <p className="text-xs text-stone-500 font-light mt-1">
-            Packs create immutable credit ledgers upon purchase. You can adjust price,
-            credits, and validity.
+            Packs create immutable credit ledgers upon purchase. Pricing tiers and member credits sync directly with Postgres.
           </p>
         </div>
 
-        {activeTab === "tiers" && (
+        {activeTab === "tiers" && canEditPackTiers && (
           <button
             onClick={openCreateModal}
-            className="px-5 py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-semibold uppercase tracking-wider transition flex items-center gap-2 shadow-sm"
+            className="min-h-[44px] px-5 py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-semibold uppercase tracking-wider transition flex items-center gap-2 shadow-sm"
           >
             <Plus className="w-4 h-4" /> Create New Pack
           </button>
@@ -254,7 +295,7 @@ export default function AdminPacksPage() {
       <div className="flex items-center gap-2 border-b border-stone-200 pb-2 overflow-x-auto">
         <button
           onClick={() => setActiveTab("tiers")}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold transition shrink-0 ${
+          className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold transition shrink-0 ${
             activeTab === "tiers"
               ? "bg-stone-900 text-white shadow-sm"
               : "text-stone-600 hover:bg-stone-100"
@@ -264,7 +305,7 @@ export default function AdminPacksPage() {
         </button>
         <button
           onClick={() => setActiveTab("adjust")}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold transition shrink-0 ${
+          className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold transition shrink-0 ${
             activeTab === "adjust"
               ? "bg-amber-500 text-stone-950 shadow-sm font-bold"
               : "text-stone-600 hover:bg-stone-100"
@@ -272,16 +313,18 @@ export default function AdminPacksPage() {
         >
           Manual Credit Adjustment Tool
         </button>
-        <button
-          onClick={() => setActiveTab("audit")}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold transition shrink-0 ${
-            activeTab === "audit"
-              ? "bg-stone-900 text-white shadow-sm"
-              : "text-stone-600 hover:bg-stone-100"
-          }`}
-        >
-          Owner Overrides & Adjustments Audit
-        </button>
+        {isManagement && (
+          <button
+            onClick={() => setActiveTab("audit")}
+            className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold transition shrink-0 ${
+              activeTab === "audit"
+                ? "bg-stone-900 text-white shadow-sm"
+                : "text-stone-600 hover:bg-stone-100"
+            }`}
+          >
+            Owner Overrides &amp; Adjustments Audit
+          </button>
+        )}
       </div>
 
       {feedback && (
@@ -350,26 +393,28 @@ export default function AdminPacksPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 self-end sm:self-center">
-                    <button
-                      onClick={() => togglePackStatus(pack)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
-                        pack.active
-                          ? "bg-white border-stone-200 text-stone-700 hover:bg-stone-100"
-                          : "bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100"
-                      }`}
-                    >
-                      {pack.active ? "Deactivate" : "Activate"}
-                    </button>
+                  {canEditPackTiers && (
+                    <div className="flex items-center gap-3 self-end sm:self-center">
+                      <button
+                        onClick={() => togglePackStatus(pack)}
+                        className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+                          pack.active
+                            ? "bg-white border-stone-200 text-stone-700 hover:bg-stone-100"
+                            : "bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100"
+                        }`}
+                      >
+                        {pack.active ? "Deactivate" : "Activate"}
+                      </button>
 
-                    <button
-                      onClick={() => openEditModal(pack)}
-                      className="p-2 border border-stone-200 hover:border-stone-900 rounded-lg text-stone-600 hover:text-stone-900 transition"
-                      title="Edit Pack Tier"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                    </button>
-                  </div>
+                      <button
+                        onClick={() => openEditModal(pack)}
+                        className="min-h-[44px] min-w-[44px] p-2 border border-stone-200 hover:border-stone-900 rounded-lg text-stone-600 hover:text-stone-900 transition inline-flex items-center justify-center"
+                        title="Edit Pack Tier"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -377,20 +422,26 @@ export default function AdminPacksPage() {
         </div>
       )}
 
-      {/* TAB 2: Manual Credit Adjustment Tool (Online-Only, Tiered Role Cap) */}
+      {/* TAB 2: Manual Credit Adjustment Tool (Online-Only, Server-Enforced Role Cap) */}
       {activeTab === "adjust" && (
         <div className="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 max-w-2xl mx-auto space-y-6">
           <div>
             <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-900 mb-2">
-              Staff Credit Adjustment
+              Staff Credit Adjustment • Verified Role: {callerRole.replace("_", " ")}
             </div>
             <h2 className="text-xl font-serif font-bold text-stone-900">
               Manual Member Credit Ledger Adjustment
             </h2>
             <p className="text-xs text-stone-500 mt-1">
-              Directly adjust a member's pack credits. Front desk adjustments are strictly capped at maximum ±2 cumulative credits per member per calendar day (Fix 2). Repeat adjustments are automatically flagged in the Owner Audit Report. All adjustments commit an atomic record to the immutable credit ledger and audit log.
+              Directly adjust a member&apos;s Postgres pack credits. Front desk adjustments are server-enforced at ±2 cumulative credits per member per IST calendar day; Managers and Owners are uncapped. Every adjustment writes to the immutable credit ledger and audit log.
             </p>
           </div>
+
+          {!isManagement && (
+            <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-xl">
+              Front desk cap active: cumulative adjustments exceeding ±2 credits per member today require Manager or Owner authorization.
+            </div>
+          )}
 
           {adjustmentForm.message && (
             <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs rounded-xl flex items-center gap-2">
@@ -407,54 +458,29 @@ export default function AdminPacksPage() {
           )}
 
           <form onSubmit={handleCreditAdjustment} className="space-y-4 text-xs">
-            {/* Member Selection */}
+            {/* Member Selection (Real Postgres Members) */}
             <div className="space-y-1">
               <label className="font-semibold text-stone-700">Select Member *</label>
-              <select
-                value={adjustmentForm.member_id}
-                onChange={(e) => {
-                  const id = e.target.value;
-                  const name =
-                    id === "mem-01" ? "Priya Sharma" : id === "mem-02" ? "Aarav Kapoor" : "Rohan Verma";
-                  setAdjustmentForm((prev) => ({
-                    ...prev,
-                    member_id: id,
-                    member_name: name,
-                  }));
-                }}
-                className="w-full p-2.5 border border-stone-300 rounded-xl bg-white focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
-              >
-                <option value="mem-01">Priya Sharma (Current Balance: 6 credits)</option>
-                <option value="mem-02">Aarav Kapoor (Current Balance: 14 credits)</option>
-                <option value="mem-04">Rohan Verma (Current Balance: 1 credit)</option>
-              </select>
-            </div>
-
-            {/* Staff Role Selector (demonstrating role caps) */}
-            <div className="space-y-1">
-              <label className="font-semibold text-stone-700">Acting Staff Role *</label>
-              <select
-                value={adjustmentForm.staff_role}
-                onChange={(e) =>
-                  setAdjustmentForm((prev) => ({
-                    ...prev,
-                    staff_role: e.target.value,
-                    staff_name:
-                      e.target.value === "front_desk"
-                        ? "Front Desk Staff (Rhea)"
-                        : "Studio Manager (Vikram)",
-                  }))
-                }
-                className="w-full p-2.5 border border-stone-300 rounded-xl bg-white focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 font-mono"
-              >
-                <option value="front_desk">Front Desk (Capped at ±2 credits max)</option>
-                <option value="manager">Studio Manager (Unlimited adjustment)</option>
-                <option value="owner">Studio Owner (Unlimited adjustment)</option>
-              </select>
-              {adjustmentForm.staff_role === "front_desk" && (
-                <p className="text-[11px] text-amber-800 font-medium pt-1">
-                  🔒 Front desk cap active: Adjustments &gt; 2 credits are rejected.
-                </p>
+              {loadingMembers ? (
+                <p className="text-stone-400 py-2">Loading members from database...</p>
+              ) : (
+                <select
+                  required
+                  value={adjustmentForm.member_id}
+                  onChange={(e) =>
+                    setAdjustmentForm((prev) => ({
+                      ...prev,
+                      member_id: e.target.value,
+                    }))
+                  }
+                  className="min-h-[44px] w-full p-2.5 border border-stone-300 rounded-xl bg-white text-sm md:text-xs focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+                >
+                  {members.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.display_name} ({m.total_credits_remaining ?? 0} credits remaining)
+                    </option>
+                  ))}
+                </select>
               )}
             </div>
 
@@ -463,14 +489,15 @@ export default function AdminPacksPage() {
               <label className="font-semibold text-stone-700">Credit Delta (Amount to Add/Deduct) *</label>
               <input
                 type="number"
+                required
                 value={adjustmentForm.credit_delta}
                 onChange={(e) =>
                   setAdjustmentForm((prev) => ({
                     ...prev,
-                    credit_delta: parseInt(e.target.value) || 0,
+                    credit_delta: parseInt(e.target.value, 10) || 0,
                   }))
                 }
-                className="w-full p-2.5 border border-stone-300 rounded-xl font-mono text-sm focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+                className="min-h-[44px] w-full p-2.5 border border-stone-300 rounded-xl font-mono text-sm focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
               />
               <span className="text-[11px] text-stone-400">
                 Use positive numbers to add credits (+1, +2), or negative to deduct (-1, -2).
@@ -484,19 +511,21 @@ export default function AdminPacksPage() {
               </label>
               <textarea
                 rows={3}
+                required
+                minLength={5}
                 placeholder="e.g., Extended validity due to doctor's note; goodwill compensation..."
                 value={adjustmentForm.reason}
                 onChange={(e) =>
                   setAdjustmentForm((prev) => ({ ...prev, reason: e.target.value }))
                 }
-                className="w-full p-2.5 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+                className="w-full p-2.5 border border-stone-300 rounded-xl text-sm md:text-xs focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
               />
             </div>
 
             <button
               type="submit"
-              disabled={adjustmentForm.submitting}
-              className="w-full py-2.5 bg-amber-500 hover:bg-amber-600 font-bold text-stone-950 rounded-xl transition shadow-sm disabled:opacity-50"
+              disabled={adjustmentForm.submitting || loadingMembers || !adjustmentForm.member_id}
+              className="min-h-[44px] w-full py-2.5 bg-amber-500 hover:bg-amber-600 font-bold text-stone-950 rounded-xl transition shadow-sm disabled:opacity-50"
             >
               {adjustmentForm.submitting ? "Committing Ledger Entry..." : "Submit Credit Adjustment"}
             </button>
@@ -505,88 +534,98 @@ export default function AdminPacksPage() {
       )}
 
       {/* TAB 3: Owner Overrides & Adjustments Audit Report */}
-      {activeTab === "audit" && (
+      {activeTab === "audit" && isManagement && (
         <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden space-y-4">
           <div className="p-5 border-b border-stone-200 flex items-center justify-between bg-stone-50/50">
             <div>
               <h2 className="font-serif text-base font-bold text-stone-900">
-                Owner Audit: Staff Overrides & Credit Adjustments
+                Owner Audit: Staff Overrides &amp; Credit Adjustments
               </h2>
               <p className="text-xs text-stone-500">
-                Complete forensic history of manual credit ledger adjustments and late cancellation overrides.
+                Live Postgres history of manual credit ledger adjustments and late cancellation overrides.
               </p>
             </div>
             <button
               onClick={loadAuditReport}
-              className="px-3 py-1.5 border border-stone-300 rounded-lg text-xs font-semibold text-stone-700 hover:bg-stone-100"
+              className="min-h-[44px] px-3 py-1.5 border border-stone-300 rounded-lg text-xs font-semibold text-stone-700 hover:bg-stone-100"
             >
               Refresh Audit
             </button>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-stone-200 bg-stone-50 text-[10px] font-mono uppercase tracking-wider text-stone-500">
-                  <th className="py-3 px-4">Timestamp</th>
-                  <th className="py-3 px-4">Staff Actor & Role</th>
-                  <th className="py-3 px-4">Member</th>
-                  <th className="py-3 px-4">Adjustment Delta</th>
-                  <th className="py-3 px-4">Balance After</th>
-                  <th className="py-3 px-4">Mandatory Reason</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-stone-100 text-xs">
-                {auditLogs.map((log: any) => (
-                  <tr key={log.id} className="hover:bg-stone-50/60 transition">
-                    <td className="py-3.5 px-4 font-mono text-[11px] text-stone-400">
-                      {new Date(log.timestamp).toLocaleString("en-IN", {
-                        month: "short",
-                        day: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <div className="font-semibold text-stone-900">{log.staff_actor}</div>
-                      <span className="text-[10px] font-mono uppercase px-1.5 py-0.2 rounded bg-stone-100 text-stone-600">
-                        {log.staff_role}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 font-medium text-stone-800">
-                      <div className="flex items-center gap-1.5">
-                        <span>{log.member_name}</span>
-                        {log.is_repeat && (
-                          <span
-                            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-amber-900 border border-amber-300"
-                            title={log.repeat_warning}
-                          >
-                            <AlertTriangle className="w-3 h-3 text-amber-700" />
-                            Repeat ({log.repeat_count}x)
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <span
-                        className={`font-mono font-bold text-xs ${
-                          log.delta.startsWith("+") ? "text-emerald-700" : "text-rose-700"
-                        }`}
-                      >
-                        {log.delta} credits
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 font-mono text-stone-700 font-semibold">
-                      {log.balance_after}
-                    </td>
-                    <td className="py-3.5 px-4 text-stone-600 italic text-[11px] max-w-sm">
-                      "{log.reason}"
-                    </td>
+          {loadingAudit ? (
+            <div className="p-10 text-center text-xs text-stone-500">
+              Loading audit records...
+            </div>
+          ) : auditLogs.length === 0 ? (
+            <div className="p-10 text-center text-xs text-stone-500">
+              No manual credit adjustments or late-cancel overrides recorded yet.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-stone-200 bg-stone-50 text-[10px] font-mono uppercase tracking-wider text-stone-500">
+                    <th className="py-3 px-4">Timestamp</th>
+                    <th className="py-3 px-4">Staff Actor &amp; Role</th>
+                    <th className="py-3 px-4">Member</th>
+                    <th className="py-3 px-4">Adjustment Delta</th>
+                    <th className="py-3 px-4">Balance After</th>
+                    <th className="py-3 px-4">Mandatory Reason</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-stone-100 text-xs">
+                  {auditLogs.map((log: any) => (
+                    <tr key={log.id} className="hover:bg-stone-50/60 transition">
+                      <td className="py-3.5 px-4 font-mono text-[11px] text-stone-400">
+                        {new Date(log.timestamp).toLocaleString("en-IN", {
+                          month: "short",
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <div className="font-semibold text-stone-900">{log.staff_actor}</div>
+                        <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-stone-100 text-stone-600">
+                          {log.staff_role}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 font-medium text-stone-800">
+                        <div className="flex items-center gap-1.5">
+                          <span>{log.member_name}</span>
+                          {log.is_repeat && (
+                            <span
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-amber-900 border border-amber-300"
+                              title={log.repeat_warning}
+                            >
+                              <AlertTriangle className="w-3 h-3 text-amber-700" />
+                              Repeat ({log.repeat_count}x)
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <span
+                          className={`font-mono font-bold text-xs ${
+                            String(log.delta).startsWith("+") ? "text-emerald-700" : "text-rose-700"
+                          }`}
+                        >
+                          {log.delta} credits
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 font-mono text-stone-700 font-semibold">
+                        {log.balance_after}
+                      </td>
+                      <td className="py-3.5 px-4 text-stone-600 italic text-[11px] max-w-sm">
+                        &ldquo;{log.reason}&rdquo;
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
