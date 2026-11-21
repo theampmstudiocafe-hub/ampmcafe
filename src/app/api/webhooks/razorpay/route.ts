@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { paymentProvider } from "@/lib/providers/payment/razorpay-provider";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
-import { notificationService } from "@/lib/providers/notification";
+import { nextDocumentNumber } from "@/lib/cafe/document-counter";
 
 export async function POST(req: NextRequest) {
   try {
@@ -74,15 +74,18 @@ export async function POST(req: NextRequest) {
           console.log(`[Razorpay Webhook] Successfully created user_pack ${userPackId}`);
         }
 
-        // Generate Invoice record
-        const invoiceNumber = `PUNE-INV-${Date.now().toString().slice(-6)}`;
+        // Generate DB-backed <= 16-char GST Tax Invoice (18% GST inclusive for Studio Packs)
+        const invoiceNumber = await nextDocumentNumber("AM");
+        const totalInr = Number(existingPayment.amount_inr) || 0;
+        const subtotalInr = Math.round(totalInr / 1.18);
+        const taxGstInr = totalInr - subtotalInr;
         await admin.from("invoices").insert({
           payment_id: existingPayment.id,
           user_id: existingPayment.user_id,
           invoice_number: invoiceNumber,
-          subtotal_inr: existingPayment.amount_inr,
-          tax_gst_inr: 0,
-          total_inr: existingPayment.amount_inr,
+          subtotal_inr: subtotalInr,
+          tax_gst_inr: taxGstInr,
+          total_inr: totalInr,
         });
 
         // Audit log

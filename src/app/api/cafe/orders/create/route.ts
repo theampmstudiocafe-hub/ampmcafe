@@ -1,8 +1,14 @@
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
-import { reserveTableAtomic } from '@/lib/cafe/table-service';
+import { getTableByToken, reserveTableAtomic } from '@/lib/cafe/table-service';
 import { calculateOrderBill } from '@/lib/cafe/pricing-tax-engine';
-import { memoryOrdersMap } from '@/lib/cafe/order-store';
+import {
+  createPersistedOrder,
+  generateOrderStatusToken,
+  loadPricingSettingsFromDb,
+  resolveMenuItemsFromDb,
+} from '@/lib/cafe/db-cafe-store';
+import { paymentProvider } from '@/lib/providers/payment/razorpay-provider';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,15 +30,68 @@ export async function POST(request: Request) {
       );
     }
 
-    // Server-side calculated bill (client prices are strictly ignored)
-    const bill = calculateOrderBill(items);
+    const table = await getTableByToken(tableToken);
+    if (!table) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid or inactive table QR token.' },
+        { status: 404 }
+      );
+    }
 
-    const orderId = `ord_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
-    const statusToken = crypto.randomBytes(24).toString('base64url');
-    const orderNumber = `AMPM-20261026-${String(Math.floor(1000 + Math.random() * 9000))}`;
+    // 1. Authoritative server-side price & availability lookup from Postgres `menu_items`
+    const authoritativeItems = await resolveMenuItemsFromDb(items);
+    const pricingSettings = await loadPricingSettingsFromDb();
+    const bill = calculateOrderBill(authoritativeItems, pricingSettings);
 
-    // 1. Atomic table hold reservation (4 min TTL, allows reordering if table is dining)
-    const reserveResult = await reserveTableAtomic(tableToken, orderId, 4, Boolean(isReorder));
+    const statusToken = generateOrderStatusToken();
+    const dateStamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const orderNumber = `AMPM-${dateStamp}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+
+    // 2. Create Razorpay Order (live test/prod API when configured, fallback ID otherwise)
+    const rzpOrder = await paymentProvider.createOrder({
+      amountInr: Number((bill.totalGrossPaise / 100).toFixed(2)),
+      receipt: orderNumber,
+      itemType: 'cafe_order' as any,
+      itemId: table.id,
+      notes: {
+        tableToken,
+        tableNumber: table.table_number,
+        orderNumber,
+      },
+    });
+
+    // 3. Persist order + order_items in Postgres `orders`
+    const persisted = await createPersistedOrder({
+      tableId: table.id,
+      source: 'dine_in_qr',
+      orderNumber,
+      externalOrderId: rzpOrder.orderId,
+      idempotencyKey: idempotencyKey || null,
+      subtotalPaise: bill.subtotalPaise,
+      serviceChargePaise: bill.serviceChargePaise,
+      taxGstPaise: bill.totalGstPaise,
+      totalGrossPaise: bill.totalGrossPaise,
+      meta: {
+        workflowStatus: 'payment_pending',
+        statusToken,
+        tableToken,
+        tableNumber: table.table_number,
+        orderType: 'dine_in',
+        razorpayOrderId: rzpOrder.orderId,
+        cgstPaise: bill.cgstPaise,
+        sgstPaise: bill.sgstPaise,
+        specialInstructions: specialInstructions || null,
+        items: authoritativeItems,
+      },
+    });
+
+    // 4. Atomic table hold reservation in Postgres `dining_tables` (4 min TTL)
+    const reserveResult = await reserveTableAtomic(
+      tableToken,
+      persisted.id,
+      4,
+      Boolean(isReorder)
+    );
     if (!reserveResult.success) {
       return NextResponse.json(
         {
@@ -43,47 +102,20 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Razorpay Order Creation (Test mode / Production)
-    const razorpayOrderId = `order_${Date.now()}_test`;
-
-    const orderRecord = {
-      id: orderId,
-      orderNumber,
-      tableToken,
-      tableId: reserveResult.table?.id || 'table-001',
-      tableNumber: reserveResult.table?.table_number || 'Table 1',
-      status: 'payment_pending',
-      subtotalPaise: bill.subtotalPaise,
-      serviceChargePaise: bill.serviceChargePaise,
-      taxGstPaise: bill.totalGstPaise,
-      cgstPaise: bill.cgstPaise,
-      sgstPaise: bill.sgstPaise,
-      totalGrossPaise: bill.totalGrossPaise,
-      items: bill.lineItems,
-      idempotencyKey: idempotencyKey || orderId,
-      statusToken,
-      razorpayOrderId,
-      specialInstructions: specialInstructions || null,
-      createdAt: new Date().toISOString(),
-    };
-
-    memoryOrdersMap.set(orderId, orderRecord);
-    if (razorpayOrderId) {
-      memoryOrdersMap.set(razorpayOrderId, orderRecord);
-    }
-
     return NextResponse.json({
       success: true,
+      razorpayLiveConfigured: paymentProvider.isLiveConfigured(),
       order: {
-        id: orderId,
-        orderNumber,
-        tableNumber: orderRecord.tableNumber,
+        id: persisted.id,
+        orderNumber: persisted.orderNumber,
+        tableNumber: persisted.tableNumber,
         subtotalPaise: bill.subtotalPaise,
         cgstPaise: bill.cgstPaise,
         sgstPaise: bill.sgstPaise,
         totalGrossPaise: bill.totalGrossPaise,
-        razorpayOrderId,
-        statusToken,
+        razorpayOrderId: rzpOrder.orderId,
+        razorpayKeyId: rzpOrder.keyId,
+        statusToken: persisted.statusToken,
         status: 'payment_pending',
       },
     });

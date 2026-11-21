@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getTableByToken } from '@/lib/cafe/table-service';
-import { getAllMenuItems } from '@/lib/cafe/menu-store';
+import { createClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,8 +37,29 @@ export async function GET(
       );
     }
 
-    const menuItems = getAllMenuItems();
-    const featuredItem = menuItems[0];
+    const supabase = await createClient();
+    const { data: dbItems } = await supabase
+      .from('menu_items')
+      .select('id, name, description, price_inr, dietary_tags, image_url, is_available, display_order, menu_categories(name, slug, kitchen_station)')
+      .order('display_order', { ascending: true });
+
+    const menuItems = (dbItems || []).map((it: any) => {
+      const cat = Array.isArray(it.menu_categories) ? it.menu_categories[0] : it.menu_categories;
+      return {
+        id: it.id,
+        name: it.name,
+        description: it.description || '',
+        pricePaise: Math.round(Number(it.price_inr) * 100),
+        priceInr: Number(it.price_inr),
+        station: (cat?.kitchen_station || 'food') as 'food' | 'beverage' | 'dessert',
+        category: cat?.name || 'Café',
+        dietaryTags: it.dietary_tags || [],
+        imageUrl: it.image_url || 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=800&auto=format&fit=crop',
+        isAvailable: Boolean(it.is_available),
+        modifiers: [],
+      };
+    });
+    const featuredItem = menuItems.find((m) => m.isAvailable) || menuItems[0] || null;
 
     return NextResponse.json({
       success: true,

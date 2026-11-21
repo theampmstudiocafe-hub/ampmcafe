@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { requireRole, NO_STORE_HEADERS } from '@/lib/auth/session';
-import { memoryPrintJobsStore } from '@/lib/cafe/kot-router';
+import {
+  listQueuedPrintJobsFromDb,
+  updatePrintJobStatusInDb,
+} from '@/lib/cafe/kot-router';
 import { renderStructuredJobToAscii } from '@/lib/hardware/escpos';
 
 export const dynamic = 'force-dynamic';
@@ -13,26 +16,28 @@ export async function GET(request: Request) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const target = searchParams.get('target'); // 'printer_food', 'printer_bev', 'printer_dessert', 'printer_pos', or 'all'
+    const target = searchParams.get('target');
 
-    const jobs = memoryPrintJobsStore.filter((job) => {
-      const matchTarget = !target || target === 'all' || job.printer_target === target;
-      return matchTarget && job.status === 'queued';
-    });
-
+    const jobs = await listQueuedPrintJobsFromDb(target);
     const rendered = jobs.map((job) => ({
       ...job,
-      escposAscii: renderStructuredJobToAscii(job.job_data, job.printer_target === 'printer_pos' ? 32 : 48),
+      escposAscii: renderStructuredJobToAscii(
+        job.job_data,
+        job.printer_target === 'printer_pos' ? 32 : 48
+      ),
     }));
 
-    return NextResponse.json({
-      success: true,
-      jobs: rendered,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        jobs: rendered,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err.message || 'Print queue error' },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }
@@ -45,40 +50,30 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { jobId, status, errorMessage } = body;
 
-    const job = memoryPrintJobsStore.find((j) => j.id === jobId);
+    const job = await updatePrintJobStatusInDb(jobId, status, errorMessage);
     if (!job) {
       return NextResponse.json(
         { success: false, error: `Print job ${jobId} not found` },
-        { status: 404 }
+        { status: 404, headers: NO_STORE_HEADERS }
       );
     }
 
-    if (status === 'printed') {
-      job.status = 'printed';
-      job.printed_at = new Date().toISOString();
-    } else if (status === 'failed') {
-      job.status = 'failed';
-      job.retry_count = (job.retry_count || 0) + 1;
-      job.error_message = errorMessage || 'Printer communication failed';
-    } else if (status === 'retry') {
-      job.status = 'queued';
-      job.retry_count = (job.retry_count || 0) + 1;
-      job.error_message = null;
-    }
-
-    return NextResponse.json({
-      success: true,
-      job: {
-        id: job.id,
-        status: job.status,
-        retryCount: job.retry_count,
-        errorMessage: job.error_message,
+    return NextResponse.json(
+      {
+        success: true,
+        job: {
+          id: job.id,
+          status: job.status,
+          retryCount: job.retry_count,
+          errorMessage: job.error_message,
+        },
       },
-    });
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err.message || 'Print update error' },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

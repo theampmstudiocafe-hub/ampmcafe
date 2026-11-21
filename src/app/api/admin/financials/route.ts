@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
 import { MANAGEMENT_ROLES } from "@/lib/auth/roles";
-import { memoryOrdersMap } from "@/lib/cafe/order-store";
+import { listPersistedOrders } from "@/lib/cafe/db-cafe-store";
 import { activeMovementsStore } from "@/lib/services/recipe-depletion-service";
 
 export const dynamic = "force-dynamic";
@@ -55,13 +55,11 @@ export async function GET(request: Request) {
     const mode = (searchParams.get("mode") as "cash" | "consumption") || "cash";
     const periodBounded = searchParams.get("bounded") !== "false"; // default true (bounded by Oct 1 - Oct 15 stocktake)
 
-    // Financial calculations adhering strictly to Amendment 1, 2, 9 & Approved Plan:
-    // Live Cafe Sales from Phase 3 Orders (deduplicated by order id)
+    // Live Cafe Sales from Postgres Orders
+    const persistedOrders = await listPersistedOrders(200);
     let liveCafeTaxableInr = 0;
-    const seenOrderIds = new Set<string>();
-    for (const [, ord] of memoryOrdersMap.entries()) {
-      if (ord && ord.id && !seenOrderIds.has(ord.id) && ord.status !== 'cancelled' && ord.status !== 'payment_failed') {
-        seenOrderIds.add(ord.id);
+    for (const ord of persistedOrders) {
+      if (ord.status !== 'cancelled' && ord.status !== 'payment_failed' && ord.status !== 'rejected') {
         liveCafeTaxableInr += (ord.subtotalPaise || 0) / 100;
       }
     }

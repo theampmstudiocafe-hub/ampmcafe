@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { memoryPrintJobsStore } from '@/lib/cafe/kot-router';
+import { listQueuedPrintJobsFromDb } from '@/lib/cafe/kot-router';
 import { renderStructuredJobToAscii } from '@/lib/hardware/escpos';
 
 export const dynamic = 'force-dynamic';
@@ -9,7 +9,6 @@ export async function GET(request: Request) {
     const authHeader = request.headers.get('authorization') || '';
     const token = authHeader.replace(/^Bearer\s+/i, '');
 
-    // Scoped device authentication
     if (!token || (!token.startsWith('ampm_agent_') && token !== 'test_agent_token')) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized: Valid scoped agent device token required.' },
@@ -18,12 +17,8 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const target = searchParams.get('target'); // optional filter
-
-    const queuedJobs = memoryPrintJobsStore.filter((j) => {
-      const matchTarget = !target || j.printer_target === target;
-      return matchTarget && j.status === 'queued';
-    });
+    const target = searchParams.get('target');
+    const queuedJobs = await listQueuedPrintJobsFromDb(target);
 
     const rendered = queuedJobs.map((job) => ({
       id: job.id,

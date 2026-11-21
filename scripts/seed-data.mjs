@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import crypto from "crypto";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -270,11 +271,11 @@ async function seed() {
 
   // 7. Dining Tables
   const tables = [
-    { table_number: "Table 1", qr_code_token: "QR-PUNE-T01-A9F2", capacity: 2, is_active: true },
-    { table_number: "Table 2", qr_code_token: "QR-PUNE-T02-B8E3", capacity: 4, is_active: true },
-    { table_number: "Table 3", qr_code_token: "QR-PUNE-T03-C7D4", capacity: 2, is_active: true },
-    { table_number: "Veranda 1", qr_code_token: "QR-PUNE-V01-D6C5", capacity: 4, is_active: true },
-    { table_number: "Veranda 2", qr_code_token: "QR-PUNE-V02-E5B6", capacity: 6, is_active: true }
+    { table_number: "Table 1", qr_code_token: crypto.randomBytes(32).toString("hex"), capacity: 2, is_active: true },
+    { table_number: "Table 2", qr_code_token: crypto.randomBytes(32).toString("hex"), capacity: 4, is_active: true },
+    { table_number: "Table 3", qr_code_token: crypto.randomBytes(32).toString("hex"), capacity: 2, is_active: true },
+    { table_number: "Veranda 1", qr_code_token: crypto.randomBytes(32).toString("hex"), capacity: 4, is_active: true },
+    { table_number: "Veranda 2", qr_code_token: crypto.randomBytes(32).toString("hex"), capacity: 6, is_active: true }
   ];
 
   for (const tb of tables) {

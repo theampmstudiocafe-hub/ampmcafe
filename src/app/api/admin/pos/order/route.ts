@@ -1,13 +1,18 @@
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { requireRole, NO_STORE_HEADERS } from '@/lib/auth/session';
 import { calculateOrderBill } from '@/lib/cafe/pricing-tax-engine';
 import { routeOrderToStations } from '@/lib/cafe/kot-router';
-import { memoryOrdersMap } from '@/lib/cafe/order-store';
-import { lockTableOrderInProgress } from '@/lib/cafe/table-service';
+import {
+  createPersistedOrder,
+  generateOrderStatusToken,
+  loadPricingSettingsFromDb,
+  resolveMenuItemsFromDb,
+} from '@/lib/cafe/db-cafe-store';
+import { getTableByToken, lockTableOrderInProgress } from '@/lib/cafe/table-service';
+import { nextDocumentNumber } from '@/lib/cafe/document-counter';
 
 export const dynamic = 'force-dynamic';
-
-let posTerminalLockedCounter = 1;
 
 export async function POST(request: Request) {
   const auth = await requireRole(['owner', 'admin', 'manager', 'front_desk']);
@@ -20,15 +25,15 @@ export async function POST(request: Request) {
     const body = await request.json();
     const {
       terminalId = 'POS1',
-      orderType = 'takeaway', // 'dine_in' | 'takeaway' | 'bar_counter'
+      orderType = 'takeaway',
       tableNumber,
       tableToken,
       items,
-      tenderMode, // 'cash' | 'card_swipe' | 'counter_upi_qr'
+      tenderMode,
       upiUtrReference,
       discountPercent = 0,
       discountReason,
-      invoicingMode = 'per_terminal_series', // 'per_terminal_series' | 'provisional_slip' - Pending CA
+      invoicingMode = 'per_terminal_series',
       clientMutationId,
       notes,
       cashReceivedApproved = true,
@@ -39,21 +44,21 @@ export async function POST(request: Request) {
       specialInstructions,
     } = body;
 
-    // Strict Studio / Cafe Separation: Reject any attempt to charge member yoga credits
+    // Strict Studio / Cafe Separation
     if (body.chargeMemberCredits || body.memberPackId || tenderMode === 'member_account') {
       return NextResponse.json(
         {
           success: false,
           error: 'Forbidden: Studio class pack credits cannot be cross-billed or deducted for café orders (Strict Studio/Café Separation Policy)',
         },
-        { status: 403 }
+        { status: 403, headers: NO_STORE_HEADERS }
       );
     }
 
     if (!items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json(
         { success: false, error: 'A valid items array is required' },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -63,27 +68,29 @@ export async function POST(request: Request) {
       if (!discountReason || discountReason.trim().length < 5) {
         return NextResponse.json(
           { success: false, error: 'A mandatory audit reason of at least 5 characters is required for any discount' },
-          { status: 400 }
+          { status: 400, headers: NO_STORE_HEADERS }
         );
       }
 
       if (callerRole === 'front_desk' && discount > 10) {
         return NextResponse.json(
           { success: false, error: 'Permission denied: Front Desk staff discount is capped at maximum 10%. Overrides require Manager or Owner.' },
-          { status: 403 }
+          { status: 403, headers: NO_STORE_HEADERS }
         );
       }
 
       if (callerRole === 'manager' && discount > 25) {
         return NextResponse.json(
           { success: false, error: 'Permission denied: Manager discount is capped at maximum 25%. Overrides require Owner.' },
-          { status: 403 }
+          { status: 403, headers: NO_STORE_HEADERS }
         );
       }
     }
 
-    // Server-side calculation in integer paise
-    const baseBill = calculateOrderBill(items);
+    // Authoritative server-side price lookup from Postgres `menu_items`
+    const authoritativeItems = await resolveMenuItemsFromDb(items);
+    const pricingSettings = await loadPricingSettingsFromDb();
+    const baseBill = calculateOrderBill(authoritativeItems, pricingSettings);
     let finalSubtotalPaise = baseBill.subtotalPaise;
 
     if (discount > 0) {
@@ -91,18 +98,17 @@ export async function POST(request: Request) {
       finalSubtotalPaise = baseBill.subtotalPaise - discountPaise;
     }
 
-    const cgstPaise = Math.round((finalSubtotalPaise * 2.5) / 100);
-    const sgstPaise = Math.round((finalSubtotalPaise * 2.5) / 100);
+    const halfGst = pricingSettings.foodGstPercent / 2;
+    const cgstPaise = Math.round((finalSubtotalPaise * halfGst) / 100);
+    const sgstPaise = Math.round((finalSubtotalPaise * halfGst) / 100);
     const totalGrossPaise = finalSubtotalPaise + cgstPaise + sgstPaise;
 
-    // Sequential invoice numbering based on Option 1 (Per-terminal distinct series) vs Option 2 (Provisional slip)
-    posTerminalLockedCounter += 1;
-    const invoiceNumber = invoicingMode === 'provisional_slip'
-      ? `ORD-PROVISIONAL-${Date.now().toString().slice(-6)}`
-      : `AMPM-${terminalId}/26-27/${String(posTerminalLockedCounter).padStart(4, '0')}`;
+    // DB-backed <= 16-char GST invoice number (e.g. P1/26-27/0001 = 13 chars, PR/26-27/0001 = 13 chars)
+    const invoiceNumber = await nextDocumentNumber(
+      invoicingMode === 'provisional_slip' ? 'PR' : terminalId
+    );
 
-    const orderId = clientMutationId || `pos_ord_${Date.now()}`;
-    const orderNumber = `POS-${terminalId}-${Date.now().toString().slice(-4)}`;
+    const orderNumber = `POS-${terminalId}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
 
     const isCash = tenderMode === 'cash';
     const isApproved = !isCash || Boolean(cashReceivedApproved);
@@ -110,91 +116,101 @@ export async function POST(request: Request) {
     const cashPaise = cashReceivedPaise || (isCash ? totalGrossPaise : 0);
     const changeDuePaise = isCash ? Math.max(0, cashPaise - totalGrossPaise) : 0;
 
-    const orderRecord: any = {
-      id: orderId,
-      orderNumber,
-      orderType,
-      tableNumber: orderType === 'dine_in' ? tableNumber : `Counter (${orderType})`,
-      tableToken: tableToken || null,
-      status: initialStatus,
-      source: 'counter_pos',
-      tenderMode,
-      cashReceivedApproved: isApproved,
-      cashApprovedBy: isApproved ? (cashApprovedBy || staffName) : null,
-      cashApprovedAt: isApproved ? new Date().toISOString() : null,
-      cashReceivedPaise: isCash ? cashPaise : null,
-      changeDuePaise: isCash ? changeDuePaise : null,
-      customerName: customerName || null,
-      customerGstin: customerGstin || null,
-      specialInstructions: specialInstructions || notes || null,
-      upiUtrReference: upiUtrReference || null,
-      subtotalPaise: finalSubtotalPaise,
-      discountPercent: discount,
-      discountReason: discountReason || null,
-      cgstPaise,
-      sgstPaise,
-      totalGrossPaise,
-      invoiceNumber,
-      items: baseBill.lineItems,
-      createdBy: `${staffName} (${callerRole})`,
-      createdAt: new Date().toISOString(),
-    };
-
-    memoryOrdersMap.set(orderId, orderRecord);
-
-    // If dine-in, lock the table
+    let resolvedTableId: string | null = null;
+    let resolvedTableNumber = orderType === 'dine_in' ? tableNumber || 'Table 1' : `Counter (${orderType})`;
     if (orderType === 'dine_in' && tableToken) {
-      await lockTableOrderInProgress(tableToken, orderId);
+      const tbl = await getTableByToken(tableToken);
+      if (tbl) {
+        resolvedTableId = tbl.id;
+        resolvedTableNumber = tbl.table_number;
+      }
+    }
+
+    const persisted = await createPersistedOrder({
+      tableId: resolvedTableId,
+      source: 'counter',
+      orderNumber,
+      idempotencyKey: clientMutationId || null,
+      subtotalPaise: finalSubtotalPaise,
+      serviceChargePaise: 0,
+      taxGstPaise: cgstPaise + sgstPaise,
+      totalGrossPaise,
+      meta: {
+        workflowStatus: initialStatus,
+        statusToken: generateOrderStatusToken(),
+        tableToken: tableToken || null,
+        tableNumber: resolvedTableNumber,
+        orderType,
+        tenderMode,
+        invoiceNumber,
+        cashReceivedApproved: isApproved,
+        cashApprovedBy: isApproved ? (cashApprovedBy || staffName) : null,
+        cashApprovedAt: isApproved ? new Date().toISOString() : null,
+        cashReceivedPaise: isCash ? cashPaise : null,
+        changeDuePaise: isCash ? changeDuePaise : null,
+        cgstPaise,
+        sgstPaise,
+        discountPercent: discount,
+        discountReason: discountReason || null,
+        customerName: customerName || null,
+        customerGstin: customerGstin || null,
+        upiUtrReference: upiUtrReference || null,
+        specialInstructions: specialInstructions || notes || null,
+        createdBy: `${staffName} (${callerRole})`,
+        items: authoritativeItems,
+      },
+    });
+
+    if (orderType === 'dine_in' && tableToken) {
+      await lockTableOrderInProgress(tableToken, persisted.id);
     }
 
     let routingResult: any = { kots: [], printJobIds: [] };
-
-    // Route items to KOT pipeline if approved
     if (isApproved) {
       routingResult = await routeOrderToStations({
-        orderId,
-        orderNumber,
-        tableNumber: orderRecord.tableNumber,
-        items: orderRecord.items,
+        orderId: persisted.id,
+        orderNumber: persisted.orderNumber,
+        tableNumber: persisted.tableNumber,
+        items: authoritativeItems,
         subtotalPaise: finalSubtotalPaise,
         cgstPaise,
         sgstPaise,
         totalGrossPaise,
         gstin: '27AAAAA0000A1Z5',
-        specialInstructions: orderRecord.specialInstructions,
+        specialInstructions: persisted.specialInstructions || undefined,
       });
-
-      orderRecord.kots = routingResult.kots;
-      orderRecord.printJobIds = routingResult.printJobIds;
     }
 
-    return NextResponse.json({
-      success: true,
-      kickCashDrawer: isCash && isApproved,
-      order: {
-        id: orderId,
-        orderNumber,
-        invoiceNumber,
-        tableNumber: orderRecord.tableNumber,
-        status: orderRecord.status,
-        tenderMode,
-        cashReceivedApproved: orderRecord.cashReceivedApproved,
-        cashReceivedPaise: orderRecord.cashReceivedPaise,
-        changeDuePaise: orderRecord.changeDuePaise,
-        customerName: orderRecord.customerName,
-        customerGstin: orderRecord.customerGstin,
-        subtotalPaise: finalSubtotalPaise,
-        cgstPaise,
-        sgstPaise,
-        totalGrossPaise,
-        kots: routingResult.kots,
-        printJobIds: routingResult.printJobIds,
+    return NextResponse.json(
+      {
+        success: true,
+        kickCashDrawer: isCash && isApproved,
+        order: {
+          id: persisted.id,
+          orderNumber: persisted.orderNumber,
+          invoiceNumber,
+          tableNumber: persisted.tableNumber,
+          status: persisted.status,
+          tenderMode,
+          cashReceivedApproved: isApproved,
+          cashReceivedPaise: isCash ? cashPaise : null,
+          changeDuePaise: isCash ? changeDuePaise : null,
+          customerName: customerName || null,
+          customerGstin: customerGstin || null,
+          subtotalPaise: finalSubtotalPaise,
+          cgstPaise,
+          sgstPaise,
+          totalGrossPaise,
+          kots: routingResult.kots,
+          printJobIds: routingResult.printJobIds,
+        },
       },
-    });
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err.message || 'POS billing failed' },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

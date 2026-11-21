@@ -1,9 +1,8 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { memoryOrdersMap } from "@/lib/cafe/order-store";
-import { memoryKotsStore } from "@/lib/cafe/kot-router";
+import { listKotsFromDb } from "@/lib/cafe/kot-router";
+import { getPersistedOrderById } from "@/lib/cafe/db-cafe-store";
 import { deriveOrderStatus } from "@/lib/cafe/kot-state-derivation";
-import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { NO_STORE_HEADERS } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -17,9 +16,8 @@ function tokensMatch(expected: string | null | undefined, provided: string | nul
 }
 
 /**
- * Minimal public guest-facing order status endpoint scoped strictly to the
- * cryptographic order status token (`?token=...`). Never leaks admin/KDS data
- * or other guests' orders.
+ * Minimal public guest-facing order status endpoint backed by Postgres and scoped
+ * strictly to the cryptographic order status token (`?token=...`).
  */
 export async function GET(
   request: NextRequest,
@@ -35,111 +33,41 @@ export async function GET(
     );
   }
 
-  // 1. Check persisted Postgres orders first (when orderId is a UUID)
-  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  if (uuidRegex.test(orderId)) {
-    try {
-      const service = createServiceRoleClient();
-      const { data: dbOrder } = await service
-        .from("orders")
-        .select(
-          "id, order_number, status, notes, table_id, dining_tables(table_number, qr_code_token), order_items(item_name, quantity), kots(status, station, kot_number)"
-        )
-        .eq("id", orderId)
-        .maybeSingle();
-
-      if (dbOrder) {
-        // Token stored either in order_status_token column or notes metadata
-        const storedToken = (dbOrder as any).order_status_token;
-        if (!tokensMatch(storedToken, token)) {
-          return NextResponse.json(
-            { success: false, error: "Invalid order status token." },
-            { status: 403, headers: NO_STORE_HEADERS }
-          );
-        }
-
-        const kots = ((dbOrder as any).kots || []) as Array<{ status: string; station: string; kot_number: string }>;
-        const derivedStatus =
-          kots.length > 0
-            ? deriveOrderStatus(
-                dbOrder.status,
-                kots.map((k, idx) => ({
-                  id: `kot-${idx}`,
-                  orderId: dbOrder.id,
-                  kotNumber: k.kot_number,
-                  station: k.station as any,
-                  status: k.status as any,
-                  items: [],
-                }))
-              ).orderStatus
-            : dbOrder.status;
-
-        const tableInfo = Array.isArray((dbOrder as any).dining_tables)
-          ? (dbOrder as any).dining_tables[0]
-          : (dbOrder as any).dining_tables;
-
-        return NextResponse.json(
-          {
-            success: true,
-            order: {
-              id: dbOrder.id,
-              orderNumber: dbOrder.order_number,
-              tableNumber: tableInfo?.table_number || "Table",
-              tableToken: tableInfo?.qr_code_token || null,
-              orderStatus: derivedStatus,
-              items: ((dbOrder as any).order_items || []).map((i: any) => ({
-                name: i.item_name,
-                quantity: i.quantity,
-              })),
-              invoiceNumber: (dbOrder as any).invoice_number || null,
-            },
-          },
-          { headers: NO_STORE_HEADERS }
-        );
-      }
-    } catch {
-      // Fall through to transient store check
-    }
-  }
-
-  // 2. Fallback lookup for in-flight orders (removed once Milestone 5 completes DB persistence)
-  const memOrder = memoryOrdersMap.get(orderId);
-  if (!memOrder) {
+  const order = await getPersistedOrderById(orderId);
+  if (!order) {
     return NextResponse.json(
       { success: false, error: "Order not found." },
       { status: 404, headers: NO_STORE_HEADERS }
     );
   }
 
-  if (!tokensMatch(memOrder.statusToken, token)) {
+  if (!tokensMatch(order.statusToken, token)) {
     return NextResponse.json(
       { success: false, error: "Invalid order status token." },
       { status: 403, headers: NO_STORE_HEADERS }
     );
   }
 
-  const orderKots = Array.from(memoryKotsStore.values()).filter(
-    (k) => k.orderId === orderId
-  );
+  const orderKots = await listKotsFromDb({ orderId: order.id, includeServed: true });
   const derivedStatus =
     orderKots.length > 0
-      ? deriveOrderStatus(memOrder.status || "paid", orderKots as any).orderStatus
-      : memOrder.status;
+      ? deriveOrderStatus(order.status || "paid", orderKots as any).orderStatus
+      : order.status;
 
   return NextResponse.json(
     {
       success: true,
       order: {
-        id: memOrder.id,
-        orderNumber: memOrder.orderNumber,
-        tableNumber: memOrder.tableNumber,
-        tableToken: memOrder.tableToken,
+        id: order.id,
+        orderNumber: order.orderNumber,
+        tableNumber: order.tableNumber,
+        tableToken: order.tableToken,
         orderStatus: derivedStatus,
-        items: (memOrder.items || []).map((i: any) => ({
-          name: i.name || i.itemName,
+        items: (order.items || []).map((i) => ({
+          name: i.name,
           quantity: i.quantity,
         })),
-        invoiceNumber: memOrder.invoiceNumber || null,
+        invoiceNumber: order.invoiceNumber || null,
       },
     },
     { headers: NO_STORE_HEADERS }

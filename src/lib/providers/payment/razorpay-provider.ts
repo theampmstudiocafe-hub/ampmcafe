@@ -2,6 +2,12 @@ import crypto from "crypto";
 import Razorpay from "razorpay";
 import { CreateOrderParams, PaymentOrderResult, PaymentProvider } from "./types";
 
+function isPlaceholderKey(val: string): boolean {
+  if (!val) return true;
+  const lower = val.toLowerCase();
+  return lower.includes("placeholder") || lower.includes("your_") || lower.includes("changeme");
+}
+
 export class RazorpayProvider implements PaymentProvider {
   private razorpay: Razorpay | null = null;
   private keyId: string;
@@ -13,12 +19,16 @@ export class RazorpayProvider implements PaymentProvider {
     this.keySecret = process.env.RAZORPAY_KEY_SECRET || "";
     this.webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || "";
 
-    if (this.keyId && this.keySecret) {
+    if (!isPlaceholderKey(this.keyId) && !isPlaceholderKey(this.keySecret)) {
       this.razorpay = new Razorpay({
         key_id: this.keyId,
         key_secret: this.keySecret,
       });
     }
+  }
+
+  public isLiveConfigured(): boolean {
+    return this.razorpay !== null;
   }
 
   public async createOrder(params: CreateOrderParams): Promise<PaymentOrderResult> {
@@ -59,9 +69,8 @@ export class RazorpayProvider implements PaymentProvider {
   }
 
   public verifyWebhookSignature(rawBody: string, signature: string): boolean {
-    if (!this.webhookSecret) {
-      console.warn("[Razorpay] Warning: RAZORPAY_WEBHOOK_SECRET is not configured.");
-      return process.env.NODE_ENV !== "production";
+    if (!this.webhookSecret || isPlaceholderKey(this.webhookSecret)) {
+      return false;
     }
 
     const expectedSignature = crypto
@@ -69,10 +78,11 @@ export class RazorpayProvider implements PaymentProvider {
       .update(rawBody)
       .digest("hex");
 
-    return crypto.timingSafeEqual(
-      Buffer.from(expectedSignature, "utf8"),
-      Buffer.from(signature, "utf8")
-    );
+    const expBuf = Buffer.from(expectedSignature, "utf8");
+    const sigBuf = Buffer.from(signature, "utf8");
+    if (expBuf.length !== sigBuf.length) return false;
+
+    return crypto.timingSafeEqual(expBuf, sigBuf);
   }
 
   public async processWebhookEvent(rawBody: string, signature: string): Promise<{ handled: boolean; eventType: string; payload?: any }> {

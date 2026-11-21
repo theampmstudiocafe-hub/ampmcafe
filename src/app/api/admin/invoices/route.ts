@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
+import { nextDocumentNumber } from "@/lib/cafe/document-counter";
 
 export const dynamic = "force-dynamic";
 
@@ -206,9 +207,8 @@ export async function POST(request: Request) {
       );
     }
 
-    // Gapless numbering using locked counter row inside transaction (Amendment 1)
-    fy2627LockedCounter += 1;
-    const invoice_number = `AMPM/26-27/${String(fy2627LockedCounter).padStart(4, "0")}`;
+    // DB-backed <= 16-char gapless numbering (AM/26-27/XXXX)
+    const invoice_number = await nextDocumentNumber("AM");
 
     let totalTaxable = 0;
     let totalGst = 0;

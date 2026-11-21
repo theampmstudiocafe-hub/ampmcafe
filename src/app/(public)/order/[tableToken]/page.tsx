@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
+import Script from "next/script";
 import {
   Sparkles,
   CheckCircle2,
@@ -209,44 +210,41 @@ export default function TableOrderPage() {
 
       const order = createData.order;
       setActiveOrderId(order.id);
-
-      // Step B: Razorpay payment simulation in test mode
-      const webhookRes = await fetch("/api/webhooks/razorpay/cafe", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-ampm-test-webhook": "true",
-          "x-razorpay-signature": "mock_sig_test_cafe",
-        },
-        body: JSON.stringify({
-          event: "payment.captured",
-          order_id: order.razorpayOrderId,
-          payload: {
-            payment: {
-              entity: {
-                id: `pay_test_${Date.now()}`,
-                order_id: order.razorpayOrderId,
-                amount: totalGrossPaise,
-                currency: "INR",
-                status: "captured",
-              },
-            },
-          },
-        }),
-      });
-
-      const webhookData = await webhookRes.json();
-      if (!webhookRes.ok || !webhookData.success) {
-        setError(webhookData.error || "Payment verification failed.");
-        setIsSubmitting(false);
-        return;
-      }
-
-      // Step C: Redirect to live tracking page with scoped guest order token
       const tokenQuery = order.statusToken
         ? `?token=${encodeURIComponent(order.statusToken)}`
         : "";
-      router.push(`/order/status/${order.id}${tokenQuery}`);
+
+      // Step B: Launch Razorpay Checkout modal (live/test keys required; never call webhook from browser)
+      if (
+        createData.razorpayLiveConfigured &&
+        typeof window !== "undefined" &&
+        (window as any).Razorpay
+      ) {
+        const rzp = new (window as any).Razorpay({
+          key: order.razorpayKeyId,
+          amount: order.totalGrossPaise,
+          currency: "INR",
+          name: "THE AM:PM CAFÉ",
+          description: `${table?.tableNumber || "Table"} • Order ${order.orderNumber}`,
+          order_id: order.razorpayOrderId,
+          theme: { color: "#D97706" },
+          handler: () => {
+            router.push(`/order/status/${order.id}${tokenQuery}`);
+          },
+          modal: {
+            ondismiss: () => {
+              setIsSubmitting(false);
+            },
+          },
+        });
+        rzp.open();
+        return;
+      }
+
+      setError(
+        "Razorpay checkout keys are not yet configured in this environment. Please complete payment at the café counter or configure Razorpay test keys."
+      );
+      setIsSubmitting(false);
     } catch (err: any) {
       setError(err.message || "Failed to initiate payment.");
       setIsSubmitting(false);
@@ -284,6 +282,7 @@ export default function TableOrderPage() {
 
   return (
     <div className="min-h-dvh bg-stone-950 text-stone-100 pb-28">
+      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
       {/* Top Header (offset below public sticky Navbar) */}
       <div className="sticky top-16 lg:top-20 z-sticky bg-stone-950/95 backdrop-blur-md border-b border-stone-800 px-5 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-2.5">

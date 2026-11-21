@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
 import { MANAGEMENT_ROLES } from "@/lib/auth/roles";
+import { nextDocumentNumber } from "@/lib/cafe/document-counter";
+import { paymentProvider } from "@/lib/providers/payment/razorpay-provider";
 
 export const dynamic = "force-dynamic";
-
-let cnSeriesLockedCounter = 2;
 
 export async function POST(request: Request) {
   const auth = await requireRole(MANAGEMENT_ROLES);
@@ -47,12 +47,16 @@ export async function POST(request: Request) {
     const taxableRefundInr = Number((refundGrossInr / (1 + gstRatePct / 100)).toFixed(2));
     const gstReversalInr = Number((refundGrossInr - taxableRefundInr).toFixed(2));
 
-    // Locked counter credit note sequence <= 16 characters: CN/26-27/XXXX
-    cnSeriesLockedCounter += 1;
-    const credit_note_number = `CN/26-27/${String(cnSeriesLockedCounter).padStart(4, "0")}`;
+    // DB-backed <= 16-char Credit Note sequence: CN/26-27/XXXX (13 chars)
+    const credit_note_number = await nextDocumentNumber("CN");
 
-    // Razorpay API Refund Transaction Simulation
-    const razorpayRefundId = `rfnd_${Date.now().toString().slice(-10)}`;
+    // Razorpay API Refund (live test/prod API when configured + provider_payment_id supplied)
+    const rzpRefund = await paymentProvider.refundPayment(
+      body.provider_payment_id || `pay_${Date.now()}`,
+      refundGrossInr,
+      reason.trim()
+    );
+    const razorpayRefundId = rzpRefund.refundId;
 
     return NextResponse.json({
       success: true,

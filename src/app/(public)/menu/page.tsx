@@ -100,13 +100,13 @@ export default function MenuPage() {
     <div className="min-h-dvh bg-studio-linen text-studio-slate">
       {/* Header Banner (next/image priority for <2.5s LCP) */}
       <section className="relative pt-14 pb-14 sm:pt-20 sm:pb-16 px-4 sm:px-6 bg-studio-slate-dark text-stone-100 overflow-hidden">
-        <div className="absolute inset-0">
+        <div className="absolute inset-0" aria-hidden="true">
           <Image
-            src="https://images.unsplash.com/photo-1540420773420-3366772f4999?q=80&w=1200&auto=format&fit=crop"
-            alt="Nourish Café botanical dishes"
+            src="https://images.unsplash.com/photo-1540420773420-3366772f4999?q=65&w=800&auto=format&fit=crop"
+            alt=""
             fill
-            priority
-            sizes="100vw"
+            quality={50}
+            sizes="(max-width: 768px) 640px, 1200px"
             className="object-cover opacity-20"
           />
         </div>

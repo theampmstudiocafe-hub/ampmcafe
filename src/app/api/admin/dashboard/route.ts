@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
 import { hasAnyRole, MANAGEMENT_ROLES, STAFF_ROLES } from "@/lib/auth/roles";
-import { memoryOrdersMap } from "@/lib/cafe/order-store";
+import { listPersistedOrders } from "@/lib/cafe/db-cafe-store";
 import { getAllTables } from "@/lib/cafe/table-service";
 
 export const dynamic = "force-dynamic";
@@ -13,18 +13,20 @@ export async function GET() {
   try {
     const isManagementRole = hasAnyRole(auth.user.roles, MANAGEMENT_ROLES);
 
-    // Real Cafe metrics from Phase 3 Orders (deduplicated by order id)
+    // Real Cafe metrics from Postgres orders
+    const [persistedOrders, allTables] = await Promise.all([
+      listPersistedOrders(200),
+      getAllTables(),
+    ]);
+
     let liveCafeTaxablePaise = 0;
-    const seenOrderIds = new Set<string>();
-    for (const [, ord] of memoryOrdersMap.entries()) {
-      if (ord && ord.id && !seenOrderIds.has(ord.id) && ord.status !== 'cancelled' && ord.status !== 'payment_failed') {
-        seenOrderIds.add(ord.id);
+    let liveCafeOrdersCount = 0;
+    for (const ord of persistedOrders) {
+      if (ord.status !== 'cancelled' && ord.status !== 'payment_failed' && ord.status !== 'rejected') {
         liveCafeTaxablePaise += ord.subtotalPaise || 0;
+        liveCafeOrdersCount++;
       }
     }
-    const liveCafeOrdersCount = seenOrderIds.size;
-
-    const allTables = await getAllTables();
     const occupiedTablesCount = allTables.filter((t) => t.status === 'order_in_progress').length;
     const tableOccupancyPercent = allTables.length > 0 ? Math.round((occupiedTablesCount / allTables.length) * 100) : 0;
 

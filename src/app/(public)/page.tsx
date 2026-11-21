@@ -203,11 +203,13 @@ export default function HomePage() {
             <div className="lg:col-span-5 relative">
               <div className="relative rounded-studio-xl overflow-hidden shadow-studio-lg border-4 border-white aspect-[4/5] bg-studio-linen-dark">
                 <Image
-                  src="https://images.unsplash.com/photo-1545205597-3d9d02c29597?q=80&w=1000&auto=format&fit=crop"
+                  src="https://images.unsplash.com/photo-1545205597-3d9d02c29597?q=75&w=800&auto=format&fit=crop"
                   alt="THE AM:PM STUDIO Pune Shala"
                   fill
                   priority
-                  sizes="(max-width: 1024px) 100vw, 42vw"
+                  fetchPriority="high"
+                  quality={65}
+                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 70vw, 42vw"
                   className="object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
