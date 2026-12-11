@@ -74,7 +74,7 @@ const GALLERY_PHOTOS = [
   },
   {
     title: "Pune Community Gathering",
-    subtitle: "Connecting after morning practice in Lane 6",
+    subtitle: "Connecting after morning practice in Baner",
     category: "Satsang",
     img: "https://images.unsplash.com/photo-1524863479829-916d8e77f114?q=80&w=800&auto=format&fit=crop",
   },
@@ -151,7 +151,7 @@ export default function HomePage() {
             <div className="lg:col-span-7 space-y-6 text-left">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-brand-pill bg-surface border border-border-subtle text-primary text-xs font-semibold tracking-wide shadow-brand-xs">
                 <MapPin className="w-3.5 h-3.5 text-accent shrink-0" />
-                <span>Koregaon Park, Pune • Lane 6 Sanctuary</span>
+                <span>Baner, Pune • Sanctuary</span>
               </div>
 
               <h1 className="text-fluid-display font-heading font-bold text-text">
@@ -406,7 +406,7 @@ export default function HomePage() {
                 Life at THE AM:PM STUDIO
               </h2>
               <p className="text-sm text-muted mt-1.5 max-w-xl">
-                Natural bamboo light, grounding sound baths, and plant-forward courtyard dining in Koregaon Park.
+                Natural bamboo light, grounding sound baths, and plant-forward courtyard dining in Baner.
               </p>
             </div>
 
@@ -496,7 +496,7 @@ export default function HomePage() {
                     Studio Walkthrough Reel
                   </p>
                   <p className="max-w-md text-sm leading-relaxed">
-                    Our Koregaon Park sanctuary film is being finalized with studio footage. Visit in person for a complimentary tour and trial class.
+                    Our Baner sanctuary film is being finalized with studio footage. Visit in person for a complimentary tour and trial class.
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                     <Link
@@ -639,7 +639,7 @@ export default function HomePage() {
             Step Onto The Mat in Pune
           </h2>
           <p className="text-sm sm:text-base text-primary-foreground/90 max-w-xl mx-auto">
-            Your first class is completely complimentary. Experience our instructors and peaceful Koregaon Park space with zero obligation.
+            Your first class is completely complimentary. Experience our instructors and peaceful Baner space with zero obligation.
           </p>
           <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link

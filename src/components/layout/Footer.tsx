@@ -23,7 +23,7 @@ export function Footer() {
             </div>
 
             <p className="text-sm text-secondary-soft/85 leading-relaxed max-w-sm">
-              Morning movement meets evening stillness in Koregaon Park, Pune. From sunrise dynamic vinyasa and ceremonial matcha to sunset sound baths and restorative herbal elixirs.
+              Morning movement meets evening stillness in Baner, Pune. From sunrise dynamic vinyasa and ceremonial matcha to sunset sound baths and restorative herbal elixirs.
             </p>
 
             <div className="flex items-center gap-3 pt-1">
@@ -118,7 +118,7 @@ export function Footer() {
             <div className="space-y-3 text-sm text-secondary-soft/85">
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-accent shrink-0 mt-1" />
-                <span>Lane 6, South Main Road, Koregaon Park, Pune 411001</span>
+                <span>Baner High Street, Baner, Pune 411045</span>
               </div>
               <div className="flex items-start gap-2">
                 <Clock className="w-4 h-4 text-secondary shrink-0 mt-1" />

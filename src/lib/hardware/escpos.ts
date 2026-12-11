@@ -162,7 +162,7 @@ export function renderStructuredJobToAscii(job: StructuredPrintJobData, width: 3
   } else {
     // Customer Receipt (2-inch 58mm)
     lines.push(centerLine('THE AM:PM CAFE', width));
-    lines.push(centerLine('Koregaon Park, Pune', width));
+    lines.push(centerLine('Baner, Pune', width));
     if (job.gstin) {
       lines.push(centerLine(`GSTIN: ${job.gstin}`, width));
     }

@@ -263,7 +263,7 @@ export default function PacksPage() {
               <Sparkles className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="text-base font-heading font-bold text-text">New to our Koregaon Park shala?</h4>
+              <h4 className="text-base font-heading font-bold text-text">New to our Baner shala?</h4>
               <p className="text-xs text-muted">
                 You get 1 complimentary trial class when you create an account with zero payment required.
               </p>

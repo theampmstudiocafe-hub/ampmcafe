@@ -404,7 +404,7 @@ export default function AdminInvoicesPage() {
               {/* AM:PM Studio Letterhead */}
               <div className="p-4 rounded-brand-md bg-background border border-border-subtle text-xs space-y-1">
                 <div className="font-heading font-semibold text-text">THE AM:PM STUDIO</div>
-                <div className="text-muted">Lane 6, South Main Road, Koregaon Park, Pune 411001</div>
+                <div className="text-muted">Baner High Street, Baner, Pune 411045</div>
                 <div className="text-muted font-mono text-[11px]">GSTIN: 27AABCS1429B1Z2</div>
               </div>
 

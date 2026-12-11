@@ -377,7 +377,7 @@ export default function MenuPage() {
               Join Us on the Mat, Stay for Brunch
             </h2>
             <p className="text-sm text-secondary-soft/85 leading-relaxed">
-              Experience the harmony of our Koregaon Park shala. Practice your morning
+              Experience the harmony of our Baner shala. Practice your morning
               Vinyasa or Sound Bath, followed by a ceremonial matcha on the garden
               veranda.
             </p>

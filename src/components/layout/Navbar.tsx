@@ -32,7 +32,7 @@ const NAV_LINKS: NavLinkItem[] = [
     title: "About",
     href: "/about",
     dropdown: [
-      { label: "Our Story & Space", href: "/about", desc: "Mindful architecture in Koregaon Park" },
+      { label: "Our Story & Space", href: "/about", desc: "Mindful architecture in Baner" },
       { label: "Our Philosophy", href: "/about", desc: "AM energy meets PM stillness" },
     ],
   },
@@ -73,7 +73,7 @@ const NAV_LINKS: NavLinkItem[] = [
     title: "Contact",
     href: "/contact",
     dropdown: [
-      { label: "Koregaon Park Shala", href: "/contact", desc: "Lane 6, South Main Road, Pune" },
+      { label: "Baner Shala", href: "/contact", desc: "Baner High Street, Pune" },
       { label: "Directions & Parking", href: "/contact", desc: "Valet & bicycle parking" },
     ],
   },
@@ -248,7 +248,7 @@ export function Navbar() {
         onClose={() => setMobileOpen(false)}
         side="right"
         title="THE AM:PM STUDIO"
-        subtitle="Koregaon Park • Yoga & Café"
+        subtitle="Baner • Yoga & Café"
         footer={
           <div className="flex flex-col gap-2.5">
             <Link

@@ -55,7 +55,7 @@ export async function GET() {
         payment_terms: "Immediate / Prepaid",
         lead_time_days: 5,
         category: "Ceremonial Matcha & Botanicals",
-        address: "Koregaon Park North Main Rd, Pune 411001",
+        address: "Baner High Street, Pune 411045",
         is_active: true,
         total_pos: 6,
         active_pos: 0,

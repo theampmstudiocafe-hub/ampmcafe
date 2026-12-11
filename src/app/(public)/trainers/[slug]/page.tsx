@@ -140,7 +140,7 @@ export default function TrainerDetailPage() {
                 <div>
                   <h1 className="text-3xl font-heading font-bold text-surface">{trainer.name}</h1>
                   <p className="text-xs text-accent tracking-wide mt-1 font-medium">
-                    Resident Teacher • Koregaon Park Shala
+                    Resident Teacher • Baner Shala
                   </p>
                 </div>
               </div>
@@ -255,7 +255,7 @@ export default function TrainerDetailPage() {
                     Upcoming Classes with {trainer.name.split(" ")[0]}
                   </h3>
                   <p className="text-xs text-muted mt-0.5">
-                    Reserved spots in our Koregaon Park shala
+                    Reserved spots in our Baner shala
                   </p>
                 </div>
                 <Link

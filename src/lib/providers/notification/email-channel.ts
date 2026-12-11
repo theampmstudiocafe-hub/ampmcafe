@@ -64,7 +64,7 @@ export class EmailChannel {
   private renderTemplate(payload: NotificationPayload): { subject: string; html: string; text: string } {
     const { template, variables } = payload;
     const brandName = "THE AM:PM STUDIO";
-    const location = "Lane 6, Koregaon Park, Pune";
+    const location = "Baner High Street, Baner, Pune";
 
     switch (template) {
       case "otp_verification": {

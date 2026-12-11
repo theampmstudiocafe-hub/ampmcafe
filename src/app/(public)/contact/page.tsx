@@ -52,7 +52,7 @@ export default function ContactPage() {
           </div>
           <h1 className="text-fluid-display font-heading font-bold text-surface">
             Visit THE AM:PM STUDIO in <br className="hidden sm:inline" />
-            <span className="italic font-medium text-accent">Koregaon Park</span>
+            <span className="italic font-medium text-accent">Baner</span>
           </h1>
           <p className="max-w-2xl mx-auto text-secondary-soft/90 text-base md:text-lg leading-relaxed">
             We welcome you to drop into our tranquil space in Pune. Speak to our front desk,
@@ -81,8 +81,8 @@ export default function ContactPage() {
                       Address
                     </strong>
                     <p className="mt-0.5 leading-relaxed">
-                      Lane 6, South Main Road, Koregaon Park,<br />
-                      Pune, Maharashtra 411001, India
+                      Baner High Street, Baner,<br />
+                      Pune, Maharashtra 411045, India
                     </p>
                   </div>
                 </div>
@@ -150,7 +150,7 @@ export default function ContactPage() {
                 <Compass className="w-4 h-4 text-primary" /> Getting Here
               </h3>
               <p className="leading-relaxed">
-                Located just 3 minutes from Osho Teerth Park on peaceful Lane 6.
+                Located right off Baner High Street in a quiet courtyard enclave.
                 Bicycle stands are available in the front garden. Valet parking is
                 available for all morning and evening classes.
               </p>
@@ -181,7 +181,7 @@ export default function ContactPage() {
                     Message Received
                   </h3>
                   <p className="text-xs sm:text-sm text-muted max-w-sm mx-auto leading-relaxed">
-                    Thank you, {formData.name || "Friend"}. Our team at THE AM:PM STUDIO in Koregaon Park has
+                    Thank you, {formData.name || "Friend"}. Our team at THE AM:PM STUDIO in Baner has
                     received your inquiry and will be in touch shortly.
                   </p>
                   <Button

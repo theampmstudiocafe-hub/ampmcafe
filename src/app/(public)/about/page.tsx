@@ -65,7 +65,7 @@ export default function AboutPage() {
             <span className="italic font-medium text-accent">Wholesome Nourishment</span>
           </h1>
           <p className="max-w-2xl mx-auto text-secondary-soft/90 text-base md:text-lg leading-relaxed">
-            Founded under the lush frangipani and banyan canopies of Koregaon Park,
+            Founded under the lush frangipani and banyan canopies of Baner,
             THE AM:PM STUDIO is a sacred convergence of morning vitality, evening stillness,
             and restorative plant cuisine.
           </p>
@@ -94,7 +94,7 @@ export default function AboutPage() {
                 PM for lunar stillness, restorative yin, quartz sound baths, and soothing adaptogenic tonics.
               </p>
               <p>
-                Koregaon Park, with its leafy lanes and serene creative spirit, was the
+                Baner, with its leafy avenues and serene creative spirit, was the
                 natural home for this sanctuary.
               </p>
             </div>
@@ -272,7 +272,7 @@ export default function AboutPage() {
           </h2>
           <p className="max-w-xl mx-auto text-sm text-secondary-soft/85 leading-relaxed">
             Take your complimentary trial class, taste our ceremonial matcha, and discover
-            your new daily sanctuary in Koregaon Park.
+            your new daily sanctuary in Baner.
           </p>
           <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
             <Link

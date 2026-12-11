@@ -46,7 +46,7 @@ let expensesStore: ExpenseRecord[] = [
     id: "exp-002",
     date: "2026-10-12",
     category: "Rent & Utilities",
-    vendor: "Koregaon Park Shala Commercial Properties",
+    vendor: "Baner Shala Commercial Properties",
     amount_inr: 125000,
     tax_inr: 22500, // 18% GST
     total_inr: 147500,

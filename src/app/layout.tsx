@@ -19,9 +19,9 @@ const fontSerif = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: "THE AM:PM STUDIO | Yoga Studio & Café • Koregaon Park, Pune",
+  title: "THE AM:PM STUDIO | Yoga Studio & Café • Baner, Pune",
   description:
-    "From sunrise vinyasa to sunset sound baths, ceremonial matcha to evening nourishment. Welcome to THE AM:PM STUDIO in Koregaon Park, Pune.",
+    "From sunrise vinyasa to sunset sound baths, ceremonial matcha to evening nourishment. Welcome to THE AM:PM STUDIO in Baner, Pune.",
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     apple: "/brand/logo-dark.jpg",

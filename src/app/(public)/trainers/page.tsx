@@ -239,8 +239,8 @@ export default function TrainersPage() {
             Meet Your Guide on the Mat
           </h2>
           <p className="max-w-xl mx-auto text-sm text-secondary-soft/85 leading-relaxed">
-            Experience the difference of conscious instruction in our serene Koregaon
-            Park shala. Claim your free trial class today.
+            Experience the difference of conscious instruction in our serene Baner
+            shala. Claim your free trial class today.
           </p>
           <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
             <Link

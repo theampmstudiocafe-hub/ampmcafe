@@ -75,7 +75,7 @@ function LoginForm() {
           <Link href="/" className="inline-flex flex-col items-center gap-2">
             <BrandLogo variant="light" size="md" priority />
             <span className="text-xs uppercase tracking-widest font-semibold text-primary bg-primary-soft px-3 py-1 rounded-brand-pill">
-              Koregaon Park • Pune
+              Baner • Pune
             </span>
             <h1 className="text-2xl font-heading font-bold text-text mt-1">
               THE AM:PM STUDIO

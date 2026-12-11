@@ -86,7 +86,7 @@ export default function EventsPage() {
             </span>
             <span className="hidden sm:inline text-secondary">•</span>
             <span className="flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-accent" /> Koregaon Park Studio &amp; Zen Terrace
+              <MapPin className="w-4 h-4 text-accent" /> Baner Studio &amp; Zen Terrace
             </span>
             <span className="hidden sm:inline text-secondary">•</span>
             <span className="flex items-center gap-1.5">
