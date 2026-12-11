@@ -327,16 +327,16 @@ export default function AdminBookingsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border-subtle">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-900 text-[11px] font-semibold uppercase tracking-wider border border-amber-200 mb-2">
-            <Users className="w-3.5 h-3.5 text-amber-600" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-brand-pill bg-accent-soft text-accent text-[11px] font-semibold uppercase tracking-wider border border-accent/30 mb-2">
+            <Users className="w-3.5 h-3.5 text-accent" />
             {isTrainerScoped ? "Instructor Roster" : "Studio Front Desk"}
           </div>
-          <h1 className="text-3xl font-serif text-stone-900">
+          <h1 className="text-3xl font-heading text-text">
             Class Sessions &amp; Attendance Roster
           </h1>
-          <p className="text-xs text-stone-500 font-light mt-1">
+          <p className="text-xs text-muted font-light mt-1">
             Live check-in desk, walk-in bookings, and 12-hour cancellation policy overrides backed by Postgres.
           </p>
         </div>
@@ -346,7 +346,7 @@ export default function AdminBookingsPage() {
             <button
               type="button"
               onClick={handleOpenWalkIn}
-              className="min-h-[44px] px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-sm transition"
+              className="min-h-[44px] px-4 py-2 bg-primary hover:bg-primary-hover text-primary-foreground rounded-brand-md text-xs font-semibold flex items-center gap-2 shadow-brand-sm transition"
             >
               <UserPlus className="w-4 h-4" />
               <span>Walk-In Booking</span>
@@ -355,25 +355,25 @@ export default function AdminBookingsPage() {
           <button
             type="button"
             onClick={handlePrintRoster}
-            className="min-h-[44px] px-4 py-2 bg-white hover:bg-stone-50 border border-stone-300 text-stone-700 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-sm transition"
+            className="min-h-[44px] px-4 py-2 bg-surface hover:bg-surface-muted border border-border text-text rounded-brand-md text-xs font-semibold flex items-center gap-2 shadow-brand-sm transition"
           >
-            <Printer className="w-4 h-4 text-stone-500" />
+            <Printer className="w-4 h-4 text-muted" />
             <span>Print Roster</span>
           </button>
         </div>
       </div>
 
       {/* Date Navigation & Controls */}
-      <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-surface p-4 rounded-brand-lg border border-border-subtle shadow-brand-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <CalendarIcon className="w-4 h-4 text-amber-600" />
+          <CalendarIcon className="w-4 h-4 text-accent" />
           <input
             type="date"
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
-            className="min-h-[44px] px-3 py-1.5 border border-stone-300 rounded-lg text-sm md:text-xs font-medium text-stone-800 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+            className="min-h-[44px] px-3 py-1.5 border border-border rounded-brand-sm text-sm md:text-xs font-medium text-text bg-surface focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
           />
-          <span className="text-xs text-stone-400">
+          <span className="text-xs text-muted">
             {new Date(`${selectedDate}T00:00:00+05:30`).toLocaleDateString("en-IN", {
               weekday: "long",
               month: "short",
@@ -384,34 +384,34 @@ export default function AdminBookingsPage() {
         </div>
 
         <div className="relative w-full md:w-64">
-          <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search attendee..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="min-h-[44px] w-full pl-9 pr-3 py-1.5 border border-stone-300 rounded-lg text-sm md:text-xs bg-stone-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+            className="min-h-[44px] w-full pl-9 pr-3 py-1.5 border border-border rounded-brand-sm text-sm md:text-xs text-text bg-surface-muted/40 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
           />
         </div>
       </div>
 
       {loadError && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+        <div className="p-4 rounded-brand-lg bg-error-soft border border-error/30 text-error text-xs flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{loadError}</span>
         </div>
       )}
 
       {loading ? (
-        <div className="bg-white rounded-2xl border border-stone-200 p-12 text-center text-xs text-stone-500">
+        <div className="bg-surface rounded-brand-lg border border-border-subtle p-12 text-center text-xs text-muted">
           Loading class sessions from database...
         </div>
       ) : sessions.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-stone-200 p-12 text-center space-y-2">
-          <p className="font-serif text-base text-stone-800">
+        <div className="bg-surface rounded-brand-lg border border-border-subtle p-12 text-center space-y-2">
+          <p className="font-heading text-base text-text">
             No class sessions scheduled for {selectedDate}
           </p>
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-muted">
             Choose another date above or schedule sessions in the studio calendar.
           </p>
         </div>
@@ -426,16 +426,16 @@ export default function AdminBookingsPage() {
                   type="button"
                   key={sess.id}
                   onClick={() => setSelectedSessionId(sess.id)}
-                  className={`min-h-[44px] px-4 py-3 rounded-2xl text-left border transition shrink-0 space-y-1 ${
+                  className={`min-h-[44px] px-4 py-3 rounded-brand-lg text-left border transition shrink-0 space-y-1 ${
                     isSelected
-                      ? "bg-amber-500 text-stone-950 border-amber-600 shadow-sm font-semibold"
-                      : "bg-white text-stone-700 border-stone-200 hover:border-stone-300 hover:bg-stone-50"
+                      ? "bg-accent text-primary-foreground border-accent shadow-brand-sm font-semibold"
+                      : "bg-surface text-text border-border-subtle hover:border-border hover:bg-surface-muted/40"
                   }`}
                 >
-                  <div className="text-xs font-serif font-bold">{sess.title}</div>
+                  <div className="text-xs font-heading font-bold">{sess.title}</div>
                   <div
                     className={`text-[10px] font-mono ${
-                      isSelected ? "text-stone-900" : "text-stone-400"
+                      isSelected ? "text-primary-foreground/90" : "text-muted"
                     }`}
                   >
                     {new Date(sess.start_time).toLocaleTimeString("en-IN", {
@@ -446,10 +446,10 @@ export default function AdminBookingsPage() {
                   </div>
                   <div className="text-[10px] flex items-center gap-1.5 pt-0.5">
                     <span
-                      className={`px-1.5 py-0.5 rounded font-semibold ${
+                      className={`px-1.5 py-0.5 rounded-brand-xs font-semibold ${
                         isSelected
-                          ? "bg-stone-950 text-amber-300"
-                          : "bg-stone-100 text-stone-600"
+                          ? "bg-surface-dark text-accent"
+                          : "bg-surface-muted text-muted"
                       }`}
                     >
                       {sess.booked_count}/{sess.capacity} Booked
@@ -462,47 +462,47 @@ export default function AdminBookingsPage() {
           </div>
 
           {/* Attendee Roster */}
-          <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-            <div className="p-4 border-b border-stone-200 flex items-center justify-between bg-stone-50/50">
+          <div className="bg-surface rounded-brand-lg border border-border-subtle shadow-brand-sm overflow-hidden">
+            <div className="p-4 border-b border-border-subtle flex items-center justify-between bg-surface-muted/40">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-serif text-sm font-bold text-stone-900">
+                <span className="font-heading text-sm font-bold text-text">
                   {activeSession?.title}
                 </span>
-                <span className="text-xs text-stone-400 font-light">
+                <span className="text-xs text-muted font-light">
                   — Instructor: {activeSession?.trainer_name}
                 </span>
               </div>
-              <span className="text-xs text-stone-500 font-mono">
+              <span className="text-xs text-muted font-mono">
                 {filteredAttendees.length} Attendee(s)
               </span>
             </div>
 
             {filteredAttendees.length === 0 ? (
-              <div className="p-10 text-center text-xs text-stone-500">
+              <div className="p-10 text-center text-xs text-muted">
                 No bookings recorded for this session yet.
               </div>
             ) : (
               <>
                 {/* Mobile Card View (< 768px) */}
-                <div className="md:hidden divide-y divide-stone-100">
+                <div className="md:hidden divide-y divide-border-subtle">
                   {filteredAttendees.map((a: any) => (
                     <div key={a.booking_id} className="p-4 space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="font-semibold text-sm text-stone-900 truncate">
+                          <div className="font-semibold text-sm text-text truncate">
                             {a.display_name}
                           </div>
                           {!isTrainerScoped && a.email && (
-                            <div className="text-[11px] text-stone-500 truncate">{a.email}</div>
+                            <div className="text-[11px] text-muted truncate">{a.email}</div>
                           )}
                         </div>
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase shrink-0 ${
+                          className={`px-2.5 py-0.5 rounded-brand-pill text-[10px] font-semibold uppercase shrink-0 ${
                             a.booking_type === "free_trial"
-                              ? "bg-purple-100 text-purple-800"
+                              ? "bg-secondary-soft text-secondary"
                               : a.booking_type === "walk_in"
-                              ? "bg-amber-100 text-amber-900"
-                              : "bg-emerald-100 text-emerald-800"
+                              ? "bg-accent-soft text-accent"
+                              : "bg-success-soft text-success"
                           }`}
                         >
                           {a.booking_type === "free_trial"
@@ -513,21 +513,21 @@ export default function AdminBookingsPage() {
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 text-xs text-stone-600">
+                      <div className="grid grid-cols-2 gap-2 text-xs text-muted">
                         <div>
-                          <span className="text-[10px] uppercase text-stone-400 block">Status</span>
-                          <span className="font-semibold capitalize">
+                          <span className="text-[10px] uppercase text-muted block">Status</span>
+                          <span className="font-semibold capitalize text-text">
                             {String(a.status || "").replace("_", " ")}
                           </span>
                         </div>
                         <div>
-                          <span className="text-[10px] uppercase text-stone-400 block">Credits</span>
-                          <span className="font-mono">{a.credits_used || 0}</span>
+                          <span className="text-[10px] uppercase text-muted block">Credits</span>
+                          <span className="font-mono text-text">{a.credits_used || 0}</span>
                         </div>
                       </div>
 
                       {(a.practice_notes || a.cancellation_reason) && (
-                        <p className="text-xs text-stone-500 bg-stone-50 rounded-lg p-2">
+                        <p className="text-xs text-muted bg-surface-muted/50 rounded-brand-sm p-2">
                           {a.cancellation_reason || a.practice_notes}
                         </p>
                       )}
@@ -538,7 +538,7 @@ export default function AdminBookingsPage() {
                             type="button"
                             disabled={checkingInId === a.booking_id}
                             onClick={() => handleCheckIn(a.booking_id)}
-                            className="min-h-[44px] w-full px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white rounded-studio-md text-xs font-semibold transition-colors duration-fast shadow-studio-xs inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+                            className="min-h-[44px] w-full px-4 py-2 bg-primary hover:bg-primary-hover text-primary-foreground rounded-brand-md text-xs font-semibold transition-colors duration-fast shadow-brand-xs inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
                           >
                             <Check className="w-4 h-4" />
                             {checkingInId === a.booking_id ? "Checking in..." : "Check In Attendee"}
@@ -547,12 +547,12 @@ export default function AdminBookingsPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenOverride(a)}
-                            className="min-h-[44px] w-full px-4 py-2 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 rounded-studio-md text-xs font-semibold transition-colors duration-fast inline-flex items-center justify-center gap-1.5"
+                            className="min-h-[44px] w-full px-4 py-2 bg-accent-soft hover:bg-accent-soft/80 border border-accent/30 text-accent rounded-brand-md text-xs font-semibold transition-colors duration-fast inline-flex items-center justify-center gap-1.5"
                           >
-                            <RotateCcw className="w-3.5 h-3.5 text-amber-700" /> Override &amp; Refund
+                            <RotateCcw className="w-3.5 h-3.5 text-accent" /> Override &amp; Refund
                           </button>
                         ) : (
-                          <span className="text-xs text-stone-400">
+                          <span className="text-xs text-muted">
                             {a.status === "attended"
                               ? "Checked In"
                               : a.status === "refund_overridden"
@@ -569,7 +569,7 @@ export default function AdminBookingsPage() {
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-stone-200 bg-stone-50 text-[10px] font-mono uppercase tracking-wider text-stone-500">
+                      <tr className="border-b border-border-subtle bg-surface-muted/50 text-[10px] font-mono uppercase tracking-wider text-muted">
                         <th className="py-3 px-4">Attendee</th>
                         <th className="py-3 px-4">Pass Type</th>
                         <th className="py-3 px-4">Contact</th>
@@ -578,23 +578,23 @@ export default function AdminBookingsPage() {
                         <th className="py-3 px-4 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-stone-100 text-xs">
+                    <tbody className="divide-y divide-border-subtle text-xs">
                       {filteredAttendees.map((a: any) => (
-                        <tr key={a.booking_id} className="hover:bg-stone-50/60 transition">
+                        <tr key={a.booking_id} className="hover:bg-surface-muted/40 transition">
                           <td className="py-3.5 px-4">
-                            <div className="font-semibold text-stone-900">{a.display_name}</div>
-                            <div className="text-[10px] text-stone-400 font-mono">
+                            <div className="font-semibold text-text">{a.display_name}</div>
+                            <div className="text-[10px] text-muted font-mono">
                               {a.booking_id.slice(0, 8)}
                             </div>
                           </td>
                           <td className="py-3.5 px-4">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
+                              className={`px-2 py-0.5 rounded-brand-pill text-[10px] font-semibold uppercase ${
                                 a.booking_type === "free_trial"
-                                  ? "bg-purple-100 text-purple-800"
+                                  ? "bg-secondary-soft text-secondary"
                                   : a.booking_type === "walk_in"
-                                  ? "bg-amber-100 text-amber-900"
-                                  : "bg-emerald-100 text-emerald-800"
+                                  ? "bg-accent-soft text-accent"
+                                  : "bg-success-soft text-success"
                               }`}
                             >
                               {a.booking_type === "free_trial"
@@ -604,38 +604,38 @@ export default function AdminBookingsPage() {
                                 : "Class Pack"}
                             </span>
                           </td>
-                          <td className="py-3.5 px-4 text-stone-600 text-[11px]">
+                          <td className="py-3.5 px-4 text-muted text-[11px]">
                             {isTrainerScoped ? (
-                              <span className="italic text-stone-400">Protected</span>
+                              <span className="italic text-muted">Protected</span>
                             ) : (
                               <>
-                                <div>{a.email || "—"}</div>
+                                <div className="text-text">{a.email || "—"}</div>
                                 {a.phone && (
-                                  <div className="text-[10px] text-stone-400 font-mono">
+                                  <div className="text-[10px] text-muted font-mono">
                                     {a.phone}
                                   </div>
                                 )}
                               </>
                             )}
                           </td>
-                          <td className="py-3.5 px-4 text-stone-500 text-[11px] max-w-xs truncate">
+                          <td className="py-3.5 px-4 text-muted text-[11px] max-w-xs truncate">
                             {a.cancellation_reason || a.practice_notes || "—"}
                           </td>
                           <td className="py-3.5 px-4">
                             {a.status === "attended" ? (
-                              <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold text-[11px]">
+                              <span className="inline-flex items-center gap-1 text-success font-semibold text-[11px]">
                                 <CheckCircle2 className="w-3.5 h-3.5" /> Attended
                               </span>
                             ) : a.status === "confirmed" ? (
-                              <span className="inline-flex items-center gap-1 text-amber-700 font-semibold text-[11px]">
+                              <span className="inline-flex items-center gap-1 text-accent font-semibold text-[11px]">
                                 <Clock className="w-3.5 h-3.5" /> Booked
                               </span>
                             ) : a.status === "refund_overridden" ? (
-                              <span className="inline-flex items-center gap-1 text-purple-700 font-semibold text-[11px]">
+                              <span className="inline-flex items-center gap-1 text-secondary font-semibold text-[11px]">
                                 <RotateCcw className="w-3.5 h-3.5" /> Refund Overridden
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-rose-700 font-semibold text-[11px]">
+                              <span className="inline-flex items-center gap-1 text-error font-semibold text-[11px]">
                                 <AlertCircle className="w-3.5 h-3.5" /> Cancelled
                               </span>
                             )}
@@ -646,7 +646,7 @@ export default function AdminBookingsPage() {
                                 type="button"
                                 disabled={checkingInId === a.booking_id}
                                 onClick={() => handleCheckIn(a.booking_id)}
-                                className="px-3 py-1.5 bg-stone-900 hover:bg-stone-800 text-white rounded-lg text-xs font-semibold transition shadow-sm inline-flex items-center gap-1.5 disabled:opacity-50"
+                                className="px-3 py-1.5 bg-primary hover:bg-primary-hover text-primary-foreground rounded-brand-sm text-xs font-semibold transition shadow-brand-sm inline-flex items-center gap-1.5 disabled:opacity-50"
                               >
                                 <Check className="w-3.5 h-3.5" /> Check In
                               </button>
@@ -654,12 +654,12 @@ export default function AdminBookingsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleOpenOverride(a)}
-                                className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 rounded-lg text-xs font-semibold transition inline-flex items-center gap-1"
+                                className="px-2.5 py-1 bg-accent-soft hover:bg-accent-soft/80 border border-accent/30 text-accent rounded-brand-sm text-xs font-semibold transition inline-flex items-center gap-1"
                               >
-                                <RotateCcw className="w-3 h-3 text-amber-700" /> Override &amp; Refund
+                                <RotateCcw className="w-3 h-3 text-accent" /> Override &amp; Refund
                               </button>
                             ) : (
-                              <span className="text-[11px] text-stone-400">
+                              <span className="text-[11px] text-muted">
                                 {a.status === "attended"
                                   ? "Checked In"
                                   : a.status === "refund_overridden"
@@ -681,40 +681,40 @@ export default function AdminBookingsPage() {
 
       {/* Manual Walk-In Booking Modal */}
       {walkInModal.isOpen && activeSession && (
-        <div className="fixed inset-0 z-modal bg-stone-950/50 backdrop-blur-[2px] flex items-center justify-center p-4 studio-fade-in">
-          <div className="bg-white rounded-studio-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 shadow-studio-lg border border-stone-200 space-y-4 studio-pop-in">
+        <div className="fixed inset-0 z-modal bg-surface-dark/50 backdrop-blur-[2px] flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-surface rounded-brand-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 shadow-brand-lg border border-border-subtle space-y-4 studio-pop-in">
             <div className="flex items-start justify-between">
               <div>
-                <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-stone-100 text-stone-800 mb-2">
+                <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-brand-pill text-[10px] font-bold uppercase bg-surface-muted text-text mb-2">
                   Front Desk Walk-In
                 </div>
-                <h3 className="text-lg font-serif font-bold text-stone-900">
+                <h3 className="text-lg font-heading font-bold text-text">
                   Add Walk-In Booking
                 </h3>
-                <p className="text-xs text-stone-500 mt-0.5">
+                <p className="text-xs text-muted mt-0.5">
                   {activeSession.title} ({activeSession.booked_count}/{activeSession.capacity} booked)
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setWalkInModal((prev) => ({ ...prev, isOpen: false }))}
-                className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+                className="p-1.5 rounded-brand-sm text-muted hover:text-text hover:bg-surface-muted"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {walkInModal.error && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+              <div className="p-3 rounded-brand-md bg-error-soft border border-error/30 text-error text-xs">
                 {walkInModal.error}
               </div>
             )}
 
             <form onSubmit={handleSubmitWalkIn} className="space-y-4 text-xs">
               <div className="space-y-1">
-                <label className="font-semibold text-stone-700">Select Member *</label>
+                <label className="font-semibold text-text">Select Member *</label>
                 {walkInModal.loadingMembers ? (
-                  <p className="text-stone-400 py-2">Loading members...</p>
+                  <p className="text-muted py-2">Loading members...</p>
                 ) : (
                   <select
                     required
@@ -722,7 +722,7 @@ export default function AdminBookingsPage() {
                     onChange={(e) =>
                       setWalkInModal((prev) => ({ ...prev, userId: e.target.value }))
                     }
-                    className="min-h-[44px] w-full p-2.5 border border-stone-300 rounded-xl bg-white text-sm md:text-xs"
+                    className="min-h-[44px] w-full p-2.5 border border-border rounded-brand-md bg-surface text-text text-sm md:text-xs"
                   >
                     {walkInModal.members.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -734,7 +734,7 @@ export default function AdminBookingsPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-stone-700">Payment Mode *</label>
+                <label className="font-semibold text-text">Payment Mode *</label>
                 <select
                   value={walkInModal.paymentMode}
                   onChange={(e) =>
@@ -743,7 +743,7 @@ export default function AdminBookingsPage() {
                       paymentMode: e.target.value as any,
                     }))
                   }
-                  className="min-h-[44px] w-full p-2.5 border border-stone-300 rounded-xl bg-white text-sm md:text-xs"
+                  className="min-h-[44px] w-full p-2.5 border border-border rounded-brand-md bg-surface text-text text-sm md:text-xs"
                 >
                   <option value="pack_credit">Deduct 1 Class Pack Credit</option>
                   <option value="cash_drop_in">Cash / Counter Drop-In</option>
@@ -751,20 +751,20 @@ export default function AdminBookingsPage() {
                 </select>
               </div>
 
-              <label className="flex items-center gap-2 cursor-pointer text-xs text-stone-700">
+              <label className="flex items-center gap-2 cursor-pointer text-xs text-text">
                 <input
                   type="checkbox"
                   checked={walkInModal.autoCheckIn}
                   onChange={(e) =>
                     setWalkInModal((prev) => ({ ...prev, autoCheckIn: e.target.checked }))
                   }
-                  className="rounded text-amber-600 focus:ring-amber-500"
+                  className="rounded-brand-xs text-primary focus:ring-primary"
                 />
                 <span>Check attendee in immediately</span>
               </label>
 
               <div className="space-y-1">
-                <label className="font-semibold text-stone-700">Front Desk Notes (optional)</label>
+                <label className="font-semibold text-text">Front Desk Notes (optional)</label>
                 <input
                   type="text"
                   placeholder="e.g., Paid ₹700 cash at reception"
@@ -772,7 +772,7 @@ export default function AdminBookingsPage() {
                   onChange={(e) =>
                     setWalkInModal((prev) => ({ ...prev, notes: e.target.value }))
                   }
-                  className="min-h-[44px] w-full px-3 py-2 border border-stone-300 rounded-xl text-sm md:text-xs"
+                  className="min-h-[44px] w-full px-3 py-2 border border-border rounded-brand-md bg-surface text-text text-sm md:text-xs"
                 />
               </div>
 
@@ -781,14 +781,14 @@ export default function AdminBookingsPage() {
                   type="button"
                   onClick={() => setWalkInModal((prev) => ({ ...prev, isOpen: false }))}
                   disabled={walkInModal.submitting}
-                  className="min-h-[44px] px-4 py-2 border border-stone-300 text-stone-700 rounded-xl text-xs font-semibold hover:bg-stone-50"
+                  className="min-h-[44px] px-4 py-2 border border-border text-text rounded-brand-md text-xs font-semibold hover:bg-surface-muted"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={walkInModal.submitting || walkInModal.loadingMembers}
-                  className="min-h-[44px] px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-semibold disabled:opacity-50"
+                  className="min-h-[44px] px-4 py-2 bg-primary hover:bg-primary-hover text-primary-foreground rounded-brand-md text-xs font-semibold disabled:opacity-50"
                 >
                   {walkInModal.submitting ? "Booking..." : "Confirm Walk-In"}
                 </button>
@@ -800,29 +800,29 @@ export default function AdminBookingsPage() {
 
       {/* Override Late Cancellation Modal */}
       {overrideModal.isOpen && canManageOverrides && (
-        <div className="fixed inset-0 z-modal bg-stone-950/50 backdrop-blur-[2px] flex items-center justify-center p-4 studio-fade-in">
-          <div className="bg-white rounded-studio-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 shadow-studio-lg border border-stone-200 space-y-4 studio-pop-in">
+        <div className="fixed inset-0 z-modal bg-surface-dark/50 backdrop-blur-[2px] flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-surface rounded-brand-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 shadow-brand-lg border border-border-subtle space-y-4 studio-pop-in">
             <div>
-              <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-900 mb-2">
+              <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-brand-pill text-[10px] font-bold uppercase bg-accent-soft text-accent mb-2">
                 Policy Exception Override
               </div>
-              <h3 className="text-lg font-serif font-bold text-stone-900">
+              <h3 className="text-lg font-heading font-bold text-text">
                 Override Late Cancellation Refund
               </h3>
-              <p className="text-xs text-stone-500 mt-1">
+              <p className="text-xs text-muted mt-1">
                 Member: <strong>{overrideModal.booking?.display_name}</strong>
               </p>
             </div>
 
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 space-y-1">
+            <div className="bg-accent-soft border border-accent/30 rounded-brand-md p-3 text-xs text-text space-y-1">
               <p className="font-semibold">12-Hour Cancellation Rule Exception</p>
-              <p className="text-[11px] text-amber-800">
+              <p className="text-[11px] text-muted">
                 Restores the forfeited credit to the member&apos;s pack ledger and writes an immutable record in the studio audit log.
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-stone-700">
+              <label className="text-xs font-semibold text-text">
                 Mandatory Override Reason *
               </label>
               <textarea
@@ -832,10 +832,10 @@ export default function AdminBookingsPage() {
                 onChange={(e) =>
                   setOverrideModal((prev) => ({ ...prev, reason: e.target.value }))
                 }
-                className="w-full p-3 border border-stone-300 rounded-xl text-sm md:text-xs focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none"
+                className="w-full p-3 border border-border rounded-brand-md bg-surface text-text text-sm md:text-xs focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
               />
               {overrideModal.error && (
-                <p className="text-[11px] text-rose-600">{overrideModal.error}</p>
+                <p className="text-[11px] text-error">{overrideModal.error}</p>
               )}
             </div>
 
@@ -852,7 +852,7 @@ export default function AdminBookingsPage() {
                   })
                 }
                 disabled={overrideModal.submitting}
-                className="min-h-[44px] px-4 py-2 border border-stone-300 text-stone-700 rounded-xl text-xs font-semibold hover:bg-stone-50 transition"
+                className="min-h-[44px] px-4 py-2 border border-border text-text rounded-brand-md text-xs font-semibold hover:bg-surface-muted transition"
               >
                 Cancel
               </button>
@@ -860,7 +860,7 @@ export default function AdminBookingsPage() {
                 type="button"
                 onClick={handleSubmitOverride}
                 disabled={overrideModal.submitting}
-                className="min-h-[44px] px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+                className="min-h-[44px] px-4 py-2 bg-accent hover:bg-accent-hover text-primary-foreground rounded-brand-md text-xs font-semibold transition flex items-center gap-1.5 shadow-brand-sm disabled:opacity-50"
               >
                 {overrideModal.submitting ? "Restoring..." : "Confirm & Restore Credit"}
               </button>

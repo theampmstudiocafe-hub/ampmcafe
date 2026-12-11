@@ -11,7 +11,7 @@ import { enqueuePrintJobInDb, routeOrderToStations } from '@/lib/cafe/kot-router
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const auth = await requireRole(['owner', 'admin', 'manager', 'front_desk']);
+  const auth = await requireRole(['owner', 'cafe_front_desk']);
   if (!auth.ok) return auth.response;
 
   const allOrders = await listPersistedOrders(100);

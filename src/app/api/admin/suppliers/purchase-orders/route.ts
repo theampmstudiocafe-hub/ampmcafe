@@ -3,7 +3,7 @@ import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
-const PO_ROLES = ["owner", "admin", "manager", "inventory_staff"] as const;
+const PO_ROLES = ["owner"] as const;
 
 export interface POItem {
   id: string;

@@ -8,7 +8,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const INVOICE_ALLOWED_ROLES = ["owner", "admin", "manager", "front_desk"] as const;
+const INVOICE_ALLOWED_ROLES = ["owner"] as const;
 
 export interface InvoiceSnapshotItem {
   description: string;

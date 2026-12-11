@@ -124,7 +124,7 @@ export default function PacksPage() {
             email: data.user.email,
           },
           theme: {
-            color: "#C86D51",
+            color: "#625B36",
           },
           handler: function () {
             setSuccessMsg("Payment successful! Your credits are being credited.");
@@ -146,99 +146,100 @@ export default function PacksPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F9F6F0] py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-dvh bg-background py-12 px-4 sm:px-6 lg:px-8">
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
       <div className="max-w-5xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs uppercase tracking-widest font-semibold text-[#657E6B] bg-[#EFF4F0] px-3.5 py-1 rounded-full">
+          <span className="text-overline text-primary bg-primary-soft px-3.5 py-1 rounded-brand-pill inline-block">
             Flexible Class Packs
           </span>
-          <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#1E2421] mt-3 mb-2">
+          <h1 className="text-fluid-h1 font-heading font-bold text-text mt-3 mb-2">
             Invest In Your Daily Practice
           </h1>
-          <p className="text-sm text-stone-600">
+          <p className="text-sm text-muted">
             No rigid memberships. Purchase packs with an immutable credit ledger, generous validity, and full cancellation flexibility.
           </p>
         </div>
 
         {error && (
-          <div className="mb-8 p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-sm text-red-700 max-w-md mx-auto">
+          <div className="mb-8 p-3.5 bg-error-soft border border-error/30 rounded-brand-lg flex items-center gap-2 text-sm text-error max-w-md mx-auto">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className="mb-8 p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2 text-sm text-emerald-800 max-w-md mx-auto">
+          <div className="mb-8 p-3.5 bg-success-soft border border-success/30 rounded-brand-lg flex items-center gap-2 text-sm text-success max-w-md mx-auto">
             <CheckCircle className="w-4 h-4 shrink-0" />
             <span>{successMsg}</span>
           </div>
         )}
 
         {loading ? (
-          <div className="py-20 flex flex-col items-center justify-center text-stone-400">
-            <Loader2 className="w-8 h-8 animate-spin mb-3 text-[#C86D51]" />
+          <div className="py-20 flex flex-col items-center justify-center text-muted">
+            <Loader2 className="w-8 h-8 animate-spin mb-3 text-primary" />
             <p className="text-sm">Loading studio packs...</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {packs.map((pack, idx) => {
+            {packs.map((pack) => {
               const perClassCost = Math.round(pack.price_inr / pack.credits);
               const isPopular = pack.credits === 10;
 
               return (
                 <div
                   key={pack.id}
-                  className={`bg-white rounded-2xl border p-6 flex flex-col justify-between transition relative ${
+                  className={`bg-surface rounded-brand-xl border p-6 flex flex-col justify-between transition-all relative ${
                     isPopular
-                      ? "border-[#C86D51] shadow-md ring-1 ring-[#C86D51]"
-                      : "border-[#EAE3D6] shadow-sm hover:border-stone-400"
+                      ? "border-primary shadow-brand-md ring-1 ring-primary"
+                      : "border-border-subtle shadow-brand-sm hover:border-border"
                   }`}
                 >
                   {isPopular && (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#C86D51] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full shadow-sm flex items-center gap-1">
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-brand-pill shadow-brand-xs flex items-center gap-1 whitespace-nowrap">
                       <Sparkles className="w-2.5 h-2.5" />
                       <span>Most Popular</span>
                     </div>
                   )}
 
                   <div>
-                    <h3 className="text-lg font-bold text-[#1E2421] mb-1">{pack.name}</h3>
-                    <p className="text-xs text-stone-500 mb-4 min-h-[32px]">{pack.description}</p>
+                    <h3 className="text-lg font-heading font-bold text-text mb-1">{pack.name}</h3>
+                    <p className="text-xs text-muted mb-4 min-h-[32px]">{pack.description}</p>
 
                     <div className="mb-4">
                       <div className="flex items-baseline gap-1">
-                        <span className="text-2xl font-bold text-[#1E2421]">₹{pack.price_inr.toLocaleString("en-IN")}</span>
-                        <span className="text-xs text-stone-400">total</span>
+                        <span className="text-2xl font-bold text-text">₹{pack.price_inr.toLocaleString("en-IN")}</span>
+                        <span className="text-xs text-muted">total</span>
                       </div>
-                      <div className="text-xs font-semibold text-[#657E6B] mt-0.5">
+                      <div className="text-xs font-semibold text-primary mt-0.5">
                         ₹{perClassCost} / class
                       </div>
                     </div>
 
-                    <div className="space-y-2 pt-4 border-t border-stone-100 text-xs text-stone-600 mb-6">
+                    <div className="space-y-2 pt-4 border-t border-border-subtle text-xs text-muted mb-6">
                       <div className="flex items-center gap-2">
-                        <Layers className="w-3.5 h-3.5 text-[#C86D51]" />
-                        <span><strong>{pack.credits} Credits</strong> for any regular class</span>
+                        <Layers className="w-3.5 h-3.5 text-primary shrink-0" />
+                        <span><strong className="text-text">{pack.credits} Credits</strong> for any regular class</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Clock className="w-3.5 h-3.5 text-stone-400" />
-                        <span>Valid for <strong>{pack.validity_days} days</strong></span>
+                        <Clock className="w-3.5 h-3.5 text-secondary shrink-0" />
+                        <span>Valid for <strong className="text-text">{pack.validity_days} days</strong></span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <ShieldCheck className="w-3.5 h-3.5 text-[#657E6B]" />
+                        <ShieldCheck className="w-3.5 h-3.5 text-success shrink-0" />
                         <span>Full credit return on 12h cancel</span>
                       </div>
                     </div>
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => handlePurchase(pack)}
                     disabled={purchasingId !== null}
-                    className={`w-full py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 shadow-sm transition disabled:opacity-60 ${
+                    className={`min-h-[44px] w-full py-2.5 rounded-brand-md font-semibold text-xs flex items-center justify-center gap-2 shadow-brand-xs transition-colors disabled:opacity-60 ${
                       isPopular
-                        ? "bg-[#C86D51] hover:bg-[#B65A3E] text-white"
-                        : "bg-stone-900 hover:bg-stone-800 text-white"
+                        ? "bg-primary hover:bg-primary-hover text-primary-foreground"
+                        : "bg-surface-dark hover:bg-text/90 text-surface"
                     }`}
                   >
                     {purchasingId === pack.id ? (
@@ -256,21 +257,21 @@ export default function PacksPage() {
           </div>
         )}
 
-        <div className="mt-16 bg-[#EFF4F0] border border-[#657E6B]/30 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-16 bg-primary-soft border border-primary/25 rounded-brand-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-[#657E6B] shrink-0 shadow-sm">
+            <div className="w-12 h-12 bg-surface rounded-brand-md flex items-center justify-center text-primary shrink-0 shadow-brand-xs">
               <Sparkles className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="text-base font-bold text-[#1E2421]">New to our Koregaon Park shala?</h4>
-              <p className="text-xs text-stone-600">
+              <h4 className="text-base font-heading font-bold text-text">New to our Koregaon Park shala?</h4>
+              <p className="text-xs text-muted">
                 You get 1 complimentary trial class when you create an account with zero payment required.
               </p>
             </div>
           </div>
           <Link
             href="/book"
-            className="px-5 py-2.5 bg-[#657E6B] hover:bg-[#536A58] text-white text-xs font-semibold rounded-xl shadow-sm transition shrink-0"
+            className="min-h-[44px] inline-flex items-center px-5 py-2.5 bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-semibold rounded-brand-md shadow-brand-xs transition-colors shrink-0"
           >
             Claim Free Trial
           </Link>

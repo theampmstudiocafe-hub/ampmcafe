@@ -6,7 +6,7 @@ import { fetchTrainerScopedMembers } from "@/lib/supabase/service-role";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const auth = await requireRole(["owner", "admin", "manager", "front_desk", "trainer"]);
+  const auth = await requireRole(["owner", "reception"]);
   if (!auth.ok) return auth.response;
 
   try {
@@ -15,7 +15,7 @@ export async function GET(request: Request) {
     const search = (searchParams.get("search") || "").trim().toLowerCase();
     const filter = searchParams.get("filter") || "all";
 
-    const isTrainer = !hasAnyRole(user.roles, ["owner", "admin", "manager", "front_desk"]);
+    const isTrainer = false;
 
     let membersList: any[] = [];
 

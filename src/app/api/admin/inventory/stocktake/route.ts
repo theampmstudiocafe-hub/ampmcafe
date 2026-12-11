@@ -3,7 +3,7 @@ import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
-const STOCKTAKE_ROLES = ["owner", "admin", "manager", "inventory_staff", "kitchen_staff"] as const;
+const STOCKTAKE_ROLES = ["owner"] as const;
 
 export interface AreaCountEntry {
   area: string;

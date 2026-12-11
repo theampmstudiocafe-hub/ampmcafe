@@ -56,16 +56,16 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border-subtle">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-900 text-[11px] font-semibold uppercase tracking-wider border border-amber-200 mb-2">
-            <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-brand-pill bg-accent-soft text-text text-[11px] font-semibold uppercase tracking-wider border border-accent/30 mb-2">
+            <Sparkles className="w-3.5 h-3.5 text-accent" />
             Pune Studio & Café PMS
           </div>
-          <h1 className="text-3xl font-serif text-stone-900">
+          <h1 className="text-3xl font-heading text-text">
             Property Management Overview
           </h1>
-          <p className="text-xs text-stone-500 font-light mt-1">
+          <p className="text-xs text-muted font-light mt-1">
             Core management portal for class packs, community moderation, and trial
             integrity.
           </p>
@@ -74,7 +74,7 @@ export default function AdminDashboardPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/admin/packs"
-            className="px-4 py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-semibold uppercase tracking-wider transition flex items-center gap-1.5 shadow-sm"
+            className="px-4 py-2.5 bg-primary hover:bg-primary-hover text-primary-foreground rounded-brand-md text-xs font-semibold uppercase tracking-wider transition flex items-center gap-1.5 shadow-brand-sm"
           >
             <Plus className="w-4 h-4" /> Create Pack
           </Link>
@@ -85,34 +85,34 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <Link
           href="/admin/bookings"
-          className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm hover:shadow-md transition space-y-2 group"
+          className="bg-surface p-6 rounded-brand-lg border border-border-subtle shadow-brand-sm hover:shadow-brand-md transition space-y-2 group"
         >
-          <div className="flex items-center justify-between text-xs text-stone-500">
+          <div className="flex items-center justify-between text-xs text-muted">
             <span>Today's Sessions Roster</span>
-            <Calendar className="w-4 h-4 text-[#657E6B] group-hover:scale-110 transition-transform" />
+            <Calendar className="w-4 h-4 text-success group-hover:scale-110 transition-transform" />
           </div>
-          <div className="text-3xl font-serif font-bold text-stone-900">
-            {stats.todayBookings.total} <span className="text-sm font-sans font-normal text-stone-500">bookings</span>
+          <div className="text-3xl font-heading font-bold text-text">
+            {stats.todayBookings.total} <span className="text-sm font-sans font-normal text-muted">bookings</span>
           </div>
-          <p className="text-[11px] text-stone-600 font-medium">
+          <p className="text-[11px] text-muted font-medium">
             {stats.todayBookings.attended} attended • {stats.todayBookings.confirmed} upcoming ({stats.todayBookings.capacityPercent}% capacity)
           </p>
         </Link>
 
         <Link
           href="/admin/financials"
-          className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm hover:shadow-md transition space-y-2 group"
+          className="bg-surface p-6 rounded-brand-lg border border-border-subtle shadow-brand-sm hover:shadow-brand-md transition space-y-2 group"
         >
-          <div className="flex items-center justify-between text-xs text-stone-500">
+          <div className="flex items-center justify-between text-xs text-muted">
             <span>Today's Net Revenue</span>
-            <IndianRupee className="w-4 h-4 text-amber-600 group-hover:scale-110 transition-transform" />
+            <IndianRupee className="w-4 h-4 text-accent group-hover:scale-110 transition-transform" />
           </div>
-          <div className="text-3xl font-serif font-bold text-stone-900">
+          <div className="text-3xl font-heading font-bold text-text">
             ₹{(stats.todayRevenue?.taxableNetInr ?? 0).toLocaleString("en-IN")}
           </div>
-          <p className="text-[11px] text-amber-800 font-medium flex items-center justify-between">
+          <p className="text-[11px] text-accent font-medium flex items-center justify-between">
             <span>Taxable (excl. GST)</span>
-            <span className="text-stone-400 text-[10px]">
+            <span className="text-muted text-[10px]">
               +₹{(stats.todayRevenue?.outputGstInr ?? 0).toLocaleString("en-IN")} GST Liab.
             </span>
           </p>
@@ -120,34 +120,34 @@ export default function AdminDashboardPage() {
 
         <Link
           href="/admin/inventory"
-          className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm hover:shadow-md transition space-y-2 group"
+          className="bg-surface p-6 rounded-brand-lg border border-border-subtle shadow-brand-sm hover:shadow-brand-md transition space-y-2 group"
         >
-          <div className="flex items-center justify-between text-xs text-stone-500">
+          <div className="flex items-center justify-between text-xs text-muted">
             <span>Low-Stock Alerts</span>
-            <Boxes className="w-4 h-4 text-rose-600 group-hover:scale-110 transition-transform" />
+            <Boxes className="w-4 h-4 text-error group-hover:scale-110 transition-transform" />
           </div>
-          <div className="text-3xl font-serif font-bold text-rose-600">
+          <div className="text-3xl font-heading font-bold text-error">
             {stats.lowStockIngredientsCount ?? 0}{" "}
-            <span className="text-sm font-sans font-normal text-stone-500">items</span>
+            <span className="text-sm font-sans font-normal text-muted">items</span>
           </div>
-          <p className="text-[11px] text-rose-700 font-medium flex items-center gap-1">
+          <p className="text-[11px] text-error font-medium flex items-center gap-1">
             <AlertCircle className="w-3 h-3" /> Stock ≤ Minimum threshold
           </p>
         </Link>
 
         <Link
           href="/admin/members"
-          className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm hover:shadow-md transition space-y-2 group"
+          className="bg-surface p-6 rounded-brand-lg border border-border-subtle shadow-brand-sm hover:shadow-brand-md transition space-y-2 group"
         >
-          <div className="flex items-center justify-between text-xs text-stone-500">
+          <div className="flex items-center justify-between text-xs text-muted">
             <span>Members Hub</span>
-            <Users className="w-4 h-4 text-stone-700 group-hover:scale-110 transition-transform" />
+            <Users className="w-4 h-4 text-text group-hover:scale-110 transition-transform" />
           </div>
-          <div className="text-3xl font-serif font-bold text-stone-900">
+          <div className="text-3xl font-heading font-bold text-text">
             {stats.members?.total ?? 0}{" "}
-            <span className="text-sm font-sans font-normal text-stone-500">members</span>
+            <span className="text-sm font-sans font-normal text-muted">members</span>
           </div>
-          <p className="text-[11px] text-emerald-700 font-medium flex items-center gap-1">
+          <p className="text-[11px] text-success font-medium flex items-center gap-1">
             <CheckCircle2 className="w-3 h-3" /> {stats.members?.activePackHolders ?? 0} active pack holder(s) ({stats.members?.packRetentionPercent ?? 0}%)
           </p>
         </Link>
@@ -157,102 +157,102 @@ export default function AdminDashboardPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-600" />
-            <h2 className="text-lg font-serif text-stone-900">
+            <AlertTriangle className="w-4 h-4 text-accent" />
+            <h2 className="text-lg font-heading text-text">
               Operational Action Center
             </h2>
           </div>
-          <span className="text-xs text-stone-400">Items requiring immediate staff decision</span>
+          <span className="text-xs text-muted">Items requiring immediate staff decision</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* Trial Duplicate Flag Card */}
-          <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 space-y-3">
+          <div className="bg-accent-soft/70 border border-accent/30 rounded-brand-lg p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-200 text-amber-900">
+              <span className="px-2 py-0.5 rounded-brand-pill text-[10px] font-bold uppercase tracking-wider bg-accent-soft text-text border border-accent/30">
                 Trial Duplicate ({alerts.trialDuplicates.length})
               </span>
-              <UserCheck className="w-4 h-4 text-amber-700" />
+              <UserCheck className="w-4 h-4 text-accent" />
             </div>
             {alerts.trialDuplicates.length > 0 ? (
               <div className="space-y-2 text-xs">
-                <div className="font-semibold text-stone-900">
+                <div className="font-semibold text-text">
                   {alerts.trialDuplicates[0].user_name}
                 </div>
-                <p className="text-[11px] text-amber-900/80 font-mono">
+                <p className="text-[11px] text-muted font-mono">
                   Matched: {alerts.trialDuplicates[0].matched_existing_user}
                 </p>
                 <div className="flex items-center gap-2 pt-2">
                   <Link
                     href="/admin/trials"
-                    className="px-3 py-1 bg-amber-600 text-white rounded-lg text-xs font-semibold hover:bg-amber-700 transition"
+                    className="px-3 py-1 bg-accent text-primary-foreground rounded-brand-sm text-xs font-semibold hover:bg-accent-hover transition"
                   >
                     Review & Decide
                   </Link>
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-stone-500">No duplicate trial flags pending.</p>
+              <p className="text-xs text-muted">No duplicate trial flags pending.</p>
             )}
           </div>
 
           {/* Low Stock Alert Card */}
-          <div className="bg-rose-50/70 border border-rose-200 rounded-2xl p-5 space-y-3">
+          <div className="bg-error-soft/70 border border-error/30 rounded-brand-lg p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-200 text-rose-900">
+              <span className="px-2 py-0.5 rounded-brand-pill text-[10px] font-bold uppercase tracking-wider bg-error-soft text-error border border-error/30">
                 Min Stock Breach ({alerts.lowStock.length})
               </span>
-              <Boxes className="w-4 h-4 text-rose-700" />
+              <Boxes className="w-4 h-4 text-error" />
             </div>
             {alerts.lowStock.length > 0 ? (
               <div className="space-y-2 text-xs">
-                <div className="font-semibold text-stone-900">
+                <div className="font-semibold text-text">
                   {alerts.lowStock[0].name}
                 </div>
-                <p className="text-[11px] text-rose-900/80">
+                <p className="text-[11px] text-error">
                   Current: {alerts.lowStock[0].current_stock} {alerts.lowStock[0].unit} (Min: {alerts.lowStock[0].minimum_stock_level} {alerts.lowStock[0].unit})
                 </p>
                 <div className="flex items-center gap-2 pt-2">
                   <Link
                     href="/admin/suppliers"
-                    className="px-3 py-1 bg-rose-600 text-white rounded-lg text-xs font-semibold hover:bg-rose-700 transition flex items-center gap-1"
+                    className="px-3 py-1 bg-error text-primary-foreground rounded-brand-sm text-xs font-semibold hover:bg-error-hover transition flex items-center gap-1"
                   >
                     <Truck className="w-3 h-3" /> Create PO
                   </Link>
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-stone-500">All ingredient levels above minimum.</p>
+              <p className="text-xs text-muted">All ingredient levels above minimum.</p>
             )}
           </div>
 
           {/* Community Flag Card */}
-          <div className="bg-stone-50 border border-stone-200 rounded-2xl p-5 space-y-3">
+          <div className="bg-surface-muted/40 border border-border-subtle rounded-brand-lg p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-stone-200 text-stone-800">
+              <span className="px-2 py-0.5 rounded-brand-pill text-[10px] font-bold uppercase tracking-wider bg-surface-muted text-text">
                 Community Reports ({alerts.communityReports.length})
               </span>
-              <ShieldAlert className="w-4 h-4 text-stone-700" />
+              <ShieldAlert className="w-4 h-4 text-text" />
             </div>
             {alerts.communityReports.length > 0 ? (
               <div className="space-y-2 text-xs">
-                <div className="font-semibold text-stone-900">
+                <div className="font-semibold text-text">
                   Reported by {alerts.communityReports[0].reporter_display_name}
                 </div>
-                <p className="text-[11px] text-stone-600 italic truncate">
+                <p className="text-[11px] text-muted italic truncate">
                   "{alerts.communityReports[0].message_excerpt}"
                 </p>
                 <div className="flex items-center gap-2 pt-2">
                   <Link
                     href="/admin/moderation"
-                    className="px-3 py-1 bg-stone-900 text-white rounded-lg text-xs font-semibold hover:bg-stone-800 transition"
+                    className="px-3 py-1 bg-surface-dark text-primary-foreground rounded-brand-sm text-xs font-semibold hover:bg-primary transition"
                   >
                     1-Click Moderate
                   </Link>
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-stone-500">Zero flagged messages.</p>
+              <p className="text-xs text-muted">Zero flagged messages.</p>
             )}
           </div>
         </div>
@@ -262,52 +262,52 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Quick Actions Column */}
         <div className="lg:col-span-5 space-y-4">
-          <h2 className="text-lg font-serif text-stone-900">Quick Administrative Actions</h2>
+          <h2 className="text-lg font-heading text-text">Quick Administrative Actions</h2>
 
           <div className="space-y-3">
             <Link
               href="/admin/packs"
-              className="p-5 bg-white rounded-2xl border border-stone-200 shadow-sm hover:border-amber-400 transition flex items-center justify-between group"
+              className="p-5 bg-surface rounded-brand-lg border border-border-subtle shadow-brand-sm hover:border-primary transition flex items-center justify-between group"
             >
               <div>
-                <h3 className="text-sm font-medium text-stone-900 group-hover:text-amber-800 transition">
+                <h3 className="text-sm font-medium text-text group-hover:text-primary transition">
                   Manage Class Packs & Credits
                 </h3>
-                <p className="text-xs text-stone-500 font-light mt-0.5">
+                <p className="text-xs text-muted font-light mt-0.5">
                   Adjust pricing, credits, or add promotional summer packs
                 </p>
               </div>
-              <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-stone-900 group-hover:translate-x-1 transition-all" />
+              <ArrowRight className="w-4 h-4 text-muted group-hover:text-text group-hover:translate-x-1 transition-all" />
             </Link>
 
             <Link
               href="/admin/moderation"
-              className="p-5 bg-white rounded-2xl border border-stone-200 shadow-sm hover:border-amber-400 transition flex items-center justify-between group"
+              className="p-5 bg-surface rounded-brand-lg border border-border-subtle shadow-brand-sm hover:border-primary transition flex items-center justify-between group"
             >
               <div>
-                <h3 className="text-sm font-medium text-stone-900 group-hover:text-amber-800 transition">
+                <h3 className="text-sm font-medium text-text group-hover:text-primary transition">
                   Review Chat Moderation Queue
                 </h3>
-                <p className="text-xs text-stone-500 font-light mt-0.5">
+                <p className="text-xs text-muted font-light mt-0.5">
                   1-Click delete offending messages or mute abusive accounts
                 </p>
               </div>
-              <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-stone-900 group-hover:translate-x-1 transition-all" />
+              <ArrowRight className="w-4 h-4 text-muted group-hover:text-text group-hover:translate-x-1 transition-all" />
             </Link>
 
             <Link
               href="/admin/trials"
-              className="p-5 bg-white rounded-2xl border border-stone-200 shadow-sm hover:border-amber-400 transition flex items-center justify-between group"
+              className="p-5 bg-surface rounded-brand-lg border border-border-subtle shadow-brand-sm hover:border-primary transition flex items-center justify-between group"
             >
               <div>
-                <h3 className="text-sm font-medium text-stone-900 group-hover:text-amber-800 transition">
+                <h3 className="text-sm font-medium text-text group-hover:text-primary transition">
                   Audit Free Trial Duplicates
                 </h3>
-                <p className="text-xs text-stone-500 font-light mt-0.5">
+                <p className="text-xs text-muted font-light mt-0.5">
                   Inspect phone hash collisions and override or revoke bookings
                 </p>
               </div>
-              <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-stone-900 group-hover:translate-x-1 transition-all" />
+              <ArrowRight className="w-4 h-4 text-muted group-hover:text-text group-hover:translate-x-1 transition-all" />
             </Link>
           </div>
         </div>
@@ -315,17 +315,17 @@ export default function AdminDashboardPage() {
         {/* Audit Log Activity Column */}
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-serif text-stone-900">
+            <h2 className="text-lg font-heading text-text">
               Live Immutable Audit Log
             </h2>
-            <span className="text-[11px] text-stone-400 flex items-center gap-1 font-light">
+            <span className="text-[11px] text-muted flex items-center gap-1 font-light">
               <Clock className="w-3.5 h-3.5" /> Append-only database ledger
             </span>
           </div>
 
-          <div className="bg-white rounded-2xl border border-stone-200 shadow-sm divide-y divide-stone-100 overflow-hidden">
+          <div className="bg-surface rounded-brand-lg border border-border-subtle shadow-brand-sm divide-y divide-border-subtle overflow-hidden">
             {recentAudit.length === 0 ? (
-              <div className="p-8 text-center text-xs text-stone-400">
+              <div className="p-8 text-center text-xs text-muted">
                 No audit events recorded yet. Staff actions will appear here in real time.
               </div>
             ) : (
@@ -333,15 +333,15 @@ export default function AdminDashboardPage() {
                 <div key={log.id || idx} className="p-4 flex items-start justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-semibold text-stone-800 uppercase">
+                      <span className="text-xs font-mono font-semibold text-text uppercase">
                         {log.action}
                       </span>
-                      <span className="text-[11px] text-stone-400">•</span>
-                      <span className="text-xs text-stone-500">{log.actor}</span>
+                      <span className="text-[11px] text-muted">•</span>
+                      <span className="text-xs text-muted">{log.actor}</span>
                     </div>
-                    <p className="text-xs text-stone-600 font-light">{log.details}</p>
+                    <p className="text-xs text-muted font-light">{log.details}</p>
                   </div>
-                  <span className="text-[11px] text-stone-400 font-light whitespace-nowrap">
+                  <span className="text-[11px] text-muted font-light whitespace-nowrap">
                     {log.created_at
                       ? new Date(log.created_at).toLocaleString("en-IN", {
                           month: "short",

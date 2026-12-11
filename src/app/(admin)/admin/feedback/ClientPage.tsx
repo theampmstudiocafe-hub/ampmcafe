@@ -191,16 +191,16 @@ export default function AdminFeedbackPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 text-rose-900 text-[11px] font-semibold uppercase tracking-wider border border-rose-200 mb-2">
-            <MessageSquareHeart className="w-3.5 h-3.5 text-rose-600" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-brand-pill bg-error-soft text-error text-[11px] font-semibold uppercase tracking-wider border border-error/30 mb-2">
+            <MessageSquareHeart className="w-3.5 h-3.5 text-error" />
             Member Sentiment &amp; Voice
           </div>
-          <h1 className="text-3xl font-serif text-stone-900">
+          <h1 className="text-3xl font-heading text-text">
             Customer Feedback &amp; CSAT
           </h1>
-          <p className="text-xs text-stone-500 font-light mt-1">
+          <p className="text-xs text-muted font-light mt-1">
             Live member ratings, comments, and studio management resolution tracking.
           </p>
         </div>
@@ -208,7 +208,7 @@ export default function AdminFeedbackPage() {
         <button
           type="button"
           onClick={() => setLogModalOpen(true)}
-          className="min-h-[44px] px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-2 shadow-sm transition self-start sm:self-auto"
+          className="min-h-[44px] px-4 py-2 bg-primary hover:bg-primary-hover text-primary-foreground rounded-brand-md text-xs font-semibold inline-flex items-center gap-2 shadow-brand-xs transition self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" /> Log Feedback
         </button>
@@ -217,54 +217,54 @@ export default function AdminFeedbackPage() {
       {/* Metrics Cards */}
       {metrics && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-sm text-xs space-y-1">
-            <span className="text-[10px] text-stone-400 uppercase font-mono block">Average Rating</span>
+          <div className="p-4 rounded-brand-lg bg-surface border border-border shadow-brand-xs text-xs space-y-1">
+            <span className="text-[10px] text-muted uppercase font-mono block">Average Rating</span>
             <div className="flex items-center gap-2">
-              <span className="text-2xl font-serif font-medium text-stone-900">
+              <span className="text-2xl font-heading font-medium text-text">
                 {metrics.average_rating}
               </span>
-              <div className="flex text-amber-500">
+              <div className="flex text-accent">
                 {[...Array(5)].map((_, i) => (
                   <Star
                     key={i}
                     className={`w-3.5 h-3.5 ${
                       i < Math.round(metrics.average_rating)
-                        ? "fill-amber-400 text-amber-400"
-                        : "text-stone-300"
+                        ? "fill-accent text-accent"
+                        : "text-border"
                     }`}
                   />
                 ))}
               </div>
             </div>
-            <span className="text-[10px] text-stone-400">Out of 5.0 scale</span>
+            <span className="text-[10px] text-muted">Out of 5.0 scale</span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-sm text-xs space-y-1">
-            <span className="text-[10px] text-stone-400 uppercase font-mono block">CSAT Satisfaction</span>
-            <div className="text-2xl font-serif font-medium text-emerald-700">
+          <div className="p-4 rounded-brand-lg bg-surface border border-border shadow-brand-xs text-xs space-y-1">
+            <span className="text-[10px] text-muted uppercase font-mono block">CSAT Satisfaction</span>
+            <div className="text-2xl font-heading font-medium text-success">
               {metrics.csat_score_pct}%
             </div>
-            <span className="text-[10px] text-emerald-800">4 &amp; 5-star positive ratings</span>
+            <span className="text-[10px] text-success">4 &amp; 5-star positive ratings</span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-sm text-xs space-y-1">
-            <span className="text-[10px] text-stone-400 uppercase font-mono block">Total Responses</span>
-            <div className="text-2xl font-serif font-medium text-stone-900">
+          <div className="p-4 rounded-brand-lg bg-surface border border-border shadow-brand-xs text-xs space-y-1">
+            <span className="text-[10px] text-muted uppercase font-mono block">Total Responses</span>
+            <div className="text-2xl font-heading font-medium text-text">
               {metrics.total_feedback_count}
             </div>
-            <span className="text-[10px] text-stone-400">Stored in Postgres</span>
+            <span className="text-[10px] text-muted">Stored in Postgres</span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-sm text-xs space-y-1">
-            <span className="text-[10px] text-stone-400 uppercase font-mono block">Pending Action</span>
+          <div className="p-4 rounded-brand-lg bg-surface border border-border shadow-brand-xs text-xs space-y-1">
+            <span className="text-[10px] text-muted uppercase font-mono block">Pending Action</span>
             <div
-              className={`text-2xl font-serif font-medium ${
-                metrics.pending_review_count > 0 ? "text-amber-700" : "text-emerald-700"
+              className={`text-2xl font-heading font-medium ${
+                metrics.pending_review_count > 0 ? "text-accent" : "text-success"
               }`}
             >
               {metrics.pending_review_count}
             </div>
-            <span className="text-[10px] text-stone-400">Requiring staff review</span>
+            <span className="text-[10px] text-muted">Requiring staff review</span>
           </div>
         </div>
       )}
@@ -273,13 +273,13 @@ export default function AdminFeedbackPage() {
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search comments, member, or tags..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="min-h-[44px] w-full pl-10 pr-4 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm md:text-xs text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-stone-400"
+              className="min-h-[44px] w-full pl-10 pr-4 py-2 bg-background border border-border rounded-brand-md text-sm md:text-xs text-text placeholder-muted focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
 
@@ -294,10 +294,10 @@ export default function AdminFeedbackPage() {
                 type="button"
                 key={st.id}
                 onClick={() => setStatusFilter(st.id)}
-                className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-brand-sm text-xs font-medium whitespace-nowrap transition-colors ${
                   statusFilter === st.id
-                    ? "bg-amber-500 text-stone-950 font-semibold"
-                    : "bg-stone-100 text-stone-600 hover:bg-stone-200"
+                    ? "bg-accent text-surface-dark font-semibold"
+                    : "bg-background text-muted hover:bg-surface-muted"
                 }`}
               >
                 {st.label}
@@ -318,10 +318,10 @@ export default function AdminFeedbackPage() {
               type="button"
               key={tab.id}
               onClick={() => setTargetFilter(tab.id)}
-              className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`min-h-[44px] px-3 py-1.5 rounded-brand-sm text-xs font-medium whitespace-nowrap transition-colors ${
                 targetFilter === tab.id
-                  ? "bg-stone-900 text-stone-100"
-                  : "bg-stone-100 text-stone-600 hover:bg-stone-200"
+                  ? "bg-surface-dark text-primary-foreground"
+                  : "bg-background text-muted hover:bg-surface-muted"
               }`}
             >
               {tab.label}
@@ -332,13 +332,13 @@ export default function AdminFeedbackPage() {
 
       {/* Feedback Feed / Grid */}
       {loading ? (
-        <div className="bg-white rounded-2xl border border-stone-200 p-12 text-center text-xs text-stone-500">
+        <div className="bg-surface rounded-brand-lg border border-border p-12 text-center text-xs text-muted">
           Loading member feedback...
         </div>
       ) : filteredFeedback.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-stone-200 p-12 text-center space-y-2">
-          <p className="font-serif text-base text-stone-800">No feedback matches your filter</p>
-          <p className="text-xs text-stone-500">
+        <div className="bg-surface rounded-brand-lg border border-border p-12 text-center space-y-2">
+          <p className="font-heading text-base text-text">No feedback matches your filter</p>
+          <p className="text-xs text-muted">
             Feedback submitted by members or logged by management will appear here.
           </p>
         </div>
@@ -347,42 +347,42 @@ export default function AdminFeedbackPage() {
           {filteredFeedback.map((item) => (
             <div
               key={item.id}
-              className="p-5 rounded-2xl bg-white border border-stone-200/80 shadow-sm space-y-3.5 flex flex-col justify-between"
+              className="p-5 rounded-brand-lg bg-surface border border-border shadow-brand-xs space-y-3.5 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-3 mb-2">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-stone-900 text-sm">{item.user_name}</span>
-                      <span className="text-[10px] text-stone-400 font-mono">
+                      <span className="font-medium text-text text-sm">{item.user_name}</span>
+                      <span className="text-[10px] text-muted font-mono">
                         via {item.source.replace("_", " ")}
                       </span>
                     </div>
-                    <div className="text-xs text-stone-500 font-medium mt-0.5">
+                    <div className="text-xs text-muted font-medium mt-0.5">
                       {item.target_title}
                     </div>
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <div className="flex text-amber-500">
+                    <div className="flex text-accent">
                       {[...Array(5)].map((_, i) => (
                         <Star
                           key={i}
                           className={`w-3 h-3 ${
                             i < item.rating
-                              ? "fill-amber-400 text-amber-400"
-                              : "text-stone-200"
+                              ? "fill-accent text-accent"
+                              : "text-border"
                           }`}
                         />
                       ))}
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-medium uppercase tracking-wide border ${
+                      className={`px-2 py-0.5 rounded-brand-xs text-[10px] font-medium uppercase tracking-wide border ${
                         item.sentiment === "positive"
-                          ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                          ? "bg-success-soft text-success border-success/30"
                           : item.sentiment === "negative"
-                          ? "bg-rose-50 text-rose-800 border-rose-200"
-                          : "bg-stone-100 text-stone-600 border-stone-200"
+                          ? "bg-error-soft text-error border-error/30"
+                          : "bg-background text-muted border-border"
                       }`}
                     >
                       {item.sentiment}
@@ -390,7 +390,7 @@ export default function AdminFeedbackPage() {
                   </div>
                 </div>
 
-                <p className="text-xs text-stone-700 leading-relaxed bg-stone-50 p-3 rounded-xl border border-stone-100">
+                <p className="text-xs text-text leading-relaxed bg-background p-3 rounded-brand-md border border-border-subtle">
                   &ldquo;{item.comments}&rdquo;
                 </p>
 
@@ -399,7 +399,7 @@ export default function AdminFeedbackPage() {
                     {item.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="px-2 py-0.5 rounded-md bg-stone-100 text-stone-600 text-[10px] font-medium border border-stone-200"
+                        className="px-2 py-0.5 rounded-brand-xs bg-background text-muted text-[10px] font-medium border border-border"
                       >
                         #{tag}
                       </span>
@@ -409,26 +409,26 @@ export default function AdminFeedbackPage() {
               </div>
 
               {/* Resolution Section */}
-              <div className="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="pt-3 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div>
                   {item.status === "resolved" ? (
                     <div className="space-y-0.5">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Resolved
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-success">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-success" /> Resolved
                         {item.resolved_by ? ` by ${item.resolved_by}` : ""}
                       </span>
                       {item.resolution_notes && (
-                        <div className="text-[10px] text-stone-500 italic max-w-xs truncate">
+                        <div className="text-[10px] text-muted italic max-w-xs truncate">
                           &ldquo;{item.resolution_notes}&rdquo;
                         </div>
                       )}
                     </div>
                   ) : item.status === "reviewed" ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-700">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-secondary">
                       <Eye className="w-3.5 h-3.5" /> Reviewed
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-accent">
                       <Clock className="w-3.5 h-3.5" /> Pending Review
                     </span>
                   )}
@@ -439,7 +439,7 @@ export default function AdminFeedbackPage() {
                     <button
                       type="button"
                       onClick={() => handleQuickStatus(item, "reviewed")}
-                      className="min-h-[36px] px-2.5 py-1 rounded-lg border border-stone-200 text-stone-700 text-[11px] font-medium hover:bg-stone-50 transition-colors"
+                      className="min-h-[36px] px-2.5 py-1 rounded-brand-sm border border-border text-text text-[11px] font-medium hover:bg-background transition-colors"
                     >
                       Mark Reviewed
                     </button>
@@ -451,7 +451,7 @@ export default function AdminFeedbackPage() {
                         setSelectedFeedback(item);
                         setResolutionText(item.resolution_notes || "");
                       }}
-                      className="min-h-[36px] px-3 py-1 rounded-lg bg-stone-900 text-stone-50 text-[11px] font-medium hover:bg-stone-800 transition-colors shadow-sm"
+                      className="min-h-[36px] px-3 py-1 rounded-brand-sm bg-primary text-primary-foreground text-[11px] font-medium hover:bg-primary-hover transition-colors shadow-brand-xs"
                     >
                       Resolve
                     </button>
@@ -459,7 +459,7 @@ export default function AdminFeedbackPage() {
                     <button
                       type="button"
                       onClick={() => handleQuickStatus(item, "pending")}
-                      className="min-h-[36px] px-2.5 py-1 rounded-lg border border-stone-200 text-stone-500 text-[11px] font-medium hover:bg-stone-50 inline-flex items-center gap-1"
+                      className="min-h-[36px] px-2.5 py-1 rounded-brand-sm border border-border text-muted text-[11px] font-medium hover:bg-background inline-flex items-center gap-1"
                     >
                       <RotateCcw className="w-3 h-3" /> Reopen
                     </button>
@@ -473,37 +473,37 @@ export default function AdminFeedbackPage() {
 
       {/* RESOLUTION MODAL */}
       {selectedFeedback && (
-        <div className="fixed inset-0 bg-stone-900/45 backdrop-blur-[2px] z-modal flex items-center justify-center p-4 studio-fade-in">
-          <div className="bg-white rounded-studio-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 shadow-studio-lg space-y-4 studio-pop-in">
-            <div className="flex items-start justify-between pb-3 border-b border-stone-200">
+        <div className="fixed inset-0 bg-surface-dark/45 backdrop-blur-[2px] z-modal flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-surface rounded-brand-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 shadow-brand-lg space-y-4 studio-pop-in">
+            <div className="flex items-start justify-between pb-3 border-b border-border">
               <div>
-                <h3 className="text-lg font-serif font-medium text-stone-900">
+                <h3 className="text-lg font-heading font-medium text-text">
                   Resolve Customer Feedback
                 </h3>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-muted">
                   Record corrective operational actions or member outreach
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedFeedback(null)}
-                className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+                className="p-1.5 rounded-brand-sm text-muted hover:text-text hover:bg-background"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleResolve} className="space-y-4 text-xs">
-              <div className="p-3 rounded-xl bg-stone-50 border border-stone-100 space-y-1">
-                <div className="font-medium text-stone-900">{selectedFeedback.user_name}</div>
-                <div className="text-stone-500">{selectedFeedback.target_title}</div>
-                <p className="text-stone-700 italic pt-1">
+              <div className="p-3 rounded-brand-md bg-background border border-border-subtle space-y-1">
+                <div className="font-medium text-text">{selectedFeedback.user_name}</div>
+                <div className="text-muted">{selectedFeedback.target_title}</div>
+                <p className="text-text italic pt-1">
                   &ldquo;{selectedFeedback.comments}&rdquo;
                 </p>
               </div>
 
               <div>
-                <label className="block text-stone-600 mb-1 font-medium">
+                <label className="block text-muted mb-1 font-medium">
                   Internal Resolution &amp; Corrective Action Notes *
                 </label>
                 <textarea
@@ -513,23 +513,23 @@ export default function AdminFeedbackPage() {
                   placeholder="e.g., Adjusted shala airflow and reached out to member..."
                   value={resolutionText}
                   onChange={(e) => setResolutionText(e.target.value)}
-                  className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-sm md:text-xs"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-brand-sm text-sm md:text-xs"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-stone-200">
+              <div className="flex justify-end gap-3 pt-3 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setSelectedFeedback(null)}
                   disabled={resolving}
-                  className="min-h-[44px] px-4 py-2 rounded-xl text-xs text-stone-600 hover:bg-stone-100"
+                  className="min-h-[44px] px-4 py-2 rounded-brand-md text-xs text-muted hover:bg-background"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={resolving}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-medium hover:bg-emerald-800 transition-colors shadow-sm disabled:opacity-50"
+                  className="min-h-[44px] px-4 py-2 rounded-brand-md bg-success text-primary-foreground text-xs font-medium hover:bg-success-hover transition-colors shadow-brand-xs disabled:opacity-50"
                 >
                   {resolving ? "Saving..." : "Mark as Resolved"}
                 </button>
@@ -541,21 +541,21 @@ export default function AdminFeedbackPage() {
 
       {/* LOG FEEDBACK MODAL */}
       {logModalOpen && (
-        <div className="fixed inset-0 bg-stone-900/45 backdrop-blur-[2px] z-modal flex items-center justify-center p-4 studio-fade-in">
-          <div className="bg-white rounded-studio-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 shadow-studio-lg space-y-4 studio-pop-in">
-            <div className="flex items-start justify-between pb-3 border-b border-stone-200">
+        <div className="fixed inset-0 bg-surface-dark/45 backdrop-blur-[2px] z-modal flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-surface rounded-brand-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 shadow-brand-lg space-y-4 studio-pop-in">
+            <div className="flex items-start justify-between pb-3 border-b border-border">
               <div>
-                <h3 className="text-lg font-serif font-medium text-stone-900">
+                <h3 className="text-lg font-heading font-medium text-text">
                   Log Studio Feedback
                 </h3>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-muted">
                   Record in-person rating &amp; comments directly to Postgres
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setLogModalOpen(false)}
-                className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+                className="p-1.5 rounded-brand-sm text-muted hover:text-text hover:bg-background"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -564,7 +564,7 @@ export default function AdminFeedbackPage() {
             <form onSubmit={handleLogFeedback} className="space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-stone-600 mb-1 font-medium">Category</label>
+                  <label className="block text-muted mb-1 font-medium">Category</label>
                   <select
                     value={logForm.target_type}
                     onChange={(e) =>
@@ -573,7 +573,7 @@ export default function AdminFeedbackPage() {
                         target_type: e.target.value as any,
                       }))
                     }
-                    className="min-h-[44px] w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-sm md:text-xs"
+                    className="min-h-[44px] w-full px-3 py-2 bg-background border border-border rounded-brand-sm text-sm md:text-xs"
                   >
                     <option value="booking">Yoga Class</option>
                     <option value="trainer">Teacher</option>
@@ -583,13 +583,13 @@ export default function AdminFeedbackPage() {
                 </div>
 
                 <div>
-                  <label className="block text-stone-600 mb-1 font-medium">Rating (1–5)</label>
+                  <label className="block text-muted mb-1 font-medium">Rating (1–5)</label>
                   <select
                     value={logForm.rating}
                     onChange={(e) =>
                       setLogForm((prev) => ({ ...prev, rating: Number(e.target.value) }))
                     }
-                    className="min-h-[44px] w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-sm md:text-xs"
+                    className="min-h-[44px] w-full px-3 py-2 bg-background border border-border rounded-brand-sm text-sm md:text-xs"
                   >
                     {[5, 4, 3, 2, 1].map((n) => (
                       <option key={n} value={n}>
@@ -601,7 +601,7 @@ export default function AdminFeedbackPage() {
               </div>
 
               <div>
-                <label className="block text-stone-600 mb-1 font-medium">Comments *</label>
+                <label className="block text-muted mb-1 font-medium">Comments *</label>
                 <textarea
                   rows={3}
                   required
@@ -611,12 +611,12 @@ export default function AdminFeedbackPage() {
                   onChange={(e) =>
                     setLogForm((prev) => ({ ...prev, comments: e.target.value }))
                   }
-                  className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-sm md:text-xs"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-brand-sm text-sm md:text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-stone-600 mb-1 font-medium">
+                <label className="block text-muted mb-1 font-medium">
                   Tags (comma-separated)
                 </label>
                 <input
@@ -626,23 +626,23 @@ export default function AdminFeedbackPage() {
                   onChange={(e) =>
                     setLogForm((prev) => ({ ...prev, tagsText: e.target.value }))
                   }
-                  className="min-h-[44px] w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-sm md:text-xs"
+                  className="min-h-[44px] w-full px-3 py-2 bg-background border border-border rounded-brand-sm text-sm md:text-xs"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-stone-200">
+              <div className="flex justify-end gap-3 pt-3 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setLogModalOpen(false)}
                   disabled={logForm.submitting}
-                  className="min-h-[44px] px-4 py-2 rounded-xl text-xs text-stone-600 hover:bg-stone-100"
+                  className="min-h-[44px] px-4 py-2 rounded-brand-md text-xs text-muted hover:bg-background"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={logForm.submitting}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-medium hover:bg-stone-800 disabled:opacity-50"
+                  className="min-h-[44px] px-4 py-2 rounded-brand-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary-hover disabled:opacity-50"
                 >
                   {logForm.submitting ? "Saving..." : "Save Feedback"}
                 </button>

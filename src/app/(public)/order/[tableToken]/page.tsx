@@ -19,6 +19,7 @@ import {
   Check,
 } from "lucide-react";
 import { MenuItemRecord, MenuItemModifier } from "@/lib/cafe/menu-store";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 interface GuestCartItem {
   id: string; // unique cart entry key
@@ -227,7 +228,7 @@ export default function TableOrderPage() {
           name: "THE AM:PM CAFÉ",
           description: `${table?.tableNumber || "Table"} • Order ${order.orderNumber}`,
           order_id: order.razorpayOrderId,
-          theme: { color: "#D97706" },
+          theme: { color: "#625B36" },
           handler: () => {
             router.push(`/order/status/${order.id}${tokenQuery}`);
           },
@@ -253,10 +254,10 @@ export default function TableOrderPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-stone-950 text-stone-100 flex items-center justify-center p-6">
+      <div className="min-h-dvh bg-surface-dark text-background flex items-center justify-center p-6">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-stone-400 font-mono text-xs">Loading menu for your table...</p>
+          <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+          <p className="text-secondary-soft/80 font-mono text-xs">Loading menu for your table...</p>
         </div>
       </div>
     );
@@ -264,14 +265,15 @@ export default function TableOrderPage() {
 
   if (error && !table) {
     return (
-      <div className="min-h-screen bg-stone-950 text-stone-100 flex items-center justify-center p-6">
-        <div className="bg-stone-900 border border-red-500/30 rounded-2xl p-6 max-w-sm text-center space-y-4">
-          <AlertCircle className="w-10 h-10 text-red-400 mx-auto" />
-          <h2 className="font-serif text-lg font-semibold text-stone-200">Table Unavailable</h2>
-          <p className="text-stone-400 text-xs">{error}</p>
+      <div className="min-h-dvh bg-surface-dark text-background flex items-center justify-center p-6">
+        <div className="bg-surface-dark border border-error/40 rounded-brand-xl p-6 max-w-sm text-center space-y-4 shadow-brand-lg">
+          <AlertCircle className="w-10 h-10 text-error mx-auto" />
+          <h2 className="font-heading text-lg font-semibold text-surface">Table Unavailable</h2>
+          <p className="text-secondary-soft/80 text-xs">{error}</p>
           <button
+            type="button"
             onClick={() => window.location.reload()}
-            className="w-full py-2.5 rounded-xl bg-stone-800 text-stone-200 text-xs font-semibold hover:bg-stone-700 transition"
+            className="w-full min-h-[44px] py-2.5 rounded-brand-md bg-surface/10 text-surface text-xs font-semibold hover:bg-surface/20 transition-colors"
           >
             Retry Scan
           </button>
@@ -281,23 +283,21 @@ export default function TableOrderPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-stone-950 text-stone-100 pb-28">
+    <div className="min-h-dvh bg-surface-dark text-background pb-28">
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
       {/* Top Header (offset below public sticky Navbar) */}
-      <div className="sticky top-16 lg:top-20 z-sticky bg-stone-950/95 backdrop-blur-md border-b border-stone-800 px-5 py-3.5 flex items-center justify-between">
+      <div className="sticky top-16 lg:top-20 z-sticky bg-surface-dark/95 backdrop-blur-md border-b border-surface/10 px-4 sm:px-5 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <span className="px-2.5 py-1 rounded-md bg-amber-500 text-stone-950 font-mono font-bold text-xs">
-            AM:PM
-          </span>
+          <BrandLogo variant="dark" size="sm" />
           <div>
-            <h1 className="font-serif text-sm font-semibold text-white tracking-wide">
+            <h1 className="font-heading text-sm font-bold text-surface tracking-wide">
               THE AM:PM CAFÉ
             </h1>
-            <p className="text-[11px] text-stone-400">Dine-In Self Ordering</p>
+            <p className="text-[11px] text-secondary-soft/75">Dine-In Self Ordering</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-900 border border-stone-700 text-amber-400 font-mono text-xs font-medium">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-brand-pill bg-surface/10 border border-surface/15 text-accent font-mono text-xs font-medium">
           <Utensils className="w-3.5 h-3.5" />
           <span>{table?.tableNumber || "Table 1"}</span>
         </div>
@@ -306,8 +306,8 @@ export default function TableOrderPage() {
       {/* Main Content */}
       <main className="max-w-md mx-auto p-4 space-y-5">
         {error && (
-          <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 flex items-start gap-2.5 text-red-300 text-xs">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-brand-md bg-error/15 border border-error/40 flex items-start gap-2.5 text-error-soft text-xs">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-error-soft" />
             <span>{error}</span>
           </div>
         )}
@@ -316,12 +316,13 @@ export default function TableOrderPage() {
         <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
           {["All", "food", "beverage", "dessert"].map((cat) => (
             <button
+              type="button"
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-brand-md text-xs font-semibold whitespace-nowrap transition-colors ${
                 activeCategory === cat
-                  ? "bg-amber-500 text-stone-950 shadow-sm"
-                  : "bg-stone-900 border border-stone-800 text-stone-400 hover:text-white"
+                  ? "bg-accent text-text shadow-brand-xs"
+                  : "bg-surface/5 border border-surface/15 text-secondary-soft/80 hover:text-surface"
               }`}
             >
               {cat === "All"
@@ -337,17 +338,18 @@ export default function TableOrderPage() {
 
         {/* Dietary Filters */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-[11px]">
-          <span className="text-stone-500 flex items-center gap-1 px-1">
+          <span className="text-secondary flex items-center gap-1 px-1">
             <Filter className="w-3 h-3" />
           </span>
           {["All", "Vegan", "Gluten-Free", "Organic", "Sugar-Free"].map((diet) => (
             <button
+              type="button"
               key={diet}
               onClick={() => setActiveDietary(diet)}
-              className={`px-2.5 py-1 rounded-lg border transition ${
+              className={`px-2.5 py-1 rounded-brand-sm border transition-colors whitespace-nowrap ${
                 activeDietary === diet
-                  ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300 font-bold"
-                  : "bg-stone-900/60 border-stone-800 text-stone-500 hover:text-stone-400"
+                  ? "bg-success/25 border-success/50 text-success-soft font-bold"
+                  : "bg-surface/5 border-surface/10 text-secondary-soft/75 hover:text-surface"
               }`}
             >
               {diet}
@@ -363,11 +365,11 @@ export default function TableOrderPage() {
             return (
               <div
                 key={item.id}
-                className={`rounded-2xl bg-stone-900 border border-stone-800 p-4 flex gap-4 transition ${
-                  isSoldOut ? "opacity-50" : "hover:border-stone-700"
+                className={`rounded-brand-lg bg-surface/5 border border-surface/10 p-4 flex gap-4 transition-colors ${
+                  isSoldOut ? "opacity-50" : "hover:border-surface/25"
                 }`}
               >
-                <div className="relative w-24 h-24 rounded-xl overflow-hidden bg-stone-800 shrink-0">
+                <div className="relative w-24 h-24 rounded-brand-md overflow-hidden bg-surface/10 shrink-0">
                   <Image
                     src={item.imageUrl}
                     alt={item.name}
@@ -376,7 +378,7 @@ export default function TableOrderPage() {
                     sizes="96px"
                   />
                   {isSoldOut && (
-                    <div className="absolute inset-0 bg-black/80 flex items-center justify-center text-[10px] font-bold text-red-400 tracking-wider uppercase">
+                    <div className="absolute inset-0 bg-surface-dark/80 flex items-center justify-center text-[10px] font-bold text-error-soft tracking-wider uppercase">
                       86 / Sold Out
                     </div>
                   )}
@@ -385,14 +387,14 @@ export default function TableOrderPage() {
                 <div className="flex-1 flex flex-col justify-between">
                   <div className="space-y-1">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-serif text-sm font-bold text-white leading-snug">
+                      <h3 className="font-heading text-sm font-bold text-surface leading-snug">
                         {item.name}
                       </h3>
-                      <span className="font-mono text-xs font-bold text-amber-400 shrink-0">
+                      <span className="font-mono text-xs font-bold text-accent shrink-0">
                         {formatInr(item.pricePaise)}
                       </span>
                     </div>
-                    <p className="text-[11px] text-stone-400 line-clamp-2 leading-relaxed">
+                    <p className="text-[11px] text-secondary-soft/75 line-clamp-2 leading-relaxed">
                       {item.description}
                     </p>
                   </div>
@@ -402,7 +404,7 @@ export default function TableOrderPage() {
                       {(item.dietaryTags || []).slice(0, 2).map((tag) => (
                         <span
                           key={tag}
-                          className="px-1.5 py-0.5 rounded text-[9px] font-mono uppercase bg-stone-800 text-emerald-400"
+                          className="px-1.5 py-0.5 rounded-brand-xs text-[9px] font-mono uppercase bg-success/20 text-success-soft"
                         >
                           {tag.replace("_", " ")}
                         </span>
@@ -410,9 +412,10 @@ export default function TableOrderPage() {
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => handleOpenCustomize(item)}
                       disabled={isSoldOut}
-                      className="px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-stone-800 text-stone-950 disabled:text-stone-600 font-bold text-xs flex items-center gap-1 transition"
+                      className="min-h-[36px] px-3 py-1 rounded-brand-md bg-accent hover:bg-accent-hover disabled:bg-surface/10 text-text disabled:text-secondary font-bold text-xs flex items-center gap-1 transition-colors"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>{item.modifiers && item.modifiers.length > 0 ? "Add +" : "Add"}</span>
@@ -425,36 +428,37 @@ export default function TableOrderPage() {
         </div>
 
         {/* Visible Prominent No-Cancellation Policy Banner (Client Decision 10) */}
-        <div className="p-4 rounded-xl bg-stone-900/60 border border-stone-800 space-y-2 text-[11px] text-stone-400 leading-relaxed">
-          <div className="flex items-center gap-1.5 font-semibold text-stone-300">
-            <Lock className="w-3.5 h-3.5 text-amber-400" />
+        <div className="p-4 rounded-brand-md bg-surface/5 border border-surface/10 space-y-2 text-[11px] text-secondary-soft/80 leading-relaxed">
+          <div className="flex items-center gap-1.5 font-semibold text-surface">
+            <Lock className="w-3.5 h-3.5 text-accent" />
             <span>Strict Kitchen Dispatch Policy</span>
           </div>
           <p>
             Orders are fired directly to kitchen station screens immediately upon payment confirmation. Once placed, orders cannot be cancelled or modified. In the rare event an item is unavailable, an automatic refund will be credited back to your account.
           </p>
-          <p className="text-[10px] text-stone-500 font-mono pt-1">
-            *GST rates & restaurant tax classification marked Pending CA Confirmation.
+          <p className="text-[10px] text-secondary font-mono pt-1">
+            *GST rates &amp; restaurant tax classification marked Pending CA Confirmation.
           </p>
         </div>
       </main>
 
       {/* Item Customization Modal */}
       {customizingItem && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in">
-          <div className="bg-stone-900 border border-stone-800 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-modal bg-surface-dark/80 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 studio-fade-in">
+          <div className="bg-surface-dark border border-surface/15 rounded-t-brand-xl sm:rounded-brand-xl max-w-md w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto shadow-brand-lg">
             <div className="flex items-start justify-between">
               <div>
-                <h3 className="font-serif text-lg font-bold text-white">
+                <h3 className="font-heading text-lg font-bold text-surface">
                   {customizingItem.name}
                 </h3>
-                <p className="font-mono text-sm font-bold text-amber-400 mt-0.5">
+                <p className="font-mono text-sm font-bold text-accent mt-0.5">
                   Base: {formatInr(customizingItem.pricePaise)}
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setCustomizingItem(null)}
-                className="p-1 rounded-lg bg-stone-800 text-stone-400 hover:text-white"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-brand-sm bg-surface/10 text-secondary-soft hover:text-surface"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -463,8 +467,8 @@ export default function TableOrderPage() {
             {/* Modifiers List */}
             {customizingItem.modifiers && customizingItem.modifiers.length > 0 && (
               <div className="space-y-2.5">
-                <label className="text-xs font-semibold text-stone-300 uppercase tracking-wider">
-                  Select Add-ons & Substitutions
+                <label className="text-xs font-semibold text-secondary-soft uppercase tracking-wider">
+                  Select Add-ons &amp; Substitutions
                 </label>
                 <div className="space-y-2">
                   {customizingItem.modifiers.map((mod) => {
@@ -474,23 +478,23 @@ export default function TableOrderPage() {
                         key={mod.id}
                         type="button"
                         onClick={() => toggleModifier(mod)}
-                        className={`w-full p-3 rounded-xl border flex items-center justify-between text-left transition ${
+                        className={`w-full p-3 rounded-brand-md border flex items-center justify-between text-left transition-colors ${
                           isSelected
-                            ? "bg-amber-500/10 border-amber-500/50 text-white"
-                            : "bg-stone-950 border-stone-800 text-stone-400 hover:text-white"
+                            ? "bg-accent/15 border-accent/50 text-surface"
+                            : "bg-surface/5 border-surface/10 text-secondary-soft/80 hover:text-surface"
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
                           <div
-                            className={`w-4 h-4 rounded-md flex items-center justify-center border ${
-                              isSelected ? "bg-amber-500 border-amber-500 text-stone-950" : "border-stone-700"
+                            className={`w-4 h-4 rounded-brand-xs flex items-center justify-center border ${
+                              isSelected ? "bg-accent border-accent text-text" : "border-surface/25"
                             }`}
                           >
                             {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
                           </div>
                           <span className="text-xs font-medium">{mod.name}</span>
                         </div>
-                        <span className="font-mono text-xs font-bold text-amber-400">
+                        <span className="font-mono text-xs font-bold text-accent">
                           {mod.pricePaise > 0 ? `+${formatInr(mod.pricePaise)}` : "Free"}
                         </span>
                       </button>
@@ -502,7 +506,7 @@ export default function TableOrderPage() {
 
             {/* Kitchen Notes */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-stone-300 uppercase tracking-wider">
+              <label className="text-xs font-semibold text-secondary-soft uppercase tracking-wider">
                 Special Instructions
               </label>
               <input
@@ -510,28 +514,28 @@ export default function TableOrderPage() {
                 value={customNotes}
                 onChange={(e) => setCustomNotes(e.target.value)}
                 placeholder="e.g. Less ice, warm bowl, tahini on side"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-amber-500/50"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-brand-md bg-surface/5 border border-surface/15 text-xs text-surface placeholder:text-secondary focus:outline-none focus:border-accent/60"
               />
             </div>
 
             {/* Quantity */}
-            <div className="flex items-center justify-between pt-2 border-t border-stone-800">
-              <span className="text-xs text-stone-300 font-semibold">Quantity</span>
-              <div className="flex items-center gap-3 bg-stone-950 border border-stone-700 rounded-xl p-1">
+            <div className="flex items-center justify-between pt-2 border-t border-surface/10">
+              <span className="text-xs text-secondary-soft font-semibold">Quantity</span>
+              <div className="flex items-center gap-3 bg-surface/5 border border-surface/15 rounded-brand-md p-1">
                 <button
                   type="button"
                   onClick={() => setCustomQty(Math.max(1, customQty - 1))}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-stone-300 hover:bg-stone-800 text-sm font-bold"
+                  className="w-8 h-8 rounded-brand-sm flex items-center justify-center text-secondary-soft hover:bg-surface/10 text-sm font-bold"
                 >
                   -
                 </button>
-                <span className="w-6 text-center font-mono text-sm font-bold text-white">
+                <span className="w-6 text-center font-mono text-sm font-bold text-surface">
                   {customQty}
                 </span>
                 <button
                   type="button"
                   onClick={() => setCustomQty(customQty + 1)}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-stone-300 hover:bg-stone-800 text-sm font-bold"
+                  className="w-8 h-8 rounded-brand-sm flex items-center justify-center text-secondary-soft hover:bg-surface/10 text-sm font-bold"
                 >
                   +
                 </button>
@@ -542,7 +546,7 @@ export default function TableOrderPage() {
             <button
               type="button"
               onClick={handleConfirmAddToCart}
-              className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs flex items-center justify-center gap-2 transition"
+              className="w-full min-h-[44px] py-3 rounded-brand-md bg-accent hover:bg-accent-hover text-text font-bold text-xs flex items-center justify-center gap-2 transition-colors"
             >
               <span>Add to Order</span>
               <span>•</span>
@@ -558,16 +562,17 @@ export default function TableOrderPage() {
 
       {/* Cart Drawer Modal */}
       {isCartOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-stone-900 border border-stone-800 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-2 border-b border-stone-800">
-              <h3 className="font-serif text-base font-bold text-white flex items-center gap-2">
-                <ShoppingBag className="w-4 h-4 text-amber-400" />
+        <div className="fixed inset-0 z-modal bg-surface-dark/80 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-surface-dark border border-surface/15 rounded-t-brand-xl sm:rounded-brand-xl max-w-md w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto shadow-brand-lg">
+            <div className="flex items-center justify-between pb-2 border-b border-surface/10">
+              <h3 className="font-heading text-base font-bold text-surface flex items-center gap-2">
+                <ShoppingBag className="w-4 h-4 text-accent" />
                 <span>Your Order Review</span>
               </h3>
               <button
+                type="button"
                 onClick={() => setIsCartOpen(false)}
-                className="p-1 rounded-lg bg-stone-800 text-stone-400 hover:text-white"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-brand-sm bg-surface/10 text-secondary-soft hover:text-surface"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -578,38 +583,40 @@ export default function TableOrderPage() {
               {cart.map((item) => (
                 <div
                   key={item.id}
-                  className="p-3 rounded-xl bg-stone-950 border border-stone-800 flex items-center justify-between gap-3"
+                  className="p-3 rounded-brand-md bg-surface/5 border border-surface/10 flex items-center justify-between gap-3"
                 >
                   <div className="space-y-0.5 flex-1 pr-2">
-                    <p className="font-serif text-xs font-bold text-white">{item.name}</p>
+                    <p className="font-heading text-xs font-bold text-surface">{item.name}</p>
                     {item.selectedModifiers.length > 0 && (
-                      <p className="text-[10px] text-amber-400 font-mono">
+                      <p className="text-[10px] text-accent font-mono">
                         + {item.selectedModifiers.map((m) => m.name).join(", ")}
                       </p>
                     )}
                     {item.specialInstructions && (
-                      <p className="text-[10px] text-stone-400 italic">
+                      <p className="text-[10px] text-secondary-soft/75 italic">
                         Note: {item.specialInstructions}
                       </p>
                     )}
-                    <p className="font-mono text-xs font-bold text-stone-300">
+                    <p className="font-mono text-xs font-bold text-secondary-soft">
                       {formatInr(item.unitPricePaise * item.quantity)}
                     </p>
                   </div>
 
-                  <div className="flex items-center border border-stone-700 bg-stone-900 rounded-lg">
+                  <div className="flex items-center border border-surface/15 bg-surface/5 rounded-brand-sm">
                     <button
+                      type="button"
                       onClick={() => updateCartQty(item.id, -1)}
-                      className="w-7 h-7 flex items-center justify-center text-stone-400 hover:text-white"
+                      className="w-7 h-7 flex items-center justify-center text-secondary-soft hover:text-surface"
                     >
                       <Minus className="w-3 h-3" />
                     </button>
-                    <span className="w-6 text-center font-mono text-xs font-bold text-white">
+                    <span className="w-6 text-center font-mono text-xs font-bold text-surface">
                       {item.quantity}
                     </span>
                     <button
+                      type="button"
                       onClick={() => updateCartQty(item.id, 1)}
-                      className="w-7 h-7 flex items-center justify-center text-stone-400 hover:text-white"
+                      className="w-7 h-7 flex items-center justify-center text-secondary-soft hover:text-surface"
                     >
                       <Plus className="w-3 h-3" />
                     </button>
@@ -619,33 +626,34 @@ export default function TableOrderPage() {
             </div>
 
             {/* Bill Breakdown */}
-            <div className="p-3.5 rounded-xl bg-stone-950 border border-stone-800 space-y-2 text-xs">
-              <div className="flex justify-between text-stone-400">
+            <div className="p-3.5 rounded-brand-md bg-surface/5 border border-surface/10 space-y-2 text-xs">
+              <div className="flex justify-between text-secondary-soft/80">
                 <span>Subtotal</span>
-                <span className="font-mono text-stone-200">{formatInr(subtotalPaise)}</span>
+                <span className="font-mono text-surface">{formatInr(subtotalPaise)}</span>
               </div>
-              <div className="flex justify-between text-stone-400">
+              <div className="flex justify-between text-secondary-soft/80">
                 <span>CGST (2.5%)</span>
-                <span className="font-mono text-stone-200">{formatInr(cgstPaise)}</span>
+                <span className="font-mono text-surface">{formatInr(cgstPaise)}</span>
               </div>
-              <div className="flex justify-between text-stone-400">
+              <div className="flex justify-between text-secondary-soft/80">
                 <span>SGST (2.5%)</span>
-                <span className="font-mono text-stone-200">{formatInr(sgstPaise)}</span>
+                <span className="font-mono text-surface">{formatInr(sgstPaise)}</span>
               </div>
-              <div className="pt-2 border-t border-stone-800 flex justify-between font-bold text-sm">
-                <span className="text-white">Total Amount</span>
-                <span className="font-mono text-amber-400">{formatInr(totalGrossPaise)}</span>
+              <div className="pt-2 border-t border-surface/10 flex justify-between font-bold text-sm">
+                <span className="text-surface">Total Amount</span>
+                <span className="font-mono text-accent">{formatInr(totalGrossPaise)}</span>
               </div>
             </div>
 
             {/* Checkout Action */}
             <button
+              type="button"
               onClick={handleProceedToPayment}
               disabled={isSubmitting}
-              className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs flex items-center justify-center gap-2 transition disabled:opacity-50"
+              className="w-full min-h-[44px] py-3 rounded-brand-md bg-accent hover:bg-accent-hover text-text font-bold text-xs flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
             >
               {isSubmitting ? (
-                <div className="w-4 h-4 border-2 border-stone-950 border-t-transparent rounded-full animate-spin" />
+                <div className="w-4 h-4 border-2 border-text border-t-transparent rounded-full animate-spin" />
               ) : (
                 <>
                   <Lock className="w-3.5 h-3.5" />
@@ -659,17 +667,17 @@ export default function TableOrderPage() {
 
       {/* Sticky Bottom Order Bar */}
       {cart.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-header bg-stone-950/95 backdrop-blur-lg border-t border-stone-800 p-4 pb-safe">
+        <div className="fixed bottom-0 left-0 right-0 z-header bg-surface-dark/95 backdrop-blur-lg border-t border-surface/10 p-4 pb-safe">
           <div className="max-w-md mx-auto flex items-center justify-between gap-4">
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
               className="text-left min-h-[44px]"
             >
-              <p className="text-[11px] text-stone-400 uppercase tracking-wider font-semibold">
+              <p className="text-[11px] text-secondary-soft/80 uppercase tracking-wider font-semibold">
                 {totalItemsCount} item{totalItemsCount > 1 ? "s" : ""} selected
               </p>
-              <p className="font-mono text-lg font-bold text-amber-400">
+              <p className="font-mono text-lg font-bold text-accent">
                 {formatInr(totalGrossPaise)}
               </p>
             </button>
@@ -677,7 +685,7 @@ export default function TableOrderPage() {
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="flex-1 min-h-[44px] py-3 px-5 rounded-studio-md bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs transition-colors duration-fast flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20"
+              className="flex-1 min-h-[44px] py-3 px-5 rounded-brand-md bg-accent hover:bg-accent-hover text-text font-bold text-xs transition-colors duration-fast flex items-center justify-center gap-2 shadow-brand-md"
             >
               <ShoppingBag className="w-4 h-4" />
               <span>View Order &amp; Checkout</span>

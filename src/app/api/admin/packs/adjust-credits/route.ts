@@ -9,7 +9,7 @@ const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(request: Request) {
-  const auth = await requireRole(["owner", "admin", "manager", "front_desk"]);
+  const auth = await requireRole(["owner"]);
   if (!auth.ok) return auth.response;
 
   try {

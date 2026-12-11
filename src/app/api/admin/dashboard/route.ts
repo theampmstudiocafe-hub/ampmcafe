@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
-import { hasAnyRole, MANAGEMENT_ROLES, STAFF_ROLES } from "@/lib/auth/roles";
+import { hasAnyRole, MANAGEMENT_ROLES, OWNER_ONLY_ROLES } from "@/lib/auth/roles";
 import { listPersistedOrders } from "@/lib/cafe/db-cafe-store";
 import { getAllTables } from "@/lib/cafe/table-service";
 import { fetchDashboardStudioSnapshot } from "@/lib/supabase/service-role";
@@ -21,7 +21,7 @@ function getTodayIstRange(): { startIso: string; endIso: string } {
 }
 
 export async function GET() {
-  const auth = await requireRole(STAFF_ROLES);
+  const auth = await requireRole(OWNER_ONLY_ROLES);
   if (!auth.ok) return auth.response;
 
   try {

@@ -182,46 +182,46 @@ export default function AdminInvoicesPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border-subtle">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-900 text-[11px] font-semibold uppercase tracking-wider border border-blue-200 mb-2">
-            <FileText className="w-3.5 h-3.5 text-blue-600" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-brand-pill bg-primary-soft text-primary text-[11px] font-semibold uppercase tracking-wider border border-primary/20 mb-2">
+            <FileText className="w-3.5 h-3.5 text-primary" />
             Statutory Invoicing & Tax Ledger
           </div>
-          <h1 className="text-3xl font-serif text-stone-900">
+          <h1 className="text-3xl font-heading text-text">
             Invoices, Credit Notes & Refunds
           </h1>
-          <p className="text-xs text-stone-500 font-light mt-1">
+          <p className="text-xs text-muted font-light mt-1">
             Gapless FY locked counter sequence (AMPM/26-27/XXXX), immutable tax snapshots, and pro-rata monetary pack refunds.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Role Simulator for Refund Permissions */}
-          <div className="flex items-center gap-1.5 bg-stone-100 p-1.5 rounded-xl border border-stone-200 text-xs">
-            <span className="text-[10px] font-medium text-stone-500 pl-1 uppercase font-mono">
+          <div className="flex items-center gap-1.5 bg-surface-muted/60 p-1.5 rounded-brand-md border border-border-subtle text-xs">
+            <span className="text-[10px] font-medium text-muted pl-1 uppercase font-mono">
               Staff Role:
             </span>
             <button
               onClick={() => setCallerRole("owner")}
-              className={`px-2 py-1 rounded-lg text-xs font-medium transition-all ${
-                callerRole === "owner" ? "bg-stone-900 text-white" : "text-stone-600 hover:text-stone-900"
+              className={`px-2 py-1 rounded-brand-sm text-xs font-medium transition-all ${
+                callerRole === "owner" ? "bg-surface-dark text-primary-foreground" : "text-muted hover:text-text"
               }`}
             >
               Owner
             </button>
             <button
               onClick={() => setCallerRole("manager")}
-              className={`px-2 py-1 rounded-lg text-xs font-medium transition-all ${
-                callerRole === "manager" ? "bg-stone-900 text-white" : "text-stone-600 hover:text-stone-900"
+              className={`px-2 py-1 rounded-brand-sm text-xs font-medium transition-all ${
+                callerRole === "manager" ? "bg-surface-dark text-primary-foreground" : "text-muted hover:text-text"
               }`}
             >
               Manager
             </button>
             <button
               onClick={() => setCallerRole("front_desk")}
-              className={`px-2 py-1 rounded-lg text-xs font-medium transition-all ${
-                callerRole === "front_desk" ? "bg-amber-600 text-white" : "text-stone-600 hover:text-stone-900"
+              className={`px-2 py-1 rounded-brand-sm text-xs font-medium transition-all ${
+                callerRole === "front_desk" ? "bg-accent text-primary-foreground" : "text-muted hover:text-text"
               }`}
             >
               Front Desk
@@ -234,7 +234,7 @@ export default function AdminInvoicesPage() {
               setRefundError(null);
               setRefundSuccessMsg(null);
             }}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-medium transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-brand-md bg-accent hover:bg-accent-hover text-primary-foreground text-xs font-medium transition-colors shadow-brand-sm"
           >
             <RotateCcw className="w-4 h-4" />
             Issue Pack Refund
@@ -242,7 +242,7 @@ export default function AdminInvoicesPage() {
 
           <button
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 text-stone-50 text-xs font-medium hover:bg-stone-800 transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-brand-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary-hover transition-colors shadow-brand-sm"
           >
             <Plus className="w-4 h-4" />
             Generate Invoice
@@ -251,11 +251,11 @@ export default function AdminInvoicesPage() {
       </div>
 
       {/* Mandatory Statutory CA Notice Banner (Amendment 3 & Approved Plan) */}
-      <div className="p-4 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs flex items-center justify-between gap-4">
+      <div className="p-4 rounded-brand-md bg-accent-soft border border-accent/30 text-text text-xs flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0" />
+          <AlertTriangle className="w-5 h-5 text-accent flex-shrink-0" />
           <div>
-            <span className="font-semibold uppercase tracking-wider font-mono text-[11px] block text-amber-950">
+            <span className="font-semibold uppercase tracking-wider font-mono text-[11px] block text-text">
               Statutory Disclaimer (Pending CA Confirmation):
             </span>
             <span>
@@ -263,7 +263,7 @@ export default function AdminInvoicesPage() {
             </span>
           </div>
         </div>
-        <span className="px-2.5 py-1 rounded bg-amber-200/60 text-amber-950 font-mono text-[10px] uppercase font-semibold flex-shrink-0">
+        <span className="px-2.5 py-1 rounded-brand-xs bg-accent/20 text-text font-mono text-[10px] uppercase font-semibold flex-shrink-0">
           Statutory Notice
         </span>
       </div>
@@ -271,13 +271,13 @@ export default function AdminInvoicesPage() {
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
         <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search invoice number or customer..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-stone-400"
+            className="w-full pl-10 pr-4 py-2 bg-surface border border-border-subtle rounded-brand-md text-xs text-text placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
 
@@ -286,10 +286,10 @@ export default function AdminInvoicesPage() {
             <button
               key={tab}
               onClick={() => setTypeFilter(tab)}
-              className={`px-3 py-1.5 rounded-lg text-xs capitalize font-medium transition-colors ${
+              className={`px-3 py-1.5 rounded-brand-sm text-xs capitalize font-medium transition-colors ${
                 typeFilter === tab
-                  ? "bg-stone-900 text-stone-100"
-                  : "bg-stone-100 text-stone-600 hover:bg-stone-200"
+                  ? "bg-surface-dark text-primary-foreground"
+                  : "bg-surface-muted/60 text-muted hover:bg-surface-muted"
               }`}
             >
               {tab.replace("_", " ")}
@@ -299,10 +299,10 @@ export default function AdminInvoicesPage() {
       </div>
 
       {/* Invoices & Credit Notes Table */}
-      <div className="bg-white rounded-2xl border border-stone-200/80 overflow-hidden shadow-sm">
+      <div className="bg-surface rounded-brand-lg border border-border-subtle overflow-hidden shadow-brand-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-stone-50 border-b border-stone-200 text-stone-500 font-mono uppercase text-[10px]">
+            <thead className="bg-background border-b border-border-subtle text-muted font-mono uppercase text-[10px]">
               <tr>
                 <th className="px-5 py-3.5">Document #</th>
                 <th className="px-5 py-3.5">Date</th>
@@ -315,13 +315,13 @@ export default function AdminInvoicesPage() {
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-border-subtle">
               {invoices.map((inv) => (
-                <tr key={inv.id} className="hover:bg-stone-50/70 transition-colors">
-                  <td className="px-5 py-4 font-mono font-medium text-stone-900">
+                <tr key={inv.id} className="hover:bg-background/70 transition-colors">
+                  <td className="px-5 py-4 font-mono font-medium text-text">
                     {inv.invoice_number}
                   </td>
-                  <td className="px-5 py-4 font-mono text-stone-500 text-[11px]">
+                  <td className="px-5 py-4 font-mono text-muted text-[11px]">
                     {new Date(inv.issued_at).toLocaleDateString("en-IN", {
                       day: "2-digit",
                       month: "short",
@@ -329,35 +329,35 @@ export default function AdminInvoicesPage() {
                     })}
                   </td>
                   <td className="px-5 py-4">
-                    <div className="font-medium text-stone-900">{inv.customer_name}</div>
-                    <div className="text-[11px] text-stone-400">{inv.customer_email}</div>
+                    <div className="font-medium text-text">{inv.customer_name}</div>
+                    <div className="text-[11px] text-muted">{inv.customer_email}</div>
                   </td>
                   <td className="px-5 py-4">
                     <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-medium border ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-brand-xs text-[10px] font-medium border ${
                         inv.type === "credit_note"
-                          ? "bg-amber-50 text-amber-800 border-amber-200 font-mono"
-                          : "bg-blue-50 text-blue-800 border-blue-200 font-mono"
+                          ? "bg-accent-soft text-accent border-accent/30 font-mono"
+                          : "bg-primary-soft text-primary border-primary/20 font-mono"
                       }`}
                     >
                       {inv.type === "credit_note" ? "Credit Note (<=16 chars)" : "Tax Invoice"}
                     </span>
                   </td>
-                  <td className="px-5 py-4 font-mono font-medium text-stone-700">
+                  <td className="px-5 py-4 font-mono font-medium text-text">
                     ₹{inv.taxable_amount_inr.toLocaleString("en-IN")}
                   </td>
-                  <td className="px-5 py-4 font-mono text-stone-500 text-[11px]">
+                  <td className="px-5 py-4 font-mono text-muted text-[11px]">
                     ₹{inv.gst_amount_inr.toLocaleString("en-IN")}
                   </td>
-                  <td className="px-5 py-4 font-semibold text-stone-900 font-mono">
+                  <td className="px-5 py-4 font-semibold text-text font-mono">
                     ₹{inv.total_amount_inr.toLocaleString("en-IN")}
                   </td>
                   <td className="px-5 py-4">
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium uppercase tracking-wide border ${
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-brand-xs text-[10px] font-medium uppercase tracking-wide border ${
                         inv.status === "paid"
-                          ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                          : "bg-rose-50 text-rose-800 border-rose-200"
+                          ? "bg-success-soft text-success border-success/30"
+                          : "bg-error-soft text-error border-error/30"
                       }`}
                     >
                       {inv.status}
@@ -366,7 +366,7 @@ export default function AdminInvoicesPage() {
                   <td className="px-5 py-4 text-right">
                     <button
                       onClick={() => setSelectedInvoice(inv)}
-                      className="px-3 py-1 rounded-lg border border-stone-200 text-stone-700 hover:text-stone-900 hover:bg-stone-100 text-[11px] font-medium transition-colors"
+                      className="px-3 py-1 rounded-brand-sm border border-border-subtle text-muted hover:text-text hover:bg-surface-muted/60 text-[11px] font-medium transition-colors"
                     >
                       View Snapshot
                     </button>
@@ -380,52 +380,52 @@ export default function AdminInvoicesPage() {
 
       {/* INVOICE SNAPSHOT DRAWER */}
       {selectedInvoice && (
-        <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-50 flex justify-end">
-          <div className="w-full max-w-lg bg-white h-full shadow-2xl p-6 overflow-y-auto space-y-6 flex flex-col justify-between">
+        <div className="fixed inset-0 bg-surface-dark/40 backdrop-blur-sm z-50 flex justify-end">
+          <div className="w-full max-w-lg bg-surface h-full shadow-brand-lg p-6 overflow-y-auto space-y-6 flex flex-col justify-between">
             <div className="space-y-6">
-              <div className="flex items-start justify-between pb-4 border-b border-stone-200">
+              <div className="flex items-start justify-between pb-4 border-b border-border-subtle">
                 <div>
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-stone-400">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-muted">
                     Statutory Document Snapshot
                   </span>
-                  <h2 className="text-xl font-serif font-medium text-stone-900">
+                  <h2 className="text-xl font-heading font-medium text-text">
                     {selectedInvoice.invoice_number}
                   </h2>
-                  <p className="text-xs text-stone-500 capitalize">{selectedInvoice.type.replace("_", " ")}</p>
+                  <p className="text-xs text-muted capitalize">{selectedInvoice.type.replace("_", " ")}</p>
                 </div>
                 <button
                   onClick={() => setSelectedInvoice(null)}
-                  className="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+                  className="p-1 rounded-brand-sm text-muted hover:text-text hover:bg-surface-muted/60"
                 >
                   ✕
                 </button>
               </div>
 
               {/* AM:PM Studio Letterhead */}
-              <div className="p-4 rounded-xl bg-stone-50 border border-stone-100 text-xs space-y-1">
-                <div className="font-serif font-semibold text-stone-900">THE AM:PM STUDIO</div>
-                <div className="text-stone-600">Lane 6, South Main Road, Koregaon Park, Pune 411001</div>
-                <div className="text-stone-500 font-mono text-[11px]">GSTIN: 27AABCS1429B1Z2</div>
+              <div className="p-4 rounded-brand-md bg-background border border-border-subtle text-xs space-y-1">
+                <div className="font-heading font-semibold text-text">THE AM:PM STUDIO</div>
+                <div className="text-muted">Lane 6, South Main Road, Koregaon Park, Pune 411001</div>
+                <div className="text-muted font-mono text-[11px]">GSTIN: 27AABCS1429B1Z2</div>
               </div>
 
               {/* Customer Details */}
-              <div className="p-4 rounded-xl bg-stone-50 border border-stone-100 text-xs space-y-1">
-                <span className="text-[10px] text-stone-400 uppercase font-mono block">Billed To</span>
-                <div className="font-medium text-stone-900">{selectedInvoice.customer_name}</div>
-                <div className="text-stone-600">{selectedInvoice.customer_email}</div>
+              <div className="p-4 rounded-brand-md bg-background border border-border-subtle text-xs space-y-1">
+                <span className="text-[10px] text-muted uppercase font-mono block">Billed To</span>
+                <div className="font-medium text-text">{selectedInvoice.customer_name}</div>
+                <div className="text-muted">{selectedInvoice.customer_email}</div>
                 {selectedInvoice.customer_phone && (
-                  <div className="text-stone-500 font-mono text-[11px]">{selectedInvoice.customer_phone}</div>
+                  <div className="text-muted font-mono text-[11px]">{selectedInvoice.customer_phone}</div>
                 )}
               </div>
 
               {/* Line Items Snapshot */}
               <div className="space-y-2">
-                <span className="text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
+                <span className="text-[11px] font-semibold text-muted uppercase tracking-wider">
                   Immutable Item Snapshot & GST Rate
                 </span>
-                <div className="border border-stone-200 rounded-xl overflow-x-auto">
+                <div className="border border-border-subtle rounded-brand-md overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-stone-50 border-b border-stone-200 text-stone-500 font-mono text-[10px] uppercase">
+                    <thead className="bg-background border-b border-border-subtle text-muted font-mono text-[10px] uppercase">
                       <tr>
                         <th className="p-2.5">Item</th>
                         <th className="p-2.5">Rate (₹)</th>
@@ -433,13 +433,13 @@ export default function AdminInvoicesPage() {
                         <th className="p-2.5 text-right">Total (₹)</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-stone-100">
+                    <tbody className="divide-y divide-border-subtle">
                       {selectedInvoice.items.map((it, idx) => (
                         <tr key={idx}>
-                          <td className="p-2.5 font-medium text-stone-800">{it.description}</td>
-                          <td className="p-2.5 font-mono text-stone-600">₹{it.unit_price_inr.toFixed(2)}</td>
-                          <td className="p-2.5 font-mono text-stone-600">{it.gst_rate_pct}%</td>
-                          <td className="p-2.5 font-mono font-semibold text-right text-stone-900">
+                          <td className="p-2.5 font-medium text-text">{it.description}</td>
+                          <td className="p-2.5 font-mono text-muted">₹{it.unit_price_inr.toFixed(2)}</td>
+                          <td className="p-2.5 font-mono text-muted">{it.gst_rate_pct}%</td>
+                          <td className="p-2.5 font-mono font-semibold text-right text-text">
                             ₹{it.total_inr.toFixed(2)}
                           </td>
                         </tr>
@@ -450,36 +450,36 @@ export default function AdminInvoicesPage() {
               </div>
 
               {/* Totals Breakdown */}
-              <div className="p-4 rounded-xl bg-stone-100/70 space-y-2 text-xs">
+              <div className="p-4 rounded-brand-md bg-surface-muted/50 space-y-2 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-stone-600">Net Taxable Amount:</span>
-                  <span className="font-mono font-medium text-stone-900">
+                  <span className="text-muted">Net Taxable Amount:</span>
+                  <span className="font-mono font-medium text-text">
                     ₹{selectedInvoice.taxable_amount_inr.toFixed(2)}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-stone-600">Output GST:</span>
-                  <span className="font-mono font-medium text-stone-900">
+                  <span className="text-muted">Output GST:</span>
+                  <span className="font-mono font-medium text-text">
                     ₹{selectedInvoice.gst_amount_inr.toFixed(2)}
                   </span>
                 </div>
-                <div className="flex justify-between pt-2 border-t border-stone-200 font-semibold text-sm">
+                <div className="flex justify-between pt-2 border-t border-border-subtle font-semibold text-sm">
                   <span>Grand Total:</span>
-                  <span className="font-mono text-stone-900">
+                  <span className="font-mono text-text">
                     ₹{selectedInvoice.total_amount_inr.toFixed(2)}
                   </span>
                 </div>
               </div>
 
               {/* CA Notice */}
-              <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+              <div className="p-3 rounded-brand-sm bg-accent-soft border border-accent/30 text-[11px] text-text">
                 {selectedInvoice.ca_confirmation_notice}
               </div>
             </div>
 
             <button
               onClick={() => setSelectedInvoice(null)}
-              className="w-full py-2.5 rounded-xl bg-stone-900 text-stone-50 text-xs font-medium hover:bg-stone-800 transition-colors"
+              className="w-full py-2.5 rounded-brand-md bg-surface-dark text-primary-foreground text-xs font-medium hover:bg-primary transition-colors"
             >
               Close Snapshot
             </button>
@@ -489,23 +489,23 @@ export default function AdminInvoicesPage() {
 
       {/* PRO-RATA PACK REFUND MODAL */}
       {showRefundModal && (
-        <div className="fixed inset-0 bg-stone-900/45 backdrop-blur-[2px] z-modal flex items-center justify-center p-4 studio-fade-in">
-          <div className="bg-white rounded-studio-xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 shadow-studio-lg space-y-4 studio-pop-in">
-            <div className="flex items-start justify-between pb-3 border-b border-stone-200">
+        <div className="fixed inset-0 bg-surface-dark/45 backdrop-blur-[2px] z-modal flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-surface rounded-brand-xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 shadow-brand-lg space-y-4 studio-pop-in">
+            <div className="flex items-start justify-between pb-3 border-b border-border-subtle">
               <div>
-                <span className="text-[10px] font-mono uppercase text-amber-800 font-semibold">
+                <span className="text-[10px] font-mono uppercase text-accent font-semibold">
                   Amendment 7 Compliance
                 </span>
-                <h3 className="text-lg font-serif font-medium text-stone-900">
+                <h3 className="text-lg font-heading font-medium text-text">
                   Issue Pro-Rata Monetary Pack Refund
                 </h3>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-muted">
                   Refund unused credits, generate Credit Note, and void remaining bookings.
                 </p>
               </div>
               <button
                 onClick={() => setShowRefundModal(false)}
-                className="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+                className="p-1 rounded-brand-sm text-muted hover:text-text hover:bg-surface-muted/60"
               >
                 ✕
               </button>
@@ -513,8 +513,8 @@ export default function AdminInvoicesPage() {
 
             {/* Role Guard Warning if Front Desk */}
             {callerRole === "front_desk" && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-center gap-2">
-                <Lock className="w-4 h-4 text-rose-600 flex-shrink-0" />
+              <div className="p-3 rounded-brand-md bg-error-soft border border-error/30 text-error text-xs flex items-center gap-2">
+                <Lock className="w-4 h-4 text-error flex-shrink-0" />
                 <span>
                   <strong>Access Restricted:</strong> Front desk credentials cannot authorize monetary refunds. Switch to Owner or Manager role above to test authorization.
                 </span>
@@ -522,101 +522,101 @@ export default function AdminInvoicesPage() {
             )}
 
             {refundError && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-rose-600 flex-shrink-0" />
+              <div className="p-3 rounded-brand-md bg-error-soft border border-error/30 text-error text-xs flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-error flex-shrink-0" />
                 <span>{refundError}</span>
               </div>
             )}
 
             {refundSuccessMsg ? (
-              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
+              <div className="p-4 rounded-brand-md bg-success-soft border border-success/30 text-success text-xs flex items-center gap-3">
+                <CheckCircle2 className="w-5 h-5 text-success flex-shrink-0" />
                 <span>{refundSuccessMsg}</span>
               </div>
             ) : (
               <form onSubmit={handleProcessRefund} className="space-y-3.5 text-xs">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-stone-600 mb-1 font-medium">Customer</label>
+                    <label className="block text-muted mb-1 font-medium">Customer</label>
                     <input
                       type="text"
                       disabled
                       value={refundTargetCustomer}
-                      className="w-full px-3 py-2 bg-stone-100 border border-stone-200 rounded-lg text-xs"
+                      className="w-full px-3 py-2 bg-surface-muted/60 border border-border-subtle rounded-brand-sm text-xs text-text"
                     />
                   </div>
                   <div>
-                    <label className="block text-stone-600 mb-1 font-medium">Pack Type</label>
+                    <label className="block text-muted mb-1 font-medium">Pack Type</label>
                     <input
                       type="text"
                       disabled
                       value={refundPackType}
-                      className="w-full px-3 py-2 bg-stone-100 border border-stone-200 rounded-lg text-xs"
+                      className="w-full px-3 py-2 bg-surface-muted/60 border border-border-subtle rounded-brand-sm text-xs text-text"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-stone-600 mb-1 font-medium">Total Credits</label>
+                    <label className="block text-muted mb-1 font-medium">Total Credits</label>
                     <input
                       type="number"
                       required
                       value={refundTotalCredits}
                       onChange={(e) => setRefundTotalCredits(e.target.value)}
-                      className="w-full px-2.5 py-1.5 bg-stone-50 border border-stone-200 rounded-lg text-xs font-mono"
+                      className="w-full px-2.5 py-1.5 bg-background border border-border-subtle rounded-brand-sm text-xs font-mono text-text"
                     />
                   </div>
                   <div>
-                    <label className="block text-stone-600 mb-1 font-medium">Unused Remaining</label>
+                    <label className="block text-muted mb-1 font-medium">Unused Remaining</label>
                     <input
                       type="number"
                       required
                       value={refundRemainingCredits}
                       onChange={(e) => setRefundRemainingCredits(e.target.value)}
-                      className="w-full px-2.5 py-1.5 bg-stone-50 border border-stone-200 rounded-lg text-xs font-mono"
+                      className="w-full px-2.5 py-1.5 bg-background border border-border-subtle rounded-brand-sm text-xs font-mono text-text"
                     />
                   </div>
                   <div>
-                    <label className="block text-stone-600 mb-1 font-medium">Price Paid (₹)</label>
+                    <label className="block text-muted mb-1 font-medium">Price Paid (₹)</label>
                     <input
                       type="number"
                       required
                       value={refundPricePaid}
                       onChange={(e) => setRefundPricePaid(e.target.value)}
-                      className="w-full px-2.5 py-1.5 bg-stone-50 border border-stone-200 rounded-lg text-xs font-mono"
+                      className="w-full px-2.5 py-1.5 bg-background border border-border-subtle rounded-brand-sm text-xs font-mono text-text"
                     />
                   </div>
                 </div>
 
                 {/* Pro-Rata Live Calculation Display (Fix 1) */}
-                <div className="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2">
-                  <div className="flex justify-between items-center text-amber-950 font-medium">
+                <div className="p-3.5 rounded-brand-md bg-accent-soft/80 border border-accent/30 space-y-2">
+                  <div className="flex justify-between items-center text-text font-medium">
                     <span>Pro-Rata Refund Amount (Total Paid):</span>
-                    <span className="text-base font-serif font-semibold">₹{calculatedRefund}</span>
+                    <span className="text-base font-heading font-semibold">₹{calculatedRefund}</span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 p-2 bg-white/80 rounded-lg border border-amber-200/60 font-mono text-[11px]">
+                  <div className="grid grid-cols-2 gap-2 p-2 bg-surface/80 rounded-brand-sm border border-accent/20 font-mono text-[11px]">
                     <div>
-                      <span className="text-stone-400 block text-[10px]">Taxable Reversal:</span>
-                      <span className="font-semibold text-stone-800">
+                      <span className="text-muted block text-[10px]">Taxable Reversal:</span>
+                      <span className="font-semibold text-text">
                         ₹{(Number(calculatedRefund) / 1.18).toFixed(2)}
                       </span>
                     </div>
                     <div>
-                      <span className="text-stone-400 block text-[10px]">GST (18%) Reversal:</span>
-                      <span className="font-semibold text-amber-900">
+                      <span className="text-muted block text-[10px]">GST (18%) Reversal:</span>
+                      <span className="font-semibold text-accent">
                         ₹{(Number(calculatedRefund) - Number(calculatedRefund) / 1.18).toFixed(2)}
                       </span>
                     </div>
                   </div>
-                  <div className="text-[10px] text-amber-800 space-y-1 pt-1 border-t border-amber-200/50">
+                  <div className="text-[10px] text-muted space-y-1 pt-1 border-t border-accent/20">
                     <div>
-                      <strong>Discount / Promo Policy:</strong> Pro-rata refund applies to the actual net cash collected post-discount, not the full nominal pack price.
+                      <strong className="text-text">Discount / Promo Policy:</strong> Pro-rata refund applies to the actual net cash collected post-discount, not the full nominal pack price.
                     </div>
                     <div>
-                      <strong>Gateway Fees Policy:</strong> Payment gateway acquisition fees (~2% + GST) are retained by the processor and are non-recoverable.
+                      <strong className="text-text">Gateway Fees Policy:</strong> Payment gateway acquisition fees (~2% + GST) are retained by the processor and are non-recoverable.
                     </div>
-                    <div className="text-stone-500">
+                    <div className="text-muted">
                       • Remaining {refundRemainingCredits} credits will be voided in member ledger.
                       <br />• Any future booked slots using this pack are automatically cancelled.
                     </div>
@@ -624,7 +624,7 @@ export default function AdminInvoicesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-stone-600 mb-1 font-medium">
+                  <label className="block text-muted mb-1 font-medium">
                     Mandatory Refund Reason (Min 5 Characters)
                   </label>
                   <textarea
@@ -633,25 +633,25 @@ export default function AdminInvoicesPage() {
                     placeholder="e.g. Relocating outside Pune; physician certified medical restriction..."
                     value={refundReason}
                     onChange={(e) => setRefundReason(e.target.value)}
-                    className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs"
+                    className="w-full px-3 py-2 bg-background border border-border-subtle rounded-brand-sm text-xs text-text"
                   />
                 </div>
 
-                <div className="flex justify-end gap-3 pt-3 border-t border-stone-200">
+                <div className="flex justify-end gap-3 pt-3 border-t border-border-subtle">
                   <button
                     type="button"
                     onClick={() => setShowRefundModal(false)}
-                    className="px-4 py-2 rounded-xl text-xs text-stone-600 hover:bg-stone-100"
+                    className="px-4 py-2 rounded-brand-md text-xs text-muted hover:bg-surface-muted/60"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={callerRole === "front_desk"}
-                    className={`px-4 py-2 rounded-xl text-xs font-medium transition-colors shadow-sm ${
+                    className={`px-4 py-2 rounded-brand-md text-xs font-medium transition-colors shadow-brand-sm ${
                       callerRole === "front_desk"
-                        ? "bg-stone-200 text-stone-400 cursor-not-allowed"
-                        : "bg-amber-800 text-white hover:bg-amber-900"
+                        ? "bg-surface-muted text-muted cursor-not-allowed"
+                        : "bg-accent text-primary-foreground hover:bg-accent-hover"
                     }`}
                   >
                     Authorize & Disburse Refund
@@ -665,18 +665,18 @@ export default function AdminInvoicesPage() {
 
       {/* CREATE INVOICE MODAL */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-stone-900/45 backdrop-blur-[2px] z-modal flex items-center justify-center p-4 studio-fade-in">
-          <div className="bg-white rounded-studio-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 shadow-studio-lg space-y-4 studio-pop-in">
-            <div className="flex items-start justify-between pb-3 border-b border-stone-200">
+        <div className="fixed inset-0 bg-surface-dark/45 backdrop-blur-[2px] z-modal flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-surface rounded-brand-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 shadow-brand-lg space-y-4 studio-pop-in">
+            <div className="flex items-start justify-between pb-3 border-b border-border-subtle">
               <div>
-                <h3 className="text-lg font-serif font-medium text-stone-900">
+                <h3 className="text-lg font-heading font-medium text-text">
                   Generate Tax Invoice
                 </h3>
-                <p className="text-xs text-stone-500">Auto-allocated next locked counter sequential number</p>
+                <p className="text-xs text-muted">Auto-allocated next locked counter sequential number</p>
               </div>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+                className="p-1 rounded-brand-sm text-muted hover:text-text hover:bg-surface-muted/60"
               >
                 ✕
               </button>
@@ -684,58 +684,58 @@ export default function AdminInvoicesPage() {
 
             <form onSubmit={handleCreateInvoice} className="space-y-3.5 text-xs">
               <div>
-                <label className="block text-stone-600 mb-1 font-medium">Customer Name</label>
+                <label className="block text-muted mb-1 font-medium">Customer Name</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Vikram Malhotra"
                   value={newCustName}
                   onChange={(e) => setNewCustName(e.target.value)}
-                  className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs"
+                  className="w-full px-3 py-2 bg-background border border-border-subtle rounded-brand-sm text-xs text-text"
                 />
               </div>
 
               <div>
-                <label className="block text-stone-600 mb-1 font-medium">Customer Email</label>
+                <label className="block text-muted mb-1 font-medium">Customer Email</label>
                 <input
                   type="email"
                   required
                   placeholder="vikram@example.com"
                   value={newCustEmail}
                   onChange={(e) => setNewCustEmail(e.target.value)}
-                  className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs"
+                  className="w-full px-3 py-2 bg-background border border-border-subtle rounded-brand-sm text-xs text-text"
                 />
               </div>
 
               <div>
-                <label className="block text-stone-600 mb-1 font-medium">Item Description</label>
+                <label className="block text-muted mb-1 font-medium">Item Description</label>
                 <input
                   type="text"
                   required
                   value={newItemDesc}
                   onChange={(e) => setNewItemDesc(e.target.value)}
-                  className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs"
+                  className="w-full px-3 py-2 bg-background border border-border-subtle rounded-brand-sm text-xs text-text"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-stone-600 mb-1 font-medium">Taxable Unit Price (₹)</label>
+                  <label className="block text-muted mb-1 font-medium">Taxable Unit Price (₹)</label>
                   <input
                     type="number"
                     step="0.01"
                     required
                     value={newItemRate}
                     onChange={(e) => setNewItemRate(e.target.value)}
-                    className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs font-mono"
+                    className="w-full px-3 py-2 bg-background border border-border-subtle rounded-brand-sm text-xs font-mono text-text"
                   />
                 </div>
                 <div>
-                  <label className="block text-stone-600 mb-1 font-medium">GST Rate %</label>
+                  <label className="block text-muted mb-1 font-medium">GST Rate %</label>
                   <select
                     value={newItemGst}
                     onChange={(e) => setNewItemGst(e.target.value)}
-                    className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs font-mono"
+                    className="w-full px-3 py-2 bg-background border border-border-subtle rounded-brand-sm text-xs font-mono text-text"
                   >
                     <option value="18.0">18% (Yoga Studio Shala)</option>
                     <option value="5.0">5% (Nourish Café)</option>
@@ -743,17 +743,17 @@ export default function AdminInvoicesPage() {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-stone-200">
+              <div className="flex justify-end gap-3 pt-3 border-t border-border-subtle">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs text-stone-600 hover:bg-stone-100"
+                  className="px-4 py-2 rounded-brand-md text-xs text-muted hover:bg-surface-muted/60"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-stone-900 text-stone-50 text-xs font-medium hover:bg-stone-800 transition-colors shadow-sm"
+                  className="px-4 py-2 rounded-brand-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary-hover transition-colors shadow-brand-sm"
                 >
                   Commit Gapless Invoice
                 </button>

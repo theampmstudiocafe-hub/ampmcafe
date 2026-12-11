@@ -15,7 +15,7 @@ import { nextDocumentNumber } from '@/lib/cafe/document-counter';
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
-  const auth = await requireRole(['owner', 'admin', 'manager', 'front_desk']);
+  const auth = await requireRole(['owner', 'cafe_front_desk']);
   if (!auth.ok) return auth.response;
 
   try {
@@ -72,16 +72,9 @@ export async function POST(request: Request) {
         );
       }
 
-      if (callerRole === 'front_desk' && discount > 10) {
+      if (callerRole === 'cafe_front_desk' && discount > 10) {
         return NextResponse.json(
-          { success: false, error: 'Permission denied: Front Desk staff discount is capped at maximum 10%. Overrides require Manager or Owner.' },
-          { status: 403, headers: NO_STORE_HEADERS }
-        );
-      }
-
-      if (callerRole === 'manager' && discount > 25) {
-        return NextResponse.json(
-          { success: false, error: 'Permission denied: Manager discount is capped at maximum 25%. Overrides require Owner.' },
+          { success: false, error: 'Permission denied: Café Front Desk discount is capped at maximum 10%. Overrides require Owner.' },
           { status: 403, headers: NO_STORE_HEADERS }
         );
       }

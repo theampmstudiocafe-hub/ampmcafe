@@ -3,23 +3,20 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useToast } from "@/components/ui/Toast";
 import Link from "next/link";
+import { Modal } from "@/components/ui/Modal";
+import { Select } from "@/components/ui/Input";
+import { Button } from "@/components/ui/Button";
 import {
   Sparkles,
   Send,
   Pin,
   Flag,
   Trash2,
-  ShieldAlert,
   Megaphone,
   CheckCircle2,
   AlertCircle,
-  Clock,
-  User,
   ShieldCheck,
-  X,
   VolumeX,
-  Radio,
-  Lock,
 } from "lucide-react";
 
 interface Message {
@@ -232,31 +229,31 @@ export default function CommunityPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-stone-900 pt-28 pb-16 px-4 sm:px-6">
+    <div className="min-h-dvh bg-background text-text pt-8 sm:pt-12 pb-16 px-4 sm:px-6">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Header Bar */}
-        <div className="bg-white rounded-3xl p-6 md:p-8 border border-stone-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-surface rounded-brand-xl p-6 md:p-8 border border-border-subtle shadow-brand-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-900 text-[11px] font-semibold uppercase tracking-wider border border-amber-200">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-              Member Satsang & Circle
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-brand-pill bg-accent-soft text-primary text-[11px] font-semibold uppercase tracking-wider border border-accent/30">
+              <Sparkles className="w-3.5 h-3.5 text-primary" />
+              Member Satsang &amp; Circle
             </div>
-            <h1 className="text-2xl md:text-3xl font-serif text-stone-900">
+            <h1 className="text-2xl md:text-3xl font-heading font-bold text-text">
               THE AM:PM Community Circle
             </h1>
-            <p className="text-xs text-stone-500 font-light">
+            <p className="text-xs text-muted">
               One shared sanctuary room for all members of THE AM:PM STUDIO. Connect with fellow
               practitioners and view live teacher updates.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 text-xs border border-emerald-200">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-brand-pill bg-success-soft text-success text-xs font-semibold border border-success/25">
+              <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
               Live Room
             </div>
-            <div className="text-[11px] text-stone-400 font-light flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-stone-400" />
+            <div className="text-[11px] text-muted flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-secondary" />
               Strict Display Name Privacy
             </div>
           </div>
@@ -265,29 +262,29 @@ export default function CommunityPage() {
         {/* Pinned Announcements Carousel / Banner */}
         {pinnedAnnouncements.length > 0 && (
           <div className="space-y-2">
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-800">
-              <Megaphone className="w-3.5 h-3.5 text-amber-600" />
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+              <Megaphone className="w-3.5 h-3.5 text-accent" />
               Pinned Shala Announcements
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {pinnedAnnouncements.map((ann) => (
                 <div
                   key={ann.id}
-                  className="bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-white border border-amber-200 rounded-2xl p-4 shadow-sm space-y-2"
+                  className="bg-accent-soft/60 border border-accent/35 rounded-brand-lg p-4 shadow-brand-xs space-y-2"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-serif font-medium text-amber-900 flex items-center gap-1.5">
-                      <Pin className="w-3.5 h-3.5 text-amber-700 fill-amber-700" />
+                    <span className="text-xs font-heading font-semibold text-text flex items-center gap-1.5">
+                      <Pin className="w-3.5 h-3.5 text-primary fill-primary" />
                       {ann.sender_display_name}
                     </span>
-                    <span className="text-[10px] text-amber-800/70">
+                    <span className="text-[10px] text-muted">
                       {new Date(ann.created_at).toLocaleDateString("en-IN", {
                         month: "short",
                         day: "numeric",
                       })}
                     </span>
                   </div>
-                  <p className="text-xs text-stone-700 font-light leading-relaxed">
+                  <p className="text-xs text-text/90 leading-relaxed">
                     {ann.content}
                   </p>
                 </div>
@@ -297,14 +294,14 @@ export default function CommunityPage() {
         )}
 
         {/* Main Chat Feed Container */}
-        <div className="bg-white rounded-3xl border border-stone-200 shadow-sm flex flex-col h-[580px] overflow-hidden">
+        <div className="bg-surface rounded-brand-xl border border-border-subtle shadow-brand-sm flex flex-col h-[580px] overflow-hidden">
           {/* Messages Scroll Area */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
             {loading ? (
               <div className="h-full flex items-center justify-center">
                 <div className="text-center">
-                  <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-stone-900" />
-                  <p className="mt-2 text-xs text-stone-500 font-light">
+                  <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+                  <p className="mt-2 text-xs text-muted">
                     Connecting to shala circle...
                   </p>
                 </div>
@@ -312,8 +309,8 @@ export default function CommunityPage() {
             ) : messages.length === 0 ? (
               <div className="h-full flex items-center justify-center text-center p-8">
                 <div>
-                  <p className="text-sm font-serif text-stone-700">The circle is quiet.</p>
-                  <p className="text-xs text-stone-400 mt-1 font-light">
+                  <p className="text-sm font-heading font-semibold text-text">The circle is quiet.</p>
+                  <p className="text-xs text-muted mt-1">
                     Be the first to share an insight or greeting with the community.
                   </p>
                 </div>
@@ -337,22 +334,20 @@ export default function CommunityPage() {
                     {/* Header info */}
                     <div className="flex items-center gap-2 mb-1 px-1">
                       <span
-                        className={`text-xs font-medium ${
+                        className={`text-xs font-semibold ${
                           isAnnouncementMsg
-                            ? "text-amber-800 font-serif"
-                            : msg.isOwn
-                            ? "text-stone-700"
-                            : "text-stone-900"
+                            ? "text-primary font-heading"
+                            : "text-text"
                         }`}
                       >
                         {msg.sender_display_name}
                       </span>
                       {isAnnouncementMsg && (
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">
+                        <span className="px-1.5 py-0.5 rounded-brand-xs text-[9px] font-semibold uppercase tracking-wider bg-accent-soft text-primary border border-accent/40">
                           Teacher Announcement
                         </span>
                       )}
-                      <span className="text-[10px] text-stone-400 font-light">
+                      <span className="text-[10px] text-muted">
                         {formattedTime}
                       </span>
                     </div>
@@ -360,12 +355,12 @@ export default function CommunityPage() {
                     {/* Bubble */}
                     <div className="relative max-w-lg">
                       <div
-                        className={`p-3.5 sm:p-4 rounded-2xl text-xs sm:text-sm font-light leading-relaxed ${
+                        className={`p-3.5 sm:p-4 rounded-brand-lg text-xs sm:text-sm leading-relaxed ${
                           isAnnouncementMsg
-                            ? "bg-amber-50 text-stone-900 border border-amber-200 shadow-sm"
+                            ? "bg-accent-soft text-text border border-accent/40 shadow-brand-xs"
                             : msg.isOwn
-                            ? "bg-stone-900 text-stone-50 rounded-tr-none shadow-sm"
-                            : "bg-stone-100 text-stone-900 rounded-tl-none border border-stone-200/80"
+                            ? "bg-primary text-primary-foreground rounded-tr-none shadow-brand-xs"
+                            : "bg-background text-text rounded-tl-none border border-border-subtle"
                         }`}
                       >
                         {msg.content}
@@ -373,17 +368,18 @@ export default function CommunityPage() {
 
                       {/* Hover action toolbar */}
                       <div
-                        className={`absolute top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 bg-white/90 backdrop-blur-sm border border-stone-200 rounded-full px-2 py-1 shadow-sm ${
+                        className={`absolute top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 bg-surface/95 backdrop-blur-sm border border-border-subtle rounded-brand-pill px-2 py-1 shadow-brand-sm ${
                           msg.isOwn ? "-left-24" : "-right-24"
                         }`}
                       >
                         {/* Report Button */}
                         <button
+                          type="button"
                           onClick={() => {
                             setReportModalMessage(msg);
                             setReportSuccess(false);
                           }}
-                          className="p-1 text-stone-400 hover:text-rose-600 transition"
+                          className="p-1 text-muted hover:text-error transition-colors"
                           title="Report message"
                         >
                           <Flag className="w-3.5 h-3.5" />
@@ -393,23 +389,26 @@ export default function CommunityPage() {
                         {currentUser?.canModerate && (
                           <>
                             <button
+                              type="button"
                               onClick={() => handleDeleteMessage(msg.id)}
-                              className="p-1 text-stone-400 hover:text-red-700 transition"
+                              className="p-1 text-muted hover:text-error transition-colors"
                               title="1-Click Delete"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                             <button
+                              type="button"
                               onClick={() => handleTogglePin(msg.id)}
-                              className="p-1 text-stone-400 hover:text-amber-700 transition"
+                              className="p-1 text-muted hover:text-primary transition-colors"
                               title="Pin / Unpin"
                             >
                               <Pin className="w-3.5 h-3.5" />
                             </button>
                             {!msg.isOwn && (
                               <button
+                                type="button"
                                 onClick={() => setModModalMessage(msg)}
-                                className="p-1 text-stone-400 hover:text-purple-700 transition"
+                                className="p-1 text-muted hover:text-primary transition-colors"
                                 title="Mute / Ban Member"
                               >
                                 <VolumeX className="w-3.5 h-3.5" />
@@ -427,10 +426,10 @@ export default function CommunityPage() {
           </div>
 
           {/* Composer Footer */}
-          <div className="p-4 bg-stone-50 border-t border-stone-200">
+          <div className="p-4 bg-background border-t border-border-subtle">
             {currentUser?.isMuted ? (
-              <div className="p-3 bg-red-50 text-red-800 rounded-2xl border border-red-200 text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-red-600" />
+              <div className="p-3 bg-error-soft text-error rounded-brand-lg border border-error/30 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-error shrink-0" />
                 <span>
                   Your messaging privileges are paused until{" "}
                   {new Date(currentUser.mutedUntil!).toLocaleTimeString()} for community
@@ -438,14 +437,14 @@ export default function CommunityPage() {
                 </span>
               </div>
             ) : !currentUser ? (
-              <div className="p-4 bg-stone-100 rounded-2xl border border-stone-200 text-center space-y-2">
-                <p className="text-xs text-stone-600 font-light">
+              <div className="p-4 bg-surface rounded-brand-lg border border-border-subtle text-center space-y-2">
+                <p className="text-xs text-muted">
                   You must be signed into a verified member account to post in the community
                   chat.
                 </p>
                 <Link
                   href="/login?redirect=/community"
-                  className="inline-block px-5 py-2 bg-stone-900 text-white rounded-full text-xs uppercase tracking-wider font-medium hover:bg-stone-800 transition"
+                  className="min-h-[44px] inline-flex items-center px-5 py-2 bg-primary hover:bg-primary-hover text-primary-foreground rounded-brand-pill text-xs uppercase tracking-wider font-semibold transition-colors"
                 >
                   Sign In to Join Circle
                 </Link>
@@ -454,10 +453,10 @@ export default function CommunityPage() {
               <form onSubmit={handleSendMessage} className="space-y-2">
                 {feedbackMsg && (
                   <div
-                    className={`text-xs p-2 rounded-xl flex items-center gap-1.5 ${
+                    className={`text-xs p-2.5 rounded-brand-md flex items-center gap-1.5 ${
                       feedbackMsg.isError
-                        ? "bg-rose-50 text-rose-800 border border-rose-200"
-                        : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                        ? "bg-error-soft text-error border border-error/30"
+                        : "bg-success-soft text-success border border-success/30"
                     }`}
                   >
                     <AlertCircle className="w-3.5 h-3.5" />
@@ -467,15 +466,15 @@ export default function CommunityPage() {
 
                 {/* Trainer Announcement Controls */}
                 {currentUser?.canAnnounce && (
-                  <div className="flex items-center gap-4 text-xs text-stone-600 pb-1">
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-muted pb-1">
                     <label className="flex items-center gap-1.5 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={isAnnouncement}
                         onChange={(e) => setIsAnnouncement(e.target.checked)}
-                        className="rounded border-stone-300 text-amber-600 focus:ring-amber-500"
+                        className="rounded-brand-xs border-border text-primary focus:ring-primary"
                       />
-                      <span className="font-medium text-amber-900">
+                      <span className="font-semibold text-primary">
                         Post as Official Announcement
                       </span>
                     </label>
@@ -486,7 +485,7 @@ export default function CommunityPage() {
                           type="checkbox"
                           checked={isPinned}
                           onChange={(e) => setIsPinned(e.target.checked)}
-                          className="rounded border-stone-300 text-amber-600 focus:ring-amber-500"
+                          className="rounded-brand-xs border-border text-primary focus:ring-primary"
                         />
                         <span>Pin to top banner</span>
                       </label>
@@ -501,18 +500,20 @@ export default function CommunityPage() {
                     onChange={(e) => setInputText(e.target.value)}
                     placeholder="Share a thought, ask a practice question, or greet the sangha..."
                     maxLength={1000}
-                    className="flex-1 px-4 py-3 text-xs sm:text-sm bg-white border border-stone-300 rounded-2xl focus:outline-none focus:ring-1 focus:ring-stone-900 placeholder:text-stone-400 font-light"
+                    className="flex-1 min-h-[44px] px-4 py-2.5 text-xs sm:text-sm bg-surface text-text border border-border rounded-brand-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary placeholder:text-muted/70"
                   />
-                  <button
+                  <Button
                     type="submit"
+                    variant="primary"
                     disabled={!inputText.trim() || sending}
-                    className="p-3 bg-stone-900 hover:bg-stone-800 disabled:opacity-40 text-white rounded-2xl transition flex items-center justify-center shadow-sm"
+                    className="px-4 rounded-brand-lg"
+                    aria-label="Send message"
                   >
                     <Send className="w-4 h-4" />
-                  </button>
+                  </Button>
                 </div>
 
-                <div className="flex items-center justify-between text-[10px] text-stone-400 px-1">
+                <div className="flex items-center justify-between text-[10px] text-muted px-1">
                   <span>Press Enter to send</span>
                   <span>{inputText.length} / 1000</span>
                 </div>
@@ -522,9 +523,9 @@ export default function CommunityPage() {
         </div>
 
         {/* Community Guidelines Card */}
-        <div className="bg-stone-100 rounded-3xl p-6 border border-stone-200 text-xs text-stone-600 font-light grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-surface-muted/60 rounded-brand-xl p-6 border border-border-subtle text-xs text-muted grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="space-y-1">
-            <h4 className="font-serif text-stone-900 text-sm font-medium">
+            <h4 className="font-heading font-bold text-text text-sm">
               1. Sacred Satsang
             </h4>
             <p>
@@ -533,7 +534,7 @@ export default function CommunityPage() {
             </p>
           </div>
           <div className="space-y-1">
-            <h4 className="font-serif text-stone-900 text-sm font-medium">
+            <h4 className="font-heading font-bold text-text text-sm">
               2. Strict Privacy
             </h4>
             <p>
@@ -542,7 +543,7 @@ export default function CommunityPage() {
             </p>
           </div>
           <div className="space-y-1">
-            <h4 className="font-serif text-stone-900 text-sm font-medium">
+            <h4 className="font-heading font-bold text-text text-sm">
               3. Zero Commercial Spam
             </h4>
             <p>
@@ -554,165 +555,151 @@ export default function CommunityPage() {
       </div>
 
       {/* REPORT MODAL */}
-      {reportModalMessage && (
-        <div className="fixed inset-0 z-modal bg-stone-950/65 backdrop-blur-[2px] flex items-center justify-center p-4 studio-fade-in">
-          <div className="bg-white rounded-studio-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 relative shadow-studio-lg border border-stone-200 studio-pop-in">
-            <button
-              onClick={() => setReportModalMessage(null)}
-              className="absolute top-5 right-5 text-stone-400 hover:text-stone-900 p-1"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            {reportSuccess ? (
-              <div className="text-center py-6 space-y-3">
-                <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-                <h3 className="text-xl font-serif text-stone-900">Report Received</h3>
-                <p className="text-xs text-stone-500 font-light max-w-xs mx-auto">
-                  Thank you for keeping our community safe. Our shala moderation team has
-                  been notified to review this message.
-                </p>
-                <button
-                  onClick={() => setReportModalMessage(null)}
-                  className="mt-4 px-6 py-2 bg-stone-900 text-white rounded-full text-xs uppercase tracking-wider font-medium"
-                >
-                  Close
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleReportSubmit} className="space-y-4">
-                <div className="space-y-1">
-                  <span className="text-[10px] uppercase tracking-wider font-semibold text-rose-700">
-                    Community Moderation
-                  </span>
-                  <h3 className="text-lg font-serif text-stone-900">
-                    Report Chat Message
-                  </h3>
-                  <div className="p-3 bg-stone-50 rounded-xl border border-stone-200 text-xs text-stone-600 italic">
-                    "{reportModalMessage.content}"
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-stone-700 mb-1.5">
-                    Reason for Reporting *
-                  </label>
-                  <select
-                    value={reportReason}
-                    onChange={(e) => setReportReason(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-stone-900"
-                  >
-                    <option value="Spam or promotional advertising">
-                      Spam or promotional advertising
-                    </option>
-                    <option value="Harassment or disrespectful behavior">
-                      Harassment or disrespectful behavior
-                    </option>
-                    <option value="Inappropriate or offensive content">
-                      Inappropriate or offensive content
-                    </option>
-                    <option value="Privacy violation (sharing phone/email)">
-                      Privacy violation (sharing phone/email)
-                    </option>
-                    <option value="Other policy concern">Other policy concern</option>
-                  </select>
-                </div>
-
-                <div className="pt-2">
-                  <button
-                    type="submit"
-                    disabled={reportSubmitting}
-                    className="w-full py-3 bg-rose-700 hover:bg-rose-800 text-white rounded-full text-xs uppercase tracking-widest font-medium transition shadow-sm"
-                  >
-                    {reportSubmitting ? "Submitting..." : "Submit Report to Moderation"}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* MODERATION ACTION MODAL (Mute/Ban) */}
-      {modModalMessage && (
-        <div className="fixed inset-0 z-modal bg-stone-950/65 backdrop-blur-[2px] flex items-center justify-center p-4 studio-fade-in">
-          <div className="bg-white rounded-studio-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 relative shadow-studio-lg border border-stone-200 studio-pop-in">
-            <button
-              onClick={() => setModModalMessage(null)}
-              className="absolute top-5 right-5 text-stone-400 hover:text-stone-900 p-1"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <form onSubmit={handleModerationSubmit} className="space-y-4">
-              <div className="space-y-1">
-                <span className="text-[10px] uppercase tracking-wider font-semibold text-purple-700">
-                  Staff Moderation Tool
+      <Modal
+        open={Boolean(reportModalMessage)}
+        onClose={() => setReportModalMessage(null)}
+        title="Report Chat Message"
+      >
+        {reportModalMessage && (
+          reportSuccess ? (
+            <div className="text-center py-4 space-y-3">
+              <CheckCircle2 className="w-10 h-10 text-success mx-auto" />
+              <h3 className="text-xl font-heading font-bold text-text">Report Received</h3>
+              <p className="text-xs text-muted max-w-xs mx-auto">
+                Thank you for keeping our community safe. Our shala moderation team has
+                been notified to review this message.
+              </p>
+              <Button
+                type="button"
+                variant="primary"
+                onClick={() => setReportModalMessage(null)}
+                className="mt-2 rounded-brand-pill text-xs uppercase tracking-wider"
+              >
+                Close
+              </Button>
+            </div>
+          ) : (
+            <form onSubmit={handleReportSubmit} className="space-y-4">
+              <div className="space-y-1 pr-8">
+                <span className="text-overline text-error">
+                  Community Moderation
                 </span>
-                <h3 className="text-lg font-serif text-stone-900">
-                  Moderate Member: {modModalMessage.sender_display_name}
+                <h3 className="text-lg font-heading font-bold text-text">
+                  Report Chat Message
                 </h3>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1.5">
-                  Action
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setModActionType("mute")}
-                    className={`py-2 px-3 rounded-xl text-xs font-medium border transition ${
-                      modActionType === "mute"
-                        ? "bg-purple-100 text-purple-900 border-purple-300"
-                        : "bg-white text-stone-600 border-stone-200"
-                    }`}
-                  >
-                    Temporary Mute
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setModActionType("ban")}
-                    className={`py-2 px-3 rounded-xl text-xs font-medium border transition ${
-                      modActionType === "ban"
-                        ? "bg-rose-100 text-rose-900 border-rose-300"
-                        : "bg-white text-stone-600 border-stone-200"
-                    }`}
-                  >
-                    Permanent Ban
-                  </button>
+                <div className="p-3 bg-background rounded-brand-md border border-border-subtle text-xs text-muted italic">
+                  &ldquo;{reportModalMessage.content}&rdquo;
                 </div>
               </div>
 
-              {modActionType === "mute" && (
-                <div>
-                  <label className="block text-xs font-medium text-stone-700 mb-1.5">
-                    Mute Duration
-                  </label>
-                  <select
-                    value={muteMinutes}
-                    onChange={(e) => setMuteMinutes(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-stone-900"
-                  >
-                    <option value={60}>1 Hour</option>
-                    <option value={1440}>24 Hours (1 Day)</option>
-                    <option value={10080}>7 Days (1 Week)</option>
-                  </select>
-                </div>
-              )}
+              <Select
+                label="Reason for Reporting *"
+                value={reportReason}
+                onChange={(e) => setReportReason(e.target.value)}
+              >
+                <option value="Spam or promotional advertising">
+                  Spam or promotional advertising
+                </option>
+                <option value="Harassment or disrespectful behavior">
+                  Harassment or disrespectful behavior
+                </option>
+                <option value="Inappropriate or offensive content">
+                  Inappropriate or offensive content
+                </option>
+                <option value="Privacy violation (sharing phone/email)">
+                  Privacy violation (sharing phone/email)
+                </option>
+                <option value="Other policy concern">Other policy concern</option>
+              </Select>
 
               <div className="pt-2">
-                <button
+                <Button
                   type="submit"
-                  className="w-full py-3 bg-stone-900 hover:bg-stone-800 text-white rounded-full text-xs uppercase tracking-widest font-medium transition shadow-sm"
+                  variant="danger"
+                  fullWidth
+                  loading={reportSubmitting}
+                  className="rounded-brand-pill text-xs uppercase tracking-widest"
                 >
-                  Apply {modActionType === "mute" ? "Mute" : "Permanent Ban"}
-                </button>
+                  Submit Report to Moderation
+                </Button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          )
+        )}
+      </Modal>
+
+      {/* MODERATION ACTION MODAL (Mute/Ban) */}
+      <Modal
+        open={Boolean(modModalMessage)}
+        onClose={() => setModModalMessage(null)}
+        title="Moderate Member"
+      >
+        {modModalMessage && (
+          <form onSubmit={handleModerationSubmit} className="space-y-4">
+            <div className="space-y-1 pr-8">
+              <span className="text-overline text-primary">
+                Staff Moderation Tool
+              </span>
+              <h3 className="text-lg font-heading font-bold text-text">
+                Moderate Member: {modModalMessage.sender_display_name}
+              </h3>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+                Action
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setModActionType("mute")}
+                  className={`min-h-[44px] py-2 px-3 rounded-brand-md text-xs font-semibold border transition-colors ${
+                    modActionType === "mute"
+                      ? "bg-primary-soft text-primary border-primary"
+                      : "bg-surface text-muted border-border-subtle"
+                  }`}
+                >
+                  Temporary Mute
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModActionType("ban")}
+                  className={`min-h-[44px] py-2 px-3 rounded-brand-md text-xs font-semibold border transition-colors ${
+                    modActionType === "ban"
+                      ? "bg-error-soft text-error border-error"
+                      : "bg-surface text-muted border-border-subtle"
+                  }`}
+                >
+                  Permanent Ban
+                </button>
+              </div>
+            </div>
+
+            {modActionType === "mute" && (
+              <Select
+                label="Mute Duration"
+                value={muteMinutes}
+                onChange={(e) => setMuteMinutes(Number(e.target.value))}
+              >
+                <option value={60}>1 Hour</option>
+                <option value={1440}>24 Hours (1 Day)</option>
+                <option value={10080}>7 Days (1 Week)</option>
+              </Select>
+            )}
+
+            <div className="pt-2">
+              <Button
+                type="submit"
+                variant="primary"
+                fullWidth
+                className="rounded-brand-pill text-xs uppercase tracking-widest"
+              >
+                Apply {modActionType === "mute" ? "Mute" : "Permanent Ban"}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { renderStructuredJobToAscii, StructuredPrintJobData, ESC_POS_COMMANDS } 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
-  const auth = await requireRole(['owner', 'admin', 'manager', 'front_desk', 'kitchen_staff']);
+  const auth = await requireRole(['owner', 'cafe_front_desk', 'kitchen_staff']);
   if (!auth.ok) return auth.response;
 
   try {

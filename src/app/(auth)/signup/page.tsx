@@ -15,6 +15,8 @@ import {
   KeyRound,
   RotateCcw,
 } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
+import { Button } from "@/components/ui/Button";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -148,18 +150,19 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[#F9F6F0]">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-[#EAE3D6] p-8">
+    <div className="min-h-dvh flex items-center justify-center p-4 bg-background">
+      <div className="w-full max-w-md bg-surface rounded-brand-xl shadow-brand-sm border border-border-subtle p-6 sm:p-8">
         <div className="text-center mb-8">
-          <Link href="/" className="inline-block">
-            <span className="text-xs uppercase tracking-widest font-semibold text-[#657E6B] bg-[#EFF4F0] px-3 py-1 rounded-full">
+          <Link href="/" className="inline-flex flex-col items-center gap-2">
+            <BrandLogo variant="light" size="md" priority />
+            <span className="text-xs uppercase tracking-widest font-semibold text-primary bg-primary-soft px-3 py-1 rounded-brand-pill">
               Join THE AM:PM STUDIO
             </span>
-            <h1 className="text-2xl font-serif font-bold text-[#1E2421] mt-3">
+            <h1 className="text-2xl font-heading font-bold text-text mt-1">
               Create Member Account
             </h1>
           </Link>
-          <p className="text-sm text-stone-600 mt-1">
+          <p className="text-sm text-muted mt-1">
             {step === 1
               ? "Every new member receives one free trial class."
               : `Enter the code sent to ${email}`}
@@ -167,14 +170,14 @@ export default function SignupPage() {
         </div>
 
         {error && (
-          <div className="mb-6 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2 text-sm text-red-700">
+          <div className="mb-6 p-3 bg-error-soft border border-error/30 rounded-brand-md flex items-center gap-2 text-sm text-error">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         {successMsg && !error && (
-          <div className="mb-6 p-3 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-2 text-sm text-emerald-800">
+          <div className="mb-6 p-3 bg-success-soft border border-success/30 rounded-brand-md flex items-center gap-2 text-sm text-success">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{successMsg}</span>
           </div>
@@ -183,45 +186,45 @@ export default function SignupPage() {
         {step === 1 ? (
           <form onSubmit={handleRequestOtp} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
-                Full Name <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+                Full Name <span className="text-error">*</span>
               </label>
               <div className="relative">
-                <User className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <User className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="e.g. Priya Sharma"
-                  className="w-full pl-10 pr-4 py-2.5 bg-[#FAF7F2] border border-[#E2D9CC] rounded-lg text-sm text-[#1E2421] placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#C86D51] focus:bg-white transition"
+                  className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-background border border-border rounded-brand-md text-sm text-text placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-surface transition-colors"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
-                Email Address <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+                Email Address <span className="text-error">*</span>
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="priya@domain.com"
-                  className="w-full pl-10 pr-4 py-2.5 bg-[#FAF7F2] border border-[#E2D9CC] rounded-lg text-sm text-[#1E2421] placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#C86D51] focus:bg-white transition"
+                  className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-background border border-border rounded-brand-md text-sm text-text placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-surface transition-colors"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
-                Password <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+                Password <span className="text-error">*</span>
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="password"
                   required
@@ -229,34 +232,34 @@ export default function SignupPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 8 characters"
-                  className="w-full pl-10 pr-4 py-2.5 bg-[#FAF7F2] border border-[#E2D9CC] rounded-lg text-sm text-[#1E2421] placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#C86D51] focus:bg-white transition"
+                  className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-background border border-border rounded-brand-md text-sm text-text placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-surface transition-colors"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
-                Phone Number <span className="text-stone-400 font-normal lowercase">(optional)</span>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+                Phone Number <span className="text-muted/70 font-normal lowercase">(optional)</span>
               </label>
               <div className="relative">
-                <Phone className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Phone className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="10-digit mobile number"
-                  className="w-full pl-10 pr-4 py-2.5 bg-[#FAF7F2] border border-[#E2D9CC] rounded-lg text-sm text-[#1E2421] placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#C86D51] focus:bg-white transition"
+                  className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-background border border-border rounded-brand-md text-sm text-text placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-surface transition-colors"
                 />
               </div>
             </div>
 
             <div className="pt-2">
-              <label className="flex items-start gap-2.5 text-xs text-stone-600 cursor-pointer select-none">
+              <label className="flex items-start gap-2.5 text-xs text-muted cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={whatsappOptIn}
                   onChange={(e) => setWhatsappOptIn(e.target.checked)}
-                  className="mt-0.5 rounded border-stone-300 text-[#C86D51] focus:ring-[#C86D51]"
+                  className="mt-0.5 rounded-brand-xs border-border text-primary focus:ring-primary"
                 />
                 <span>
                   Opt in to receive booking confirmations and class reminder alerts on WhatsApp.
@@ -264,29 +267,25 @@ export default function SignupPage() {
               </label>
             </div>
 
-            <button
+            <Button
               type="submit"
-              disabled={loading}
-              className="w-full mt-4 py-3 bg-[#C86D51] hover:bg-[#B65A3E] text-white font-medium rounded-lg text-sm flex items-center justify-center gap-2 shadow-sm transition disabled:opacity-60"
+              variant="primary"
+              fullWidth
+              loading={loading}
+              className="mt-4"
             >
-              {loading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <>
-                  <span>Send Verification Code</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
+              <span>Send Verification Code</span>
+              <ArrowRight className="w-4 h-4" />
+            </Button>
           </form>
         ) : (
           <form onSubmit={handleVerifyOtp} className="space-y-5">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5 text-center">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5 text-center">
                 6-Digit Security Code
               </label>
               <div className="relative max-w-[240px] mx-auto">
-                <KeyRound className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <KeyRound className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
@@ -294,31 +293,27 @@ export default function SignupPage() {
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
                   placeholder="123456"
-                  className="w-full pl-10 pr-4 py-3 text-center tracking-[0.3em] font-mono text-xl font-bold bg-[#FAF7F2] border-2 border-[#C86D51] rounded-lg text-[#1E2421] focus:outline-none focus:bg-white transition"
+                  className="w-full pl-10 pr-4 py-3 text-center tracking-[0.3em] font-mono text-xl font-bold bg-background border-2 border-primary rounded-brand-md text-text focus:outline-none focus:bg-surface transition-colors"
                 />
               </div>
             </div>
 
-            <button
+            <Button
               type="submit"
-              disabled={loading || otp.length !== 6}
-              className="w-full py-3 bg-[#657E6B] hover:bg-[#536A58] text-white font-medium rounded-lg text-sm flex items-center justify-center gap-2 shadow-sm transition disabled:opacity-50"
+              variant="primary"
+              fullWidth
+              loading={loading}
+              disabled={otp.length !== 6}
             >
-              {loading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <>
-                  <span>Verify Code & Complete Signup</span>
-                  <CheckCircle2 className="w-4 h-4" />
-                </>
-              )}
-            </button>
+              <span>Verify Code &amp; Complete Signup</span>
+              <CheckCircle2 className="w-4 h-4" />
+            </Button>
 
-            <div className="flex items-center justify-between pt-3 text-xs text-stone-500">
+            <div className="flex items-center justify-between pt-3 text-xs text-muted">
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="text-[#C86D51] hover:underline"
+                className="text-primary hover:underline font-medium"
               >
                 ← Edit Information
               </button>
@@ -327,7 +322,7 @@ export default function SignupPage() {
                 type="button"
                 onClick={handleResend}
                 disabled={cooldown > 0 || loading}
-                className="flex items-center gap-1 font-medium text-stone-700 hover:text-[#C86D51] disabled:opacity-40"
+                className="flex items-center gap-1 font-medium text-text hover:text-primary disabled:opacity-40"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{cooldown > 0 ? `Resend in ${cooldown}s` : "Resend Code"}</span>
@@ -336,9 +331,9 @@ export default function SignupPage() {
           </form>
         )}
 
-        <div className="mt-8 pt-6 border-t border-[#EAE3D6] text-center text-sm text-stone-600">
+        <div className="mt-8 pt-6 border-t border-border-subtle text-center text-sm text-muted">
           Already have an account?{" "}
-          <Link href="/login" className="font-semibold text-[#C86D51] hover:underline">
+          <Link href="/login" className="font-semibold text-primary hover:underline">
             Sign In
           </Link>
         </div>

@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import { Drawer } from "@/components/ui/Drawer";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { isStaffRole } from "@/lib/auth/roles";
 
 interface DropdownItem {
@@ -122,7 +123,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-header pt-safe bg-studio-linen/95 backdrop-blur-md border-b border-studio-linen-border">
+      <header className="sticky top-0 z-header pt-safe bg-background/95 backdrop-blur-md border-b border-border-subtle">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-2 sm:gap-3 h-16 lg:h-20">
             {/* 1. BRAND IDENTITY */}
@@ -130,14 +131,12 @@ export function Navbar() {
               href="/"
               className="flex items-center gap-2 sm:gap-3 min-h-[44px] min-w-0 shrink group"
             >
-              <span className="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-studio-md bg-studio-slate-dark text-amber-300 font-mono text-[11px] sm:text-xs font-bold tracking-wider shadow-studio-xs group-hover:bg-studio-terracotta group-hover:text-white transition-colors duration-fast shrink-0">
-                AM:PM
-              </span>
+              <BrandLogo variant="light" size="sm" priority />
               <span className="min-w-0">
-                <span className="block text-[13px] sm:text-base lg:text-lg font-serif font-bold text-studio-slate tracking-tight leading-none whitespace-nowrap truncate group-hover:text-studio-terracotta transition-colors duration-fast">
+                <span className="block text-[13px] sm:text-base lg:text-lg font-heading font-bold text-text tracking-tight leading-none whitespace-nowrap truncate group-hover:text-primary transition-colors duration-fast">
                   THE AM:PM STUDIO
                 </span>
-                <span className="block text-[9px] tracking-[0.14em] sm:tracking-[0.18em] uppercase font-semibold text-studio-sage mt-0.5 whitespace-nowrap truncate">
+                <span className="block text-[9px] tracking-[0.14em] sm:tracking-[0.18em] uppercase font-semibold text-primary mt-0.5 whitespace-nowrap truncate">
                   YOGA &amp; CAFÉ • PUNE
                 </span>
               </span>
@@ -154,10 +153,10 @@ export function Navbar() {
                 >
                   <Link
                     href={item.href}
-                    className={`min-h-[44px] px-3 py-2 rounded-studio-sm text-xs font-semibold uppercase tracking-wider flex items-center gap-1 whitespace-nowrap transition-colors duration-fast ${
+                    className={`min-h-[44px] px-3 py-2 rounded-brand-sm text-xs font-semibold uppercase tracking-wider flex items-center gap-1 whitespace-nowrap transition-colors duration-fast ${
                       pathname === item.href
-                        ? "text-studio-terracotta"
-                        : "text-studio-slate hover:text-studio-terracotta hover:bg-studio-linen-dark/60"
+                        ? "text-primary"
+                        : "text-text hover:text-primary hover:bg-surface-muted/70"
                     }`}
                   >
                     <span>{item.title}</span>
@@ -166,19 +165,19 @@ export function Navbar() {
 
                   {activeDropdown === item.title && (
                     <div className="absolute top-full left-0 w-64 pt-2 studio-drop-in">
-                      <div className="bg-white rounded-studio-lg shadow-studio-lg border border-studio-linen-border p-2 space-y-1">
+                      <div className="bg-surface rounded-brand-lg shadow-brand-lg border border-border-subtle p-2 space-y-1">
                         {item.dropdown.map((sub) => (
                           <Link
                             key={sub.label}
                             href={sub.href}
                             target={sub.external ? "_blank" : undefined}
                             rel={sub.external ? "noreferrer" : undefined}
-                            className="block p-2.5 rounded-studio-md hover:bg-studio-linen transition-colors duration-fast group"
+                            className="block p-2.5 rounded-brand-md hover:bg-background transition-colors duration-fast group"
                           >
-                            <div className="text-xs font-semibold text-studio-slate group-hover:text-studio-terracotta transition-colors duration-fast">
+                            <div className="text-xs font-semibold text-text group-hover:text-primary transition-colors duration-fast">
                               {sub.label}
                             </div>
-                            <div className="text-[11px] text-studio-slate-light mt-0.5 line-clamp-1">
+                            <div className="text-[11px] text-muted mt-0.5 line-clamp-1">
                               {sub.desc}
                             </div>
                           </Link>
@@ -197,7 +196,7 @@ export function Navbar() {
                   type="button"
                   disabled={returningToPms}
                   onClick={handleBackToDashboard}
-                  className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-studio-md bg-studio-slate-dark text-amber-300 hover:bg-studio-slate text-xs font-semibold transition-colors duration-fast whitespace-nowrap disabled:opacity-50"
+                  className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-brand-md bg-surface-dark text-accent hover:bg-text/90 text-xs font-semibold transition-colors duration-fast whitespace-nowrap disabled:opacity-50"
                 >
                   <LayoutDashboard className="w-4 h-4 shrink-0" />
                   <span>{returningToPms ? "Opening..." : "Back to dashboard"}</span>
@@ -205,16 +204,16 @@ export function Navbar() {
               ) : user ? (
                 <Link
                   href="/dashboard"
-                  className="min-h-[44px] flex items-center gap-1.5 px-3 py-2 rounded-studio-md text-xs font-semibold text-studio-slate hover:bg-studio-linen-dark/60 transition-colors duration-fast whitespace-nowrap"
+                  className="min-h-[44px] flex items-center gap-1.5 px-3 py-2 rounded-brand-md text-xs font-semibold text-text hover:bg-surface-muted/70 transition-colors duration-fast whitespace-nowrap"
                 >
-                  <User className="w-4 h-4 text-studio-sage shrink-0" />
+                  <User className="w-4 h-4 text-primary shrink-0" />
                   <span className="max-w-[120px] truncate">{user.displayName || "Member"}</span>
                 </Link>
               ) : null}
 
               <Link
                 href="/book"
-                className="min-h-[44px] px-5 py-2.5 bg-studio-terracotta hover:bg-studio-terracotta-hover text-white text-xs font-bold uppercase tracking-wider rounded-studio-md shadow-studio-xs flex items-center gap-2 whitespace-nowrap transition-transform duration-fast ease-studio-out active:scale-[0.98]"
+                className="min-h-[44px] px-5 py-2.5 bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold uppercase tracking-wider rounded-brand-md shadow-brand-xs flex items-center gap-2 whitespace-nowrap transition-transform duration-fast ease-studio-out active:scale-[0.98]"
               >
                 <Calendar className="w-4 h-4 shrink-0" />
                 <span>Book Now</span>
@@ -225,7 +224,7 @@ export function Navbar() {
             <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
               <Link
                 href="/book"
-                className="min-h-[44px] px-2.5 sm:px-4 py-2 bg-studio-terracotta hover:bg-studio-terracotta-hover text-white text-[11px] sm:text-xs font-bold uppercase tracking-wider rounded-studio-md shadow-studio-xs flex items-center justify-center whitespace-nowrap transition-transform duration-fast active:scale-[0.98]"
+                className="min-h-[44px] px-2.5 sm:px-4 py-2 bg-primary hover:bg-primary-hover text-primary-foreground text-[11px] sm:text-xs font-bold uppercase tracking-wider rounded-brand-md shadow-brand-xs flex items-center justify-center whitespace-nowrap transition-transform duration-fast active:scale-[0.98]"
               >
                 Book Now
               </Link>
@@ -234,7 +233,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open navigation menu"
                 aria-expanded={mobileOpen}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-studio-slate hover:bg-studio-linen-dark/70 rounded-studio-md transition-colors duration-fast"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-text hover:bg-surface-muted/80 rounded-brand-md transition-colors duration-fast"
               >
                 <MenuIcon className="w-6 h-6" />
               </button>
@@ -254,7 +253,7 @@ export function Navbar() {
           <div className="flex flex-col gap-2.5">
             <Link
               href="/book"
-              className="min-h-[44px] w-full flex items-center justify-center gap-2 bg-studio-terracotta hover:bg-studio-terracotta-hover text-white text-xs font-bold uppercase tracking-wider rounded-studio-md shadow-studio-xs transition-transform duration-fast active:scale-[0.98]"
+              className="min-h-[44px] w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold uppercase tracking-wider rounded-brand-md shadow-brand-xs transition-transform duration-fast active:scale-[0.98]"
             >
               <Calendar className="w-4 h-4" />
               <span>Book Now • Reserve Mat</span>
@@ -264,7 +263,7 @@ export function Navbar() {
                 type="button"
                 disabled={returningToPms}
                 onClick={handleBackToDashboard}
-                className="min-h-[44px] w-full flex items-center justify-center gap-2 bg-studio-slate-dark text-amber-300 text-xs font-semibold rounded-studio-md hover:bg-studio-slate transition-colors duration-fast disabled:opacity-50"
+                className="min-h-[44px] w-full flex items-center justify-center gap-2 bg-surface-dark text-accent text-xs font-semibold rounded-brand-md hover:bg-text/90 transition-colors duration-fast disabled:opacity-50"
               >
                 <LayoutDashboard className="w-4 h-4" />
                 <span>{returningToPms ? "Opening..." : "Back to dashboard"}</span>
@@ -272,15 +271,15 @@ export function Navbar() {
             ) : user ? (
               <Link
                 href="/dashboard"
-                className="min-h-[44px] w-full flex items-center justify-center gap-2 bg-white border border-studio-linen-border text-studio-slate text-xs font-semibold rounded-studio-md hover:bg-studio-linen transition-colors duration-fast"
+                className="min-h-[44px] w-full flex items-center justify-center gap-2 bg-surface border border-border text-text text-xs font-semibold rounded-brand-md hover:bg-background transition-colors duration-fast"
               >
-                <User className="w-4 h-4 text-studio-sage" />
+                <User className="w-4 h-4 text-primary" />
                 <span>Member Dashboard</span>
               </Link>
             ) : (
               <Link
                 href="/login"
-                className="min-h-[44px] w-full flex items-center justify-center bg-white border border-studio-linen-border text-studio-slate text-xs font-semibold rounded-studio-md hover:bg-studio-linen transition-colors duration-fast"
+                className="min-h-[44px] w-full flex items-center justify-center bg-surface border border-border text-text text-xs font-semibold rounded-brand-md hover:bg-background transition-colors duration-fast"
               >
                 Member Login
               </Link>
@@ -288,17 +287,17 @@ export function Navbar() {
           </div>
         }
       >
-        <nav aria-label="Mobile navigation" className="divide-y divide-studio-linen-border/70">
+        <nav aria-label="Mobile navigation" className="divide-y divide-border-subtle">
           {NAV_LINKS.map((item) => {
             const isActive = pathname === item.href;
             return (
               <div key={item.title} className="py-2">
                 <Link
                   href={item.href}
-                  className={`min-h-[44px] flex items-center justify-between px-2 rounded-studio-sm font-semibold text-base transition-colors duration-fast ${
+                  className={`min-h-[44px] flex items-center justify-between px-2 rounded-brand-sm font-semibold text-base transition-colors duration-fast ${
                     isActive
-                      ? "text-studio-terracotta bg-studio-terracotta-light/60"
-                      : "text-studio-slate hover:text-studio-terracotta hover:bg-studio-linen"
+                      ? "text-primary bg-primary-soft/70"
+                      : "text-text hover:text-primary hover:bg-background"
                   }`}
                 >
                   <span>{item.title}</span>
@@ -308,7 +307,7 @@ export function Navbar() {
                     <Link
                       key={sub.label}
                       href={sub.href}
-                      className="min-h-[44px] flex items-center px-2 text-sm text-studio-slate-light hover:text-studio-terracotta rounded-studio-sm transition-colors duration-fast"
+                      className="min-h-[44px] flex items-center px-2 text-sm text-muted hover:text-primary rounded-brand-sm transition-colors duration-fast"
                     >
                       {sub.label}
                     </Link>
@@ -320,7 +319,7 @@ export function Navbar() {
           <div className="py-2">
             <Link
               href="/packs"
-              className="min-h-[44px] flex items-center px-2 rounded-studio-sm font-semibold text-base text-studio-slate hover:text-studio-terracotta hover:bg-studio-linen transition-colors duration-fast"
+              className="min-h-[44px] flex items-center px-2 rounded-brand-sm font-semibold text-base text-text hover:text-primary hover:bg-background transition-colors duration-fast"
             >
               Class Packs &amp; Pricing
             </Link>

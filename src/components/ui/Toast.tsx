@@ -91,27 +91,27 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={item.id}
             role="status"
-            className={`pointer-events-auto studio-pop-in flex items-start gap-3 px-4 py-3 rounded-studio-md shadow-studio-lg border text-sm ${
+            className={`pointer-events-auto studio-pop-in flex items-start gap-3 px-4 py-3 rounded-brand-md shadow-brand-lg border text-sm ${
               item.variant === "success"
-                ? "bg-studio-slate-dark text-white border-emerald-500/40"
+                ? "bg-surface-dark text-surface border-success/50"
                 : item.variant === "error"
-                ? "bg-rose-950 text-rose-50 border-rose-500/40"
-                : "bg-studio-slate-dark text-white border-white/15"
+                ? "bg-error text-primary-foreground border-error-hover"
+                : "bg-surface-dark text-surface border-surface/15"
             }`}
           >
             {item.variant === "success" ? (
-              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-5 h-5 text-success-soft shrink-0 mt-0.5" />
             ) : item.variant === "error" ? (
-              <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+              <AlertCircle className="w-5 h-5 text-error-soft shrink-0 mt-0.5" />
             ) : (
-              <Info className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
+              <Info className="w-5 h-5 text-accent shrink-0 mt-0.5" />
             )}
             <p className="flex-1 leading-snug text-xs sm:text-sm font-medium">{item.message}</p>
             <button
               type="button"
               onClick={() => dismiss(item.id)}
               aria-label="Dismiss notification"
-              className="min-w-[36px] min-h-[36px] -mr-2 -my-1.5 flex items-center justify-center rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors duration-fast"
+              className="min-w-[36px] min-h-[36px] -mr-2 -my-1.5 flex items-center justify-center rounded-brand-sm text-surface/70 hover:text-surface hover:bg-surface/10 transition-colors duration-fast"
             >
               <X className="w-4 h-4" />
             </button>
@@ -122,7 +122,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {/* Accessible Confirm Dialog (replaces window.confirm) */}
       {confirmState && (
         <div
-          className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-studio-slate-dark/60 backdrop-blur-[2px] studio-fade-in"
+          className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-surface-dark/60 backdrop-blur-[2px] studio-fade-in"
           onClick={() => handleConfirmChoice(false)}
         >
           <div
@@ -130,20 +130,20 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             aria-modal="true"
             aria-labelledby="studio-confirm-title"
             aria-describedby="studio-confirm-desc"
-            className="studio-pop-in w-full max-w-md bg-white rounded-studio-xl border border-studio-linen-border shadow-studio-lg p-6 space-y-4 max-h-[90dvh] overflow-y-auto"
+            className="studio-pop-in w-full max-w-md bg-surface rounded-brand-xl border border-border-subtle shadow-brand-lg p-6 space-y-4 max-h-[90dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="studio-confirm-title" className="font-serif text-xl font-bold text-studio-slate">
+            <h2 id="studio-confirm-title" className="font-heading text-xl font-bold text-text">
               {confirmState.options.title}
             </h2>
-            <p id="studio-confirm-desc" className="text-sm text-studio-slate-light leading-relaxed">
+            <p id="studio-confirm-desc" className="text-sm text-muted leading-relaxed">
               {confirmState.options.message}
             </p>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => handleConfirmChoice(false)}
-                className="min-h-[44px] px-4 py-2 rounded-studio-md border border-studio-linen-border text-sm font-semibold text-studio-slate hover:bg-studio-linen transition-colors duration-fast"
+                className="min-h-[44px] px-4 py-2 rounded-brand-md border border-border text-sm font-semibold text-text hover:bg-background transition-colors duration-fast"
               >
                 {confirmState.options.cancelLabel || "Cancel"}
               </button>
@@ -151,10 +151,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 ref={confirmBtnRef}
                 type="button"
                 onClick={() => handleConfirmChoice(true)}
-                className={`min-h-[44px] px-5 py-2 rounded-studio-md text-sm font-semibold text-white transition-transform duration-fast active:scale-[0.98] ${
+                className={`min-h-[44px] px-5 py-2 rounded-brand-md text-sm font-semibold text-primary-foreground transition-transform duration-fast active:scale-[0.98] ${
                   confirmState.options.destructive
-                    ? "bg-rose-600 hover:bg-rose-700"
-                    : "bg-studio-terracotta hover:bg-studio-terracotta-hover"
+                    ? "bg-error hover:bg-error-hover"
+                    : "bg-primary hover:bg-primary-hover"
                 }`}
               >
                 {confirmState.options.confirmLabel || "Confirm"}

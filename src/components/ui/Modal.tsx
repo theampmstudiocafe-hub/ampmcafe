@@ -39,7 +39,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-modal flex items-end sm:items-center justify-center p-0 sm:p-4 bg-studio-slate-dark/55 backdrop-blur-[2px] studio-fade-in"
+      className="fixed inset-0 z-modal flex items-end sm:items-center justify-center p-0 sm:p-4 bg-surface-dark/55 backdrop-blur-[2px] studio-fade-in"
       onClick={onClose}
     >
       <div
@@ -48,13 +48,13 @@ export function Modal({
         aria-modal="true"
         aria-label={title || "Dialog"}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full ${maxWidthClass} max-h-[90dvh] overflow-y-auto overscroll-contain bg-white rounded-t-studio-xl sm:rounded-studio-xl border border-studio-linen-border shadow-studio-lg p-6 pb-safe sm:pb-6 relative studio-pop-in`}
+        className={`w-full ${maxWidthClass} max-h-[90dvh] overflow-y-auto overscroll-contain bg-surface rounded-t-brand-xl sm:rounded-brand-xl border border-border-subtle shadow-brand-lg p-6 pb-safe sm:pb-6 relative studio-pop-in`}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close dialog"
-          className="absolute right-3 top-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-studio-md text-studio-slate-light hover:text-studio-slate hover:bg-studio-linen transition-colors duration-fast"
+          className="absolute right-3 top-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-brand-md text-muted hover:text-text hover:bg-background transition-colors duration-fast"
         >
           <X className="w-5 h-5" />
         </button>

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
 import { ADMIN_ONLY_ROLES } from "@/lib/auth/roles";
 
-const PACK_READ_ROLES = ["owner", "admin", "manager", "front_desk"] as const;
+const PACK_READ_ROLES = ["owner", "reception"] as const;
 
 export async function GET() {
   const auth = await requireRole(PACK_READ_ROLES);

@@ -314,16 +314,16 @@ export default function CounterPosPage() {
   }
 
   return (
-    <div className="flex flex-col lg:flex-row lg:h-[calc(100dvh-5rem)] bg-stone-100 rounded-studio-xl border border-stone-200 overflow-hidden text-stone-900">
+    <div className="flex flex-col lg:flex-row lg:h-[calc(100dvh-5rem)] bg-background rounded-brand-xl border border-border overflow-hidden text-text">
       {/* Left 65%: Fast Touch Menu Grid */}
-      <div className="flex-1 flex flex-col min-h-0 lg:border-r border-stone-200">
+      <div className="flex-1 flex flex-col min-h-0 lg:border-r border-border">
         {/* Top Control Bar */}
-        <div className="p-4 bg-white border-b border-stone-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 bg-surface border-b border-border flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 rounded-md bg-stone-900 text-amber-400 font-mono font-bold text-xs">
+            <span className="px-2.5 py-1 rounded-brand-sm bg-surface-dark text-accent font-mono font-bold text-xs">
               TERMINAL POS1
             </span>
-            <span className="text-xs text-stone-500 font-medium hidden sm:inline">
+            <span className="text-xs text-muted font-medium hidden sm:inline">
               Pune Studio & Café Front Desk
             </span>
           </div>
@@ -333,21 +333,21 @@ export default function CounterPosPage() {
             <button
               onClick={handleKickDrawer}
               disabled={kickingDrawer}
-              className="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition disabled:opacity-50"
+              className="px-2.5 py-1.5 rounded-brand-md bg-accent-soft hover:bg-accent/20 border border-accent/40 text-text text-xs font-semibold flex items-center gap-1.5 shadow-brand-xs transition disabled:opacity-50"
               title="Pulse Pin 2 to pop open physical cash drawer"
             >
-              <Coins className={`w-3.5 h-3.5 text-amber-600 ${kickingDrawer ? "animate-bounce" : ""}`} />
+              <Coins className={`w-3.5 h-3.5 text-accent ${kickingDrawer ? "animate-bounce" : ""}`} />
               <span className="hidden sm:inline">Kick Drawer</span>
             </button>
 
-            <div className="flex items-center gap-1.5 bg-stone-100 p-1 rounded-xl text-xs">
-              <span className="text-[10px] text-stone-500 font-semibold uppercase px-1">Role:</span>
+            <div className="flex items-center gap-1.5 bg-background p-1 rounded-brand-md text-xs">
+              <span className="text-[10px] text-muted font-semibold uppercase px-1">Role:</span>
               {(["front_desk", "manager", "owner"] as const).map((r) => (
                 <button
                   key={r}
                   onClick={() => setUserRole(r)}
-                  className={`px-2 py-0.5 rounded-lg font-semibold capitalize transition ${
-                    userRole === r ? "bg-white text-stone-900 shadow-sm" : "text-stone-500"
+                  className={`px-2 py-0.5 rounded-brand-sm font-semibold capitalize transition ${
+                    userRole === r ? "bg-surface text-text shadow-brand-xs" : "text-muted"
                   }`}
                 >
                   {r.replace("_", " ")}
@@ -355,12 +355,12 @@ export default function CounterPosPage() {
               ))}
             </div>
 
-            <div className="flex items-center gap-1.5 bg-stone-100 p-1 rounded-xl text-xs hidden md:flex">
-              <span className="text-[10px] text-stone-500 font-semibold uppercase px-1">Series:</span>
+            <div className="flex items-center gap-1.5 bg-background p-1 rounded-brand-md text-xs hidden md:flex">
+              <span className="text-[10px] text-muted font-semibold uppercase px-1">Series:</span>
               <button
                 onClick={() => setInvoicingMode("per_terminal_series")}
-                className={`px-2 py-0.5 rounded-lg font-semibold transition ${
-                  invoicingMode === "per_terminal_series" ? "bg-white text-stone-900 shadow-sm" : "text-stone-500"
+                className={`px-2 py-0.5 rounded-brand-sm font-semibold transition ${
+                  invoicingMode === "per_terminal_series" ? "bg-surface text-text shadow-brand-xs" : "text-muted"
                 }`}
                 title="Option 1: Autonomous per-terminal sequential series (Pending CA)"
               >
@@ -368,8 +368,8 @@ export default function CounterPosPage() {
               </button>
               <button
                 onClick={() => setInvoicingMode("provisional_slip")}
-                className={`px-2 py-0.5 rounded-lg font-semibold transition ${
-                  invoicingMode === "provisional_slip" ? "bg-white text-stone-900 shadow-sm" : "text-stone-500"
+                className={`px-2 py-0.5 rounded-brand-sm font-semibold transition ${
+                  invoicingMode === "provisional_slip" ? "bg-surface text-text shadow-brand-xs" : "text-muted"
                 }`}
                 title="Option 2: Provisional slips with cloud counter on reconnect (Pending CA)"
               >
@@ -380,15 +380,15 @@ export default function CounterPosPage() {
         </div>
 
         {/* Search & Category Filter */}
-        <div className="p-4 bg-white border-b border-stone-200 space-y-3">
+        <div className="p-4 bg-surface border-b border-border space-y-3">
           <div className="relative">
-            <Search className="w-4 h-4 text-stone-400 absolute left-3 top-3" />
+            <Search className="w-4 h-4 text-muted absolute left-3 top-3" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search items by name..."
-              className="w-full pl-9 pr-4 py-2 rounded-xl bg-stone-100 border border-stone-200 text-xs focus:outline-none focus:bg-white focus:border-amber-600"
+              className="w-full pl-9 pr-4 py-2 rounded-brand-md bg-background border border-border text-xs focus:outline-none focus:bg-surface focus:border-primary"
             />
           </div>
 
@@ -397,10 +397,10 @@ export default function CounterPosPage() {
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+                className={`px-3 py-1.5 rounded-brand-md text-xs font-semibold whitespace-nowrap transition ${
                   activeCategory === cat
-                    ? "bg-amber-600 text-white shadow-sm"
-                    : "bg-stone-100 text-stone-600 hover:bg-stone-200"
+                    ? "bg-primary text-primary-foreground shadow-brand-xs"
+                    : "bg-background text-muted hover:bg-surface-muted"
                 }`}
               >
                 {cat === "All"
@@ -421,20 +421,20 @@ export default function CounterPosPage() {
             <button
               key={item.id}
               onClick={() => addToCart(item)}
-              className="p-4 rounded-2xl bg-white border border-stone-200/80 hover:border-amber-600 hover:shadow-md transition text-left flex flex-col justify-between group"
+              className="p-4 rounded-brand-lg bg-surface border border-border-subtle hover:border-primary hover:shadow-brand-sm transition text-left flex flex-col justify-between group"
             >
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-stone-100 text-stone-600 group-hover:bg-amber-50 group-hover:text-amber-800">
+                  <span className="px-2 py-0.5 rounded-brand-xs text-[10px] font-mono uppercase font-semibold bg-background text-muted group-hover:bg-primary-soft group-hover:text-primary">
                     {item.station}
                   </span>
-                  <Plus className="w-4 h-4 text-stone-400 group-hover:text-amber-600" />
+                  <Plus className="w-4 h-4 text-muted group-hover:text-primary" />
                 </div>
-                <h3 className="font-serif text-sm font-bold text-stone-900 group-hover:text-amber-900 leading-snug">
+                <h3 className="font-heading text-sm font-bold text-text group-hover:text-primary leading-snug">
                   {item.name}
                 </h3>
               </div>
-              <p className="font-mono text-sm font-bold text-amber-700 mt-3">
+              <p className="font-mono text-sm font-bold text-primary mt-3">
                 {formatInr(item.pricePaise)}
               </p>
             </button>
@@ -443,18 +443,18 @@ export default function CounterPosPage() {
       </div>
 
       {/* Right 35%: Order Ticket & Checkout Pane */}
-      <div className="w-full lg:w-96 bg-white flex flex-col min-h-0 lg:h-full border-t lg:border-t-0 border-stone-200 shadow-studio-md overflow-y-auto">
+      <div className="w-full lg:w-96 bg-surface flex flex-col min-h-0 lg:h-full border-t lg:border-t-0 border-border shadow-brand-md overflow-y-auto">
         {/* Ticket Header & Dining Mode */}
-        <div className="p-4 border-b border-stone-200 space-y-3 bg-stone-50">
+        <div className="p-4 border-b border-border space-y-3 bg-background">
           <div className="flex items-center justify-between">
-            <h2 className="font-serif text-base font-bold text-stone-900 flex items-center gap-2">
-              <ShoppingBag className="w-4 h-4 text-amber-600" />
+            <h2 className="font-heading text-base font-bold text-text flex items-center gap-2">
+              <ShoppingBag className="w-4 h-4 text-primary" />
               <span>Current Order</span>
             </h2>
             {cart.length > 0 && (
               <button
                 onClick={clearCart}
-                className="text-[11px] text-red-600 hover:text-red-700 font-semibold"
+                className="text-[11px] text-error hover:text-error-hover font-semibold"
               >
                 Clear All
               </button>
@@ -462,27 +462,27 @@ export default function CounterPosPage() {
           </div>
 
           {/* Dining Type Selector */}
-          <div className="grid grid-cols-3 gap-1 bg-stone-200 p-1 rounded-xl text-xs font-semibold text-center">
+          <div className="grid grid-cols-3 gap-1 bg-surface-muted p-1 rounded-brand-md text-xs font-semibold text-center">
             <button
               onClick={() => setOrderType("takeaway")}
-              className={`py-1.5 rounded-lg transition ${
-                orderType === "takeaway" ? "bg-white text-stone-900 shadow-sm" : "text-stone-600"
+              className={`py-1.5 rounded-brand-sm transition ${
+                orderType === "takeaway" ? "bg-surface text-text shadow-brand-xs" : "text-muted"
               }`}
             >
               Takeaway
             </button>
             <button
               onClick={() => setOrderType("dine_in")}
-              className={`py-1.5 rounded-lg transition ${
-                orderType === "dine_in" ? "bg-white text-stone-900 shadow-sm" : "text-stone-600"
+              className={`py-1.5 rounded-brand-sm transition ${
+                orderType === "dine_in" ? "bg-surface text-text shadow-brand-xs" : "text-muted"
               }`}
             >
               Dine-In
             </button>
             <button
               onClick={() => setOrderType("bar_counter")}
-              className={`py-1.5 rounded-lg transition ${
-                orderType === "bar_counter" ? "bg-white text-stone-900 shadow-sm" : "text-stone-600"
+              className={`py-1.5 rounded-brand-sm transition ${
+                orderType === "bar_counter" ? "bg-surface text-text shadow-brand-xs" : "text-muted"
               }`}
             >
               Counter
@@ -491,14 +491,14 @@ export default function CounterPosPage() {
 
           {orderType === "dine_in" && (
             <div className="flex items-center gap-2 pt-1">
-              <span className="text-xs text-stone-500 font-medium">Table:</span>
+              <span className="text-xs text-muted font-medium">Table:</span>
               <select
                 value={selectedTable?.qr_code_token || ""}
                 onChange={(e) => {
                   const t = tables.find((tb) => tb.qr_code_token === e.target.value);
                   setSelectedTable(t);
                 }}
-                className="flex-1 px-2.5 py-1.5 rounded-xl border border-stone-300 text-xs font-semibold bg-white"
+                className="flex-1 px-2.5 py-1.5 rounded-brand-md border border-border text-xs font-semibold bg-surface"
               >
                 {tables.map((t) => (
                   <option key={t.qr_code_token} value={t.qr_code_token} disabled={t.status !== "available"}>
@@ -513,7 +513,7 @@ export default function CounterPosPage() {
         {/* Cart Items List */}
         <div className="flex-1 p-4 overflow-y-auto space-y-3">
           {cart.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-48 text-stone-400 space-y-2">
+            <div className="flex flex-col items-center justify-center h-48 text-muted space-y-2">
               <UtensilsCrossed className="w-8 h-8 opacity-40" />
               <p className="text-xs">Cart is empty. Tap items on the left to add.</p>
             </div>
@@ -521,32 +521,32 @@ export default function CounterPosPage() {
             cart.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between p-2.5 rounded-xl border border-stone-200/80 bg-stone-50/50"
+                className="flex items-center justify-between p-2.5 rounded-brand-md border border-border-subtle bg-background/50"
               >
                 <div className="space-y-0.5 flex-1 pr-2">
-                  <p className="font-serif text-xs font-bold text-stone-900">{item.name}</p>
-                  <p className="font-mono text-[11px] text-stone-500">
+                  <p className="font-heading text-xs font-bold text-text">{item.name}</p>
+                  <p className="font-mono text-[11px] text-muted">
                     {formatInr(item.pricePaise)} each
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <div className="flex items-center border border-stone-300 bg-white rounded-lg">
+                  <div className="flex items-center border border-border bg-surface rounded-brand-sm">
                     <button
                       onClick={() => updateQuantity(item.id, -1)}
-                      className="w-6 h-6 flex items-center justify-center text-stone-600 hover:bg-stone-100"
+                      className="w-6 h-6 flex items-center justify-center text-muted hover:bg-background"
                     >
                       <Minus className="w-3 h-3" />
                     </button>
                     <span className="w-6 text-center font-mono text-xs font-bold">{item.quantity}</span>
                     <button
                       onClick={() => updateQuantity(item.id, 1)}
-                      className="w-6 h-6 flex items-center justify-center text-stone-600 hover:bg-stone-100"
+                      className="w-6 h-6 flex items-center justify-center text-muted hover:bg-background"
                     >
                       <Plus className="w-3 h-3" />
                     </button>
                   </div>
-                  <span className="font-mono text-xs font-bold w-16 text-right text-stone-900">
+                  <span className="font-mono text-xs font-bold w-16 text-right text-text">
                     {formatInr(item.pricePaise * item.quantity)}
                   </span>
                 </div>
@@ -556,12 +556,12 @@ export default function CounterPosPage() {
         </div>
 
         {/* Discount, Tender & Financial Summary */}
-        <div className="p-4 border-t border-stone-200 bg-stone-50 space-y-3">
+        <div className="p-4 border-t border-border bg-background space-y-3">
           {/* Discount Selector */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-stone-600 flex items-center gap-1">
-                <Percent className="w-3 h-3 text-amber-600" />
+              <span className="font-medium text-muted flex items-center gap-1">
+                <Percent className="w-3 h-3 text-primary" />
                 <span>Discount / Promo:</span>
               </span>
               <div className="flex gap-1">
@@ -575,8 +575,8 @@ export default function CounterPosPage() {
                       }
                       setDiscountPercent(d);
                     }}
-                    className={`px-2 py-0.5 rounded text-[11px] font-bold ${
-                      discountPercent === d ? "bg-amber-600 text-white" : "bg-stone-200 text-stone-700"
+                    className={`px-2 py-0.5 rounded-brand-xs text-[11px] font-bold ${
+                      discountPercent === d ? "bg-primary text-primary-foreground" : "bg-surface-muted text-text"
                     }`}
                   >
                     {d}%
@@ -591,23 +591,23 @@ export default function CounterPosPage() {
                 value={discountReason}
                 onChange={(e) => setDiscountReason(e.target.value)}
                 placeholder="Reason for discount (min 5 chars)..."
-                className="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs bg-white focus:outline-none"
+                className="w-full px-2.5 py-1.5 rounded-brand-sm border border-border text-xs bg-surface focus:outline-none"
               />
             )}
           </div>
 
           {/* Tender Mode Selector */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider">
+            <label className="text-[11px] font-semibold text-muted uppercase tracking-wider">
               Tender Settlement Mode
             </label>
             <div className="grid grid-cols-3 gap-1.5">
               <button
                 onClick={() => setTenderMode("cash")}
-                className={`py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition ${
+                className={`py-2 rounded-brand-md text-xs font-semibold flex items-center justify-center gap-1.5 border transition ${
                   tenderMode === "cash"
-                    ? "bg-emerald-600 border-emerald-600 text-white shadow-sm"
-                    : "bg-white border-stone-300 text-stone-700 hover:bg-stone-100"
+                    ? "bg-success border-success text-primary-foreground shadow-brand-xs"
+                    : "bg-surface border-border text-text hover:bg-background"
                 }`}
               >
                 <Banknote className="w-3.5 h-3.5" />
@@ -615,10 +615,10 @@ export default function CounterPosPage() {
               </button>
               <button
                 onClick={() => setTenderMode("card_swipe")}
-                className={`py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition ${
+                className={`py-2 rounded-brand-md text-xs font-semibold flex items-center justify-center gap-1.5 border transition ${
                   tenderMode === "card_swipe"
-                    ? "bg-blue-600 border-blue-600 text-white shadow-sm"
-                    : "bg-white border-stone-300 text-stone-700 hover:bg-stone-100"
+                    ? "bg-secondary border-secondary text-secondary-foreground shadow-brand-xs"
+                    : "bg-surface border-border text-text hover:bg-background"
                 }`}
               >
                 <CreditCard className="w-3.5 h-3.5" />
@@ -626,10 +626,10 @@ export default function CounterPosPage() {
               </button>
               <button
                 onClick={() => setTenderMode("counter_upi_qr")}
-                className={`py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition ${
+                className={`py-2 rounded-brand-md text-xs font-semibold flex items-center justify-center gap-1.5 border transition ${
                   tenderMode === "counter_upi_qr"
-                    ? "bg-amber-600 border-amber-600 text-white shadow-sm"
-                    : "bg-white border-stone-300 text-stone-700 hover:bg-stone-100"
+                    ? "bg-primary border-primary text-primary-foreground shadow-brand-xs"
+                    : "bg-surface border-border text-text hover:bg-background"
                 }`}
               >
                 <QrCode className="w-3.5 h-3.5" />
@@ -639,28 +639,28 @@ export default function CounterPosPage() {
 
             {/* Cash Tender Details & Reception Approval */}
             {tenderMode === "cash" && (
-              <div className="p-3 bg-white rounded-xl border border-stone-200 space-y-2.5 animate-in fade-in duration-200">
-                <div className="flex items-center justify-between text-xs font-semibold text-stone-700">
+              <div className="p-3 bg-surface rounded-brand-md border border-border space-y-2.5 animate-in fade-in duration-200">
+                <div className="flex items-center justify-between text-xs font-semibold text-text">
                   <span>Cash Handed Over:</span>
                   <div className="flex gap-1">
                     <button
                       type="button"
                       onClick={() => setCashTenderedInr((totalGrossPaise / 100).toFixed(0))}
-                      className="px-2 py-0.5 rounded bg-stone-100 hover:bg-stone-200 text-[10px] text-stone-700"
+                      className="px-2 py-0.5 rounded-brand-xs bg-background hover:bg-surface-muted text-[10px] text-text"
                     >
                       Exact
                     </button>
                     <button
                       type="button"
                       onClick={() => setCashTenderedInr("500")}
-                      className="px-2 py-0.5 rounded bg-stone-100 hover:bg-stone-200 text-[10px] text-stone-700"
+                      className="px-2 py-0.5 rounded-brand-xs bg-background hover:bg-surface-muted text-[10px] text-text"
                     >
                       ₹500
                     </button>
                     <button
                       type="button"
                       onClick={() => setCashTenderedInr("1000")}
-                      className="px-2 py-0.5 rounded bg-stone-100 hover:bg-stone-200 text-[10px] text-stone-700"
+                      className="px-2 py-0.5 rounded-brand-xs bg-background hover:bg-surface-muted text-[10px] text-text"
                     >
                       ₹1000
                     </button>
@@ -669,33 +669,33 @@ export default function CounterPosPage() {
 
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
-                    <span className="absolute left-2.5 top-1.5 text-stone-400 text-xs">₹</span>
+                    <span className="absolute left-2.5 top-1.5 text-muted text-xs">₹</span>
                     <input
                       type="number"
                       step="1"
                       value={cashTenderedInr}
                       onChange={(e) => setCashTenderedInr(e.target.value)}
                       placeholder={(totalGrossPaise / 100).toFixed(0)}
-                      className="w-full pl-6 pr-2 py-1.5 rounded-lg border border-stone-300 text-xs font-mono bg-white focus:outline-none"
+                      className="w-full pl-6 pr-2 py-1.5 rounded-brand-sm border border-border text-xs font-mono bg-surface focus:outline-none"
                     />
                   </div>
                   {cashTenderedInr && parseFloat(cashTenderedInr) * 100 >= totalGrossPaise && (
-                    <div className="text-[11px] font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-1.5 rounded-lg border border-emerald-200">
+                    <div className="text-[11px] font-mono text-success font-bold bg-success-soft px-2 py-1.5 rounded-brand-sm border border-success/30">
                       Change: ₹{((parseFloat(cashTenderedInr) * 100 - totalGrossPaise) / 100).toFixed(2)}
                     </div>
                   )}
                 </div>
 
                 {/* Reception / Admin Approval Check */}
-                <label className="flex items-start gap-2 pt-1 border-t border-stone-100 cursor-pointer">
+                <label className="flex items-start gap-2 pt-1 border-t border-border-subtle cursor-pointer">
                   <input
                     type="checkbox"
                     checked={cashApprovalConfirmed}
                     onChange={(e) => setCashApprovalConfirmed(e.target.checked)}
-                    className="mt-0.5 rounded text-amber-600 focus:ring-amber-500"
+                    className="mt-0.5 rounded text-primary focus:ring-primary"
                   />
-                  <span className="text-[11px] text-stone-600">
-                    <strong className="text-stone-800">Reception/Cashier Approval:</strong> Confirm physical cash received & verified. (Pops cash drawer upon checkout)
+                  <span className="text-[11px] text-muted">
+                    <strong className="text-text">Reception/Cashier Approval:</strong> Confirm physical cash received & verified. (Pops cash drawer upon checkout)
                   </span>
                 </label>
               </div>
@@ -707,7 +707,7 @@ export default function CounterPosPage() {
                 value={upiUtr}
                 onChange={(e) => setUpiUtr(e.target.value)}
                 placeholder="UPI UTR / Ref (Optional)"
-                className="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs bg-white"
+                className="w-full px-2.5 py-1.5 rounded-brand-sm border border-border text-xs bg-surface"
               />
             )}
           </div>
@@ -719,67 +719,67 @@ export default function CounterPosPage() {
               value={orderCookingInstructions}
               onChange={(e) => setOrderCookingInstructions(e.target.value)}
               placeholder="Special cooking notes (e.g. extra hot oat milk, allergen)..."
-              className="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs bg-white placeholder-stone-400 focus:outline-none"
+              className="w-full px-2.5 py-1.5 rounded-brand-sm border border-border text-xs bg-surface placeholder-muted focus:outline-none"
             />
           </div>
 
           {/* Collapsible B2B Tax Invoicing */}
-          <div className="border border-stone-200 rounded-xl bg-white p-2.5 space-y-2">
+          <div className="border border-border rounded-brand-md bg-surface p-2.5 space-y-2">
             <button
               type="button"
               onClick={() => setShowB2bFields(!showB2bFields)}
-              className="w-full flex items-center justify-between text-[11px] font-semibold text-stone-700"
+              className="w-full flex items-center justify-between text-[11px] font-semibold text-text"
             >
               <span className="flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-amber-600" />
+                <FileText className="w-3.5 h-3.5 text-primary" />
                 <span>B2B Tax Invoicing Details (Optional)</span>
               </span>
-              {showB2bFields ? <ChevronUp className="w-3.5 h-3.5 text-stone-400" /> : <ChevronDown className="w-3.5 h-3.5 text-stone-400" />}
+              {showB2bFields ? <ChevronUp className="w-3.5 h-3.5 text-muted" /> : <ChevronDown className="w-3.5 h-3.5 text-muted" />}
             </button>
 
             {showB2bFields && (
-              <div className="space-y-1.5 pt-1 border-t border-stone-100 animate-in fade-in duration-150">
+              <div className="space-y-1.5 pt-1 border-t border-border-subtle animate-in fade-in duration-150">
                 <input
                   type="text"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Company / Client Legal Name"
-                  className="w-full px-2.5 py-1 rounded-lg border border-stone-300 text-xs bg-white"
+                  className="w-full px-2.5 py-1 rounded-brand-sm border border-border text-xs bg-surface"
                 />
                 <input
                   type="text"
                   value={customerGstin}
                   onChange={(e) => setCustomerGstin(e.target.value)}
                   placeholder="Client GSTIN (e.g. 27AAAAA0000A1Z5)"
-                  className="w-full px-2.5 py-1 rounded-lg border border-stone-300 text-xs font-mono uppercase bg-white"
+                  className="w-full px-2.5 py-1 rounded-brand-sm border border-border text-xs font-mono uppercase bg-surface"
                 />
               </div>
             )}
           </div>
 
           {/* Strict Separation Notice */}
-          <div className="flex items-center gap-1.5 text-[10px] text-stone-500 font-medium bg-stone-100 p-2 rounded-lg">
-            <Lock className="w-3 h-3 text-stone-400 shrink-0" />
+          <div className="flex items-center gap-1.5 text-[10px] text-muted font-medium bg-surface-muted p-2 rounded-brand-sm">
+            <Lock className="w-3 h-3 text-muted shrink-0" />
             <span>Studio Yoga Pack Credits cannot be cross-billed for café orders.</span>
           </div>
 
           {/* Bill Calculation */}
-          <div className="space-y-1 text-xs border-t border-stone-200 pt-2">
-            <div className="flex justify-between text-stone-500">
+          <div className="space-y-1 text-xs border-t border-border pt-2">
+            <div className="flex justify-between text-muted">
               <span>Subtotal:</span>
-              <span className="font-mono text-stone-800">{formatInr(taxableSubtotalPaise)}</span>
+              <span className="font-mono text-text">{formatInr(taxableSubtotalPaise)}</span>
             </div>
-            <div className="flex justify-between text-stone-500">
+            <div className="flex justify-between text-muted">
               <span>CGST (2.5%):</span>
-              <span className="font-mono text-stone-800">{formatInr(cgstPaise)}</span>
+              <span className="font-mono text-text">{formatInr(cgstPaise)}</span>
             </div>
-            <div className="flex justify-between text-stone-500">
+            <div className="flex justify-between text-muted">
               <span>SGST (2.5%):</span>
-              <span className="font-mono text-stone-800">{formatInr(sgstPaise)}</span>
+              <span className="font-mono text-text">{formatInr(sgstPaise)}</span>
             </div>
-            <div className="flex justify-between font-bold text-sm text-stone-900 pt-1 border-t border-stone-200">
+            <div className="flex justify-between font-bold text-sm text-text pt-1 border-t border-border">
               <span>Total Gross:</span>
-              <span className="font-mono text-amber-700">{formatInr(totalGrossPaise)}</span>
+              <span className="font-mono text-primary">{formatInr(totalGrossPaise)}</span>
             </div>
           </div>
 
@@ -787,10 +787,10 @@ export default function CounterPosPage() {
           <button
             onClick={handleCheckout}
             disabled={cart.length === 0 || isSubmitting}
-            className="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-amber-600/20 transition"
+            className="w-full py-3 rounded-brand-md bg-primary hover:bg-primary-hover disabled:opacity-40 text-primary-foreground font-bold text-xs flex items-center justify-center gap-2 shadow-brand-sm transition"
           >
             {isSubmitting ? (
-              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
             ) : (
               <>
                 <Printer className="w-4 h-4" />
@@ -803,33 +803,33 @@ export default function CounterPosPage() {
 
       {/* Printable Receipt Modal */}
       {receiptAscii && (
-        <div className="fixed inset-0 z-modal bg-black/70 flex items-center justify-center p-4 studio-fade-in">
-          <div className="bg-white rounded-studio-xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-6 space-y-4 shadow-studio-lg studio-pop-in">
+        <div className="fixed inset-0 z-modal bg-surface-dark/70 flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-surface rounded-brand-xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-6 space-y-4 shadow-brand-lg studio-pop-in">
             <div className="flex items-center justify-between">
-              <h2 className="font-serif text-base font-bold text-stone-900 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <h2 className="font-heading text-base font-bold text-text flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-success" />
                 <span>Bill Completed & Printed</span>
               </h2>
-              <span className="font-mono text-xs text-stone-500">
+              <span className="font-mono text-xs text-muted">
                 {completedOrder?.invoiceNumber}
               </span>
             </div>
 
             {/* 2-inch thermal monospace preview */}
-            <div className="bg-stone-50 border border-stone-300 rounded-xl p-3 font-mono text-[11px] whitespace-pre-wrap leading-tight text-stone-800 max-h-72 overflow-y-auto">
+            <div className="bg-background border border-border rounded-brand-md p-3 font-mono text-[11px] whitespace-pre-wrap leading-tight text-text max-h-72 overflow-y-auto">
               {receiptAscii}
             </div>
 
             <div className="flex gap-2">
               <button
                 onClick={() => setReceiptAscii(null)}
-                className="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-xs transition"
+                className="flex-1 py-2.5 rounded-brand-md bg-background hover:bg-surface-muted text-text font-semibold text-xs transition"
               >
                 Close
               </button>
               <button
                 onClick={handleBrowserPrint}
-                className="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition"
+                className="flex-1 py-2.5 rounded-brand-md bg-primary hover:bg-primary-hover text-primary-foreground font-semibold text-xs flex items-center justify-center gap-1.5 transition"
               >
                 <Printer className="w-4 h-4" />
                 <span>Reprint (58mm)</span>

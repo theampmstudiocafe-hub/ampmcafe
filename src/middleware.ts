@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import {
   getStaffLandingPath,
+  isAdminRouteAllowedForRole,
   isStaffRole,
   normalizeRoles,
   resolvePrimaryRole,
@@ -32,11 +33,8 @@ export async function middleware(request: NextRequest) {
     path === "/community" ||
     path.startsWith("/community/");
 
-  // IMMEDIATE PRODUCTION LOCKDOWN: Deny all /admin/* and /api/admin/* routes
-  // in production until final verification and user confirmation.
-  const isProdLockdown =
-    process.env.VERCEL_ENV === "production" ||
-    process.env.ADMIN_LOCKDOWN === "true";
+  // Optional emergency lockdown kill-switch via ADMIN_LOCKDOWN=true
+  const isProdLockdown = process.env.ADMIN_LOCKDOWN === "true";
 
   if (isProdLockdown) {
     if (isAdminApi) {
@@ -185,6 +183,13 @@ export async function middleware(request: NextRequest) {
     if (profile?.is_banned || !isStaffRole(roles)) {
       return applyNoStoreHeaders(
         NextResponse.redirect(new URL("/dashboard", request.url))
+      );
+    }
+
+    const primaryRole = resolvePrimaryRole(roles);
+    if (!isAdminRouteAllowedForRole(primaryRole, path)) {
+      return applyNoStoreHeaders(
+        NextResponse.redirect(new URL(getStaffLandingPath(primaryRole), request.url))
       );
     }
 

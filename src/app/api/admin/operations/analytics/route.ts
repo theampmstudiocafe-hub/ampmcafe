@@ -22,7 +22,7 @@ function computeAvgPrepMinutes(kots: any[]): number {
 }
 
 export async function GET() {
-  const auth = await requireRole(["owner", "admin", "manager", "kitchen_staff"]);
+  const auth = await requireRole(["owner"]);
   if (!auth.ok) return auth.response;
 
   const [orders, tables, kots] = await Promise.all([

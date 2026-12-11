@@ -21,7 +21,7 @@ export interface DeliveryIntakePayload {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireRole(["owner", "admin", "manager", "inventory_staff"]);
+  const auth = await requireRole(["owner"]);
   if (!auth.ok) return auth.response;
 
   try {

@@ -6,7 +6,7 @@ import { createServiceRoleClient } from '@/lib/supabase/service-role';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const auth = await requireRole(STAFF_ROLES);
+  const auth = await requireRole(['owner', 'kitchen_staff', 'cafe_front_desk']);
   if (!auth.ok) return auth.response;
 
   const { data: rows, error } = await auth.supabase
@@ -45,7 +45,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireRole(['owner', 'admin', 'manager', 'kitchen_staff']);
+  const auth = await requireRole(['owner', 'kitchen_staff']);
   if (!auth.ok) return auth.response;
 
   try {

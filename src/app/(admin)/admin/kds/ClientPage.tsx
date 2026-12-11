@@ -180,32 +180,32 @@ export default function KitchenDisplaySystemPage() {
   }
 
   return (
-    <div className="min-h-screen bg-stone-950 text-stone-100 p-6 space-y-6">
+    <div className="min-h-screen bg-surface-dark text-primary-foreground p-6 space-y-6">
       {/* Top KDS Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-stone-800">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-border/20">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
+          <div className="w-10 h-10 rounded-brand-md bg-accent/20 border border-accent/30 flex items-center justify-center text-accent">
             <ChefHat className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="font-serif text-xl font-bold text-white tracking-wide">
+            <h1 className="font-heading text-xl font-bold text-primary-foreground tracking-wide">
               Kitchen Display System (KDS)
             </h1>
-            <p className="text-xs text-stone-400">Real-Time Station Ticket Routing & Fulfillment</p>
+            <p className="text-xs text-primary-foreground/60">Real-Time Station Ticket Routing & Fulfillment</p>
           </div>
         </div>
 
         {/* Station Tabs & Controls */}
         <div className="flex items-center gap-3">
-          <div className="flex rounded-xl bg-stone-900 border border-stone-800 p-1">
+          <div className="flex rounded-brand-md bg-surface-dark border border-border/20 p-1">
             {["all", "food", "beverage", "dessert"].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setStation(tab)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition ${
+                className={`px-3 py-1.5 rounded-brand-sm text-xs font-semibold capitalize transition ${
                   station === tab
-                    ? "bg-amber-500 text-stone-950 shadow"
-                    : "text-stone-400 hover:text-white"
+                    ? "bg-accent text-surface-dark shadow-brand-xs"
+                    : "text-primary-foreground/60 hover:text-primary-foreground"
                 }`}
               >
                 {tab === "all" ? "All Stations" : tab}
@@ -218,18 +218,18 @@ export default function KitchenDisplaySystemPage() {
               loadMenuItemsFor86();
               setShow86Modal(true);
             }}
-            className="px-3 py-1.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
+            className="px-3 py-1.5 rounded-brand-md bg-error/20 hover:bg-error/30 border border-error/40 text-error text-xs font-bold transition flex items-center gap-1.5 shadow-brand-xs"
           >
-            <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
+            <AlertTriangle className="w-3.5 h-3.5 text-error" />
             <span>86 Controls</span>
           </button>
 
           <button
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className={`p-2.5 rounded-xl border transition ${
+            className={`p-2.5 rounded-brand-md border transition ${
               soundEnabled
-                ? "bg-stone-900 border-amber-500/40 text-amber-400"
-                : "bg-stone-900 border-stone-800 text-stone-500"
+                ? "bg-surface-dark border-accent/40 text-accent"
+                : "bg-surface-dark border-border/20 text-primary-foreground/40"
             }`}
             title={soundEnabled ? "Mute audio chimes" : "Enable audio chimes"}
           >
@@ -238,7 +238,7 @@ export default function KitchenDisplaySystemPage() {
 
           <button
             onClick={() => fetchKots()}
-            className="p-2.5 rounded-xl bg-stone-900 border border-stone-800 text-stone-400 hover:text-white"
+            className="p-2.5 rounded-brand-md bg-surface-dark border border-border/20 text-primary-foreground/60 hover:text-primary-foreground"
             title="Refresh Tickets"
           >
             <RefreshCw className="w-4 h-4" />
@@ -247,7 +247,7 @@ export default function KitchenDisplaySystemPage() {
       </div>
 
       {printStatus && (
-        <div className="px-4 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-mono text-xs flex items-center gap-2">
+        <div className="px-4 py-2 rounded-brand-md bg-success/10 border border-success/30 text-success font-mono text-xs flex items-center gap-2">
           <Printer className="w-4 h-4 animate-pulse" />
           <span>{printStatus}</span>
         </div>
@@ -256,13 +256,13 @@ export default function KitchenDisplaySystemPage() {
       {/* Ticket Grid */}
       {loading ? (
         <div className="flex items-center justify-center p-20">
-          <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
         </div>
       ) : kots.length === 0 ? (
-        <div className="rounded-2xl bg-stone-900/40 border border-stone-800 p-16 text-center space-y-3">
-          <UtensilsCrossed className="w-10 h-10 text-stone-600 mx-auto" />
-          <h2 className="font-serif text-lg font-semibold text-stone-300">All Stations Clear</h2>
-          <p className="text-xs text-stone-500">No pending orders in the kitchen queue.</p>
+        <div className="rounded-brand-lg bg-surface-dark/60 border border-border/20 p-16 text-center space-y-3">
+          <UtensilsCrossed className="w-10 h-10 text-primary-foreground/40 mx-auto" />
+          <h2 className="font-heading text-lg font-semibold text-primary-foreground/80">All Stations Clear</h2>
+          <p className="text-xs text-primary-foreground/50">No pending orders in the kitchen queue.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
@@ -274,31 +274,31 @@ export default function KitchenDisplaySystemPage() {
 
             const slaBorder =
               kot.slaTier === "green"
-                ? "border-emerald-500/40"
+                ? "border-success/50"
                 : kot.slaTier === "yellow"
-                ? "border-amber-500/40"
-                : "border-red-500/60";
+                ? "border-accent/50"
+                : "border-error/70";
 
             return (
               <div
                 key={kot.id}
-                className={`rounded-2xl bg-stone-900 border ${slaBorder} flex flex-col justify-between overflow-hidden shadow-xl`}
+                className={`rounded-brand-lg bg-surface-dark border ${slaBorder} flex flex-col justify-between overflow-hidden shadow-brand-lg`}
               >
                 {/* Ticket Top Header */}
-                <div className="p-4 border-b border-stone-800/80 bg-stone-950/60 space-y-2">
+                <div className="p-4 border-b border-border/20 bg-surface-dark/80 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-1 rounded-lg bg-amber-500 text-stone-950 font-mono font-bold text-xs">
+                    <span className="px-2.5 py-1 rounded-brand-sm bg-accent text-surface-dark font-mono font-bold text-xs">
                       {kot.tableNumber}
                     </span>
-                    <span className="px-2 py-0.5 rounded-md bg-stone-800 text-[10px] font-mono uppercase text-stone-300">
+                    <span className="px-2 py-0.5 rounded-brand-xs bg-primary-foreground/10 text-[10px] font-mono uppercase text-primary-foreground/80">
                       {kot.station}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs font-mono text-stone-400">
+                  <div className="flex items-center justify-between text-xs font-mono text-primary-foreground/60">
                     <span>{kot.kotNumber}</span>
-                    <div className="flex items-center gap-1 font-semibold text-white">
-                      <Clock className="w-3.5 h-3.5 text-amber-400" />
+                    <div className="flex items-center gap-1 font-semibold text-primary-foreground">
+                      <Clock className="w-3.5 h-3.5 text-accent" />
                       <span>{kot.elapsedMinutes}m ago</span>
                     </div>
                   </div>
@@ -307,21 +307,21 @@ export default function KitchenDisplaySystemPage() {
                 {/* Items List */}
                 <div className="p-4 flex-1 space-y-3">
                   {kot.reprintCount && kot.reprintCount > 0 && (
-                    <div className="p-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-[10px] text-amber-300 font-mono text-center">
+                    <div className="p-1.5 rounded-brand-sm bg-accent/20 border border-accent/40 text-[10px] text-accent font-mono text-center">
                       *** REPRINT #{kot.reprintCount} (DUPLICATE) ***
                     </div>
                   )}
 
                   {(kot.items || []).map((item: any, idx: number) => (
                     <div key={idx} className="space-y-1.5">
-                      <div className="flex items-start justify-between text-sm font-medium text-white">
+                      <div className="flex items-start justify-between text-sm font-medium text-primary-foreground">
                         <span>
-                          <strong className="text-amber-400 font-bold">{item.quantity}x</strong> {item.name}
+                          <strong className="text-accent font-bold">{item.quantity}x</strong> {item.name}
                         </span>
                       </div>
                       {item.specialInstructions && (
-                        <div className="p-2 rounded-lg bg-amber-400 text-stone-950 font-mono text-[11px] font-bold border border-amber-300 shadow-sm flex items-start gap-1">
-                          <AlertTriangle className="w-3.5 h-3.5 text-stone-950 shrink-0 mt-0.5" />
+                        <div className="p-2 rounded-brand-sm bg-accent text-surface-dark font-mono text-[11px] font-bold border border-accent/80 shadow-brand-xs flex items-start gap-1">
+                          <AlertTriangle className="w-3.5 h-3.5 text-surface-dark shrink-0 mt-0.5" />
                           <span>NOTE: {item.specialInstructions.toUpperCase()}</span>
                         </div>
                       )}
@@ -330,11 +330,11 @@ export default function KitchenDisplaySystemPage() {
                 </div>
 
                 {/* Action Footer */}
-                <div className="p-3 border-t border-stone-800 bg-stone-950/40 space-y-2">
+                <div className="p-3 border-t border-border/20 bg-surface-dark/60 space-y-2">
                   <div className="flex items-center justify-between gap-1.5 flex-wrap">
                     <button
                       onClick={() => handleTransition(kot.id, "reprint_kot")}
-                      className="px-2 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-400 text-xs flex items-center gap-1 transition"
+                      className="px-2 py-1.5 rounded-brand-sm bg-primary-foreground/10 hover:bg-primary-foreground/20 text-accent text-xs flex items-center gap-1 transition"
                       title="Reprint KOT with timing stamp"
                     >
                       <FileText className="w-3.5 h-3.5" />
@@ -345,10 +345,10 @@ export default function KitchenDisplaySystemPage() {
                       <button
                         onClick={() => handleTransition(kot.id, "undo")}
                         disabled={actionInProgress === kot.id}
-                        className="px-2 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs flex items-center gap-1 transition"
+                        className="px-2 py-1.5 rounded-brand-sm bg-primary-foreground/10 hover:bg-primary-foreground/20 text-primary-foreground/80 text-xs flex items-center gap-1 transition"
                         title="Recall / Undo state"
                       >
-                        <RotateCcw className="w-3.5 h-3.5 text-stone-400" />
+                        <RotateCcw className="w-3.5 h-3.5 text-primary-foreground/60" />
                         <span>Undo</span>
                       </button>
                     )}
@@ -357,14 +357,14 @@ export default function KitchenDisplaySystemPage() {
                       <div className="flex gap-1.5 flex-1 justify-end">
                         <button
                           onClick={() => setRejectingKotId(kot.id)}
-                          className="px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 text-xs font-semibold transition"
+                          className="px-2.5 py-1.5 rounded-brand-sm bg-error/20 hover:bg-error/30 text-error text-xs font-semibold transition"
                         >
                           Reject
                         </button>
                         <button
                           onClick={() => handleTransition(kot.id, "accept")}
                           disabled={actionInProgress === kot.id}
-                          className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center gap-1"
+                          className="px-3.5 py-1.5 rounded-brand-sm bg-success hover:bg-success-hover text-primary-foreground text-xs font-semibold transition flex items-center gap-1"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>Accept</span>
@@ -376,7 +376,7 @@ export default function KitchenDisplaySystemPage() {
                       <button
                         onClick={() => handleTransition(kot.id, "start_prep")}
                         disabled={actionInProgress === kot.id}
-                        className="flex-1 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold transition flex items-center justify-center gap-1.5"
+                        className="flex-1 py-2 rounded-brand-sm bg-accent hover:bg-accent-hover text-surface-dark text-xs font-bold transition flex items-center justify-center gap-1.5"
                       >
                         <Play className="w-3.5 h-3.5" />
                         <span>Start Prep (Deplete)</span>
@@ -387,7 +387,7 @@ export default function KitchenDisplaySystemPage() {
                       <button
                         onClick={() => handleTransition(kot.id, "ready")}
                         disabled={actionInProgress === kot.id}
-                        className="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
+                        className="flex-1 py-2 rounded-brand-sm bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold transition flex items-center justify-center gap-1.5"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Mark Ready</span>
@@ -399,7 +399,7 @@ export default function KitchenDisplaySystemPage() {
                         <button
                           onClick={() => handleTransition(kot.id, "handed_over_to_rider")}
                           disabled={actionInProgress === kot.id}
-                          className="py-2 px-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center justify-center gap-1"
+                          className="py-2 px-2.5 rounded-brand-sm bg-secondary hover:bg-secondary-hover text-secondary-foreground text-xs font-bold transition flex items-center justify-center gap-1"
                           title="Mark handed over to delivery rider"
                         >
                           <Truck className="w-3.5 h-3.5" />
@@ -408,7 +408,7 @@ export default function KitchenDisplaySystemPage() {
                         <button
                           onClick={() => handleTransition(kot.id, "serve")}
                           disabled={actionInProgress === kot.id}
-                          className="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
+                          className="flex-1 py-2 rounded-brand-sm bg-success hover:bg-success-hover text-primary-foreground text-xs font-bold transition flex items-center justify-center gap-1.5"
                         >
                           <CheckCheck className="w-3.5 h-3.5" />
                           <span>Mark Served</span>
@@ -425,12 +425,12 @@ export default function KitchenDisplaySystemPage() {
 
       {/* Reject Modal */}
       {rejectingKotId && (
-        <div className="fixed inset-0 z-modal bg-black/75 flex items-center justify-center p-4 studio-fade-in">
-          <div className="bg-stone-900 border border-stone-800 rounded-studio-xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-5 space-y-4 studio-pop-in">
-            <h3 className="font-serif text-base font-semibold text-white">
+        <div className="fixed inset-0 z-modal bg-surface-dark/80 flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-surface-dark border border-border/30 rounded-brand-xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-5 space-y-4 studio-pop-in shadow-brand-lg">
+            <h3 className="font-heading text-base font-semibold text-primary-foreground">
               Reject Station Ticket
             </h3>
-            <p className="text-xs text-stone-400">
+            <p className="text-xs text-primary-foreground/60">
               Rejecting this station ticket will automatically refund the guest pro-rata via Razorpay and generate a statutory Credit Note.
             </p>
             <input
@@ -438,18 +438,18 @@ export default function KitchenDisplaySystemPage() {
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="e.g. Out of ingredients, station offline"
-              className="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs text-white placeholder-stone-600 focus:outline-none"
+              className="w-full px-3 py-2 rounded-brand-md bg-surface-dark border border-border/30 text-xs text-primary-foreground placeholder-primary-foreground/40 focus:outline-none"
             />
             <div className="flex gap-2 justify-end pt-2">
               <button
                 onClick={() => setRejectingKotId(null)}
-                className="px-3 py-1.5 rounded-lg bg-stone-800 text-stone-300 text-xs font-medium"
+                className="px-3 py-1.5 rounded-brand-sm bg-primary-foreground/10 text-primary-foreground/80 text-xs font-medium"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleTransition(rejectingKotId, "reject", rejectReason)}
-                className="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold"
+                className="px-3.5 py-1.5 rounded-brand-sm bg-error hover:bg-error-hover text-primary-foreground text-xs font-semibold"
               >
                 Confirm Rejection & Refund
               </button>
@@ -459,21 +459,21 @@ export default function KitchenDisplaySystemPage() {
       )}
       {/* 86 Items / Out of Stock Modal */}
       {show86Modal && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <div className="bg-stone-900 border border-stone-800 rounded-2xl max-w-md w-full p-6 space-y-4 max-h-[85vh] flex flex-col">
-            <div className="flex items-center justify-between pb-2 border-b border-stone-800">
+        <div className="fixed inset-0 z-modal bg-surface-dark/80 flex items-center justify-center p-4">
+          <div className="bg-surface-dark border border-border/30 rounded-brand-xl max-w-md w-full p-6 space-y-4 max-h-[85vh] flex flex-col shadow-brand-lg">
+            <div className="flex items-center justify-between pb-2 border-b border-border/20">
               <div>
-                <h3 className="font-serif text-base font-bold text-white flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-red-400" />
+                <h3 className="font-heading text-base font-bold text-primary-foreground flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-error" />
                   <span>86 / Kitchen Availability</span>
                 </h3>
-                <p className="text-[11px] text-stone-400">
+                <p className="text-[11px] text-primary-foreground/60">
                   Toggle items or ingredients unavailable to immediately disable them on guest QR & POS.
                 </p>
               </div>
               <button
                 onClick={() => setShow86Modal(false)}
-                className="text-stone-400 hover:text-white text-xs font-semibold"
+                className="text-primary-foreground/60 hover:text-primary-foreground text-xs font-semibold"
               >
                 Done
               </button>
@@ -483,19 +483,19 @@ export default function KitchenDisplaySystemPage() {
               {menuItemsList.map((item) => (
                 <div
                   key={item.id}
-                  className="p-3 rounded-xl bg-stone-950 border border-stone-800 flex items-center justify-between gap-3"
+                  className="p-3 rounded-brand-md bg-primary-foreground/5 border border-border/20 flex items-center justify-between gap-3"
                 >
                   <div>
-                    <p className="font-serif text-xs font-bold text-white">{item.name}</p>
-                    <p className="font-mono text-[10px] text-stone-500 uppercase">{item.station} station</p>
+                    <p className="font-heading text-xs font-bold text-primary-foreground">{item.name}</p>
+                    <p className="font-mono text-[10px] text-primary-foreground/50 uppercase">{item.station} station</p>
                   </div>
 
                   <button
                     onClick={() => handleToggle86(item.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                    className={`px-3 py-1.5 rounded-brand-sm text-xs font-bold transition ${
                       item.isAvailable
-                        ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
-                        : "bg-red-500/20 text-red-400 border border-red-500/50"
+                        ? "bg-success/20 text-success border border-success/40"
+                        : "bg-error/20 text-error border border-error/50"
                     }`}
                   >
                     {item.isAvailable ? "Available" : "86 / Out"}

@@ -9,8 +9,8 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const ROSTER_ROLES = ["owner", "admin", "manager", "front_desk", "trainer"] as const;
-const WALKIN_ROLES = ["owner", "admin", "manager", "front_desk"] as const;
+const ROSTER_ROLES = ["owner", "reception"] as const;
+const WALKIN_ROLES = ["owner", "reception"] as const;
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

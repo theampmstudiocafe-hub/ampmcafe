@@ -3,7 +3,7 @@ import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
-const RECIPE_ROLES = ["owner", "admin", "manager", "kitchen_staff", "inventory_staff"] as const;
+const RECIPE_ROLES = ["owner"] as const;
 
 export interface RecipeIngredientItem {
   id: string;

@@ -8,7 +8,7 @@ export async function POST(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireRole(['owner', 'admin', 'manager', 'front_desk']);
+  const auth = await requireRole(['owner', 'cafe_front_desk']);
   if (!auth.ok) return auth.response;
 
   try {

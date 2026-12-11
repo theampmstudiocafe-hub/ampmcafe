@@ -126,10 +126,10 @@ export default function DiningTablesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-2xl font-bold tracking-tight text-stone-900">
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-text">
             Dining Tables & Floor Plan
           </h1>
-          <p className="text-sm text-stone-500 font-light mt-0.5">
+          <p className="text-sm text-muted font-light mt-0.5">
             Minimal Single-Order Table State & Real-Time QR Session Management
           </p>
         </div>
@@ -137,14 +137,14 @@ export default function DiningTablesPage() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => fetchTables()}
-            className="p-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-600 transition shadow-sm"
+            className="p-2.5 rounded-brand-md border border-border bg-surface hover:bg-background text-muted transition shadow-brand-xs"
             title="Refresh Table States"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-amber-600" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-primary" : ""}`} />
           </button>
           <button
             onClick={() => setIsAdding(true)}
-            className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold flex items-center gap-2 transition shadow-sm"
+            className="px-4 py-2.5 rounded-brand-md bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-semibold flex items-center gap-2 transition shadow-brand-xs"
           >
             <Plus className="w-4 h-4" />
             <span>Add Table</span>
@@ -153,33 +153,33 @@ export default function DiningTablesPage() {
       </div>
 
       {actionMessage && (
-        <div className="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+        <div className="px-4 py-3 rounded-brand-md bg-success-soft border border-success/30 text-success text-xs font-medium">
           {actionMessage}
         </div>
       )}
 
       {/* KPI Counters */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm">
-          <p className="text-[10px] uppercase font-bold tracking-wider text-stone-400">Total Tables</p>
-          <p className="font-mono text-2xl font-bold text-stone-900 mt-1">{totalCount}</p>
+        <div className="bg-surface border border-border rounded-brand-lg p-4 shadow-brand-xs">
+          <p className="text-[10px] uppercase font-bold tracking-wider text-muted">Total Tables</p>
+          <p className="font-mono text-2xl font-bold text-text mt-1">{totalCount}</p>
         </div>
-        <div className="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm">
-          <p className="text-[10px] uppercase font-bold tracking-wider text-emerald-600">Available</p>
-          <p className="font-mono text-2xl font-bold text-emerald-600 mt-1">{availableCount}</p>
+        <div className="bg-surface border border-border rounded-brand-lg p-4 shadow-brand-xs">
+          <p className="text-[10px] uppercase font-bold tracking-wider text-success">Available</p>
+          <p className="font-mono text-2xl font-bold text-success mt-1">{availableCount}</p>
         </div>
-        <div className="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm">
-          <p className="text-[10px] uppercase font-bold tracking-wider text-blue-600">Occupied (Dining)</p>
-          <p className="font-mono text-2xl font-bold text-blue-600 mt-1">{occupiedCount}</p>
+        <div className="bg-surface border border-border rounded-brand-lg p-4 shadow-brand-xs">
+          <p className="text-[10px] uppercase font-bold tracking-wider text-secondary">Occupied (Dining)</p>
+          <p className="font-mono text-2xl font-bold text-secondary mt-1">{occupiedCount}</p>
         </div>
-        <div className="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm">
-          <p className="text-[10px] uppercase font-bold tracking-wider text-amber-600">Checkout Hold</p>
-          <p className="font-mono text-2xl font-bold text-amber-600 mt-1">{pendingCount}</p>
+        <div className="bg-surface border border-border rounded-brand-lg p-4 shadow-brand-xs">
+          <p className="text-[10px] uppercase font-bold tracking-wider text-accent">Checkout Hold</p>
+          <p className="font-mono text-2xl font-bold text-accent mt-1">{pendingCount}</p>
         </div>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex border-b border-stone-200 gap-2 pb-1">
+      <div className="flex border-b border-border gap-2 pb-1">
         {[
           { key: "all", label: `All (${totalCount})` },
           { key: "available", label: `Available (${availableCount})` },
@@ -189,10 +189,10 @@ export default function DiningTablesPage() {
           <button
             key={tab.key}
             onClick={() => setFilter(tab.key)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            className={`px-3 py-1.5 rounded-brand-sm text-xs font-semibold transition ${
               filter === tab.key
-                ? "bg-stone-900 text-white"
-                : "text-stone-500 hover:text-stone-900 hover:bg-stone-100"
+                ? "bg-surface-dark text-primary-foreground"
+                : "text-muted hover:text-text hover:bg-background"
             }`}
           >
             {tab.label}
@@ -208,41 +208,41 @@ export default function DiningTablesPage() {
           const isOccupied = table.status === "order_in_progress";
 
           const cardBorder = isAvailable
-            ? "border-emerald-300 bg-white"
+            ? "border-success/40 bg-surface"
             : isPending
-            ? "border-amber-300 bg-amber-50/30"
-            : "border-blue-300 bg-blue-50/20";
+            ? "border-accent/50 bg-accent-soft/30"
+            : "border-secondary/50 bg-secondary-soft/30";
 
           return (
             <div
               key={table.id || table.qr_code_token}
-              className={`rounded-2xl border ${cardBorder} p-5 flex flex-col justify-between shadow-sm transition hover:shadow-md`}
+              className={`rounded-brand-lg border ${cardBorder} p-5 flex flex-col justify-between shadow-brand-xs transition hover:shadow-brand-md`}
             >
               <div className="space-y-4">
                 {/* Header */}
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-stone-100 flex items-center justify-center text-stone-700">
+                    <div className="w-9 h-9 rounded-brand-md bg-background flex items-center justify-center text-text">
                       <Utensils className="w-4 h-4" />
                     </div>
                     <div>
-                      <h2 className="font-serif text-base font-bold text-stone-900">
+                      <h2 className="font-heading text-base font-bold text-text">
                         {table.table_number}
                       </h2>
-                      <p className="text-xs text-stone-500 flex items-center gap-1">
-                        <Users className="w-3 h-3 text-stone-400" />
+                      <p className="text-xs text-muted flex items-center gap-1">
+                        <Users className="w-3 h-3 text-muted" />
                         <span>Seats {table.capacity} guests</span>
                       </p>
                     </div>
                   </div>
 
                   <span
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                    className={`px-2.5 py-1 rounded-brand-pill text-[10px] font-bold uppercase tracking-wider ${
                       isAvailable
-                        ? "bg-emerald-100 text-emerald-800"
+                        ? "bg-success-soft text-success"
                         : isPending
-                        ? "bg-amber-100 text-amber-800"
-                        : "bg-blue-100 text-blue-800"
+                        ? "bg-accent-soft text-accent"
+                        : "bg-secondary-soft text-secondary"
                     }`}
                   >
                     {isAvailable ? "Available" : isPending ? "Holding" : "Occupied"}
@@ -251,36 +251,36 @@ export default function DiningTablesPage() {
 
                 {/* Status Specific Details */}
                 {isAvailable && (
-                  <div className="p-3 rounded-xl bg-stone-50 border border-stone-200/60 text-xs text-stone-600 flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="p-3 rounded-brand-md bg-background border border-border-subtle text-xs text-muted flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                     <span>Ready for guests to scan table QR and order.</span>
                   </div>
                 )}
 
                 {isPending && (
-                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1.5">
-                    <div className="flex items-center justify-between text-amber-900 font-semibold">
+                  <div className="p-3 rounded-brand-md bg-accent-soft border border-accent/30 text-xs space-y-1.5">
+                    <div className="flex items-center justify-between text-text font-semibold">
                       <span className="flex items-center gap-1.5">
-                        <Timer className="w-3.5 h-3.5 text-amber-700" />
+                        <Timer className="w-3.5 h-3.5 text-accent" />
                         <span>Checkout in Progress</span>
                       </span>
                       <span className="font-mono text-xs">
                         {table.remainingHoldSeconds > 0 ? `${table.remainingHoldSeconds}s left` : "Expired"}
                       </span>
                     </div>
-                    <p className="text-[11px] text-amber-700">
+                    <p className="text-[11px] text-muted">
                       Guest is currently in payment checkout. Table will auto-release if unpaid.
                     </p>
                   </div>
                 )}
 
                 {isOccupied && table.activeOrder && (
-                  <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs space-y-2">
-                    <div className="flex items-center justify-between font-mono text-blue-900 font-bold">
+                  <div className="p-3.5 rounded-brand-md bg-secondary-soft border border-secondary/30 text-xs space-y-2">
+                    <div className="flex items-center justify-between font-mono text-text font-bold">
                       <span>{table.activeOrder.orderNumber}</span>
                       <span>₹{(table.activeOrder.totalGrossPaise / 100).toFixed(2)}</span>
                     </div>
-                    <div className="flex items-center justify-between text-blue-700 text-[11px]">
+                    <div className="flex items-center justify-between text-muted text-[11px]">
                       <span>{table.activeOrder.itemCount} items ordered</span>
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3" />
@@ -291,14 +291,14 @@ export default function DiningTablesPage() {
                 )}
 
                 {/* QR Code link */}
-                <div className="pt-2 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
+                <div className="pt-2 border-t border-border-subtle flex items-center justify-between text-xs text-muted">
                   <span className="font-mono text-[11px] truncate max-w-[180px]">
                     {table.qr_code_token}
                   </span>
                   <Link
                     href={`/order/${table.qr_code_token}`}
                     target="_blank"
-                    className="flex items-center gap-1 text-amber-700 hover:text-amber-600 font-medium text-xs"
+                    className="flex items-center gap-1 text-primary hover:text-primary-hover font-medium text-xs"
                   >
                     <span>Test QR</span>
                     <ExternalLink className="w-3 h-3" />
@@ -312,7 +312,7 @@ export default function DiningTablesPage() {
                   <button
                     onClick={() => handleClearTable(table.id || table.qr_code_token, table.table_number)}
                     disabled={isClearing === (table.id || table.qr_code_token)}
-                    className="w-full py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+                    className="w-full py-2 rounded-brand-md bg-background hover:bg-surface-muted text-text text-xs font-semibold flex items-center justify-center gap-1.5 transition"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Clear & Reopen Table</span>
@@ -326,23 +326,23 @@ export default function DiningTablesPage() {
 
       {/* Add Table Modal */}
       {isAdding && (
-        <div className="fixed inset-0 z-modal bg-black/60 flex items-center justify-center p-4 studio-fade-in">
-          <div className="bg-white rounded-studio-xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-6 space-y-4 shadow-studio-lg studio-pop-in">
-            <h2 className="font-serif text-lg font-bold text-stone-900">Add Dining Table</h2>
+        <div className="fixed inset-0 z-modal bg-surface-dark/60 flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-surface rounded-brand-xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-6 space-y-4 shadow-brand-lg studio-pop-in">
+            <h2 className="font-heading text-lg font-bold text-text">Add Dining Table</h2>
             <form onSubmit={handleCreateTable} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-stone-700">Table Name / Number</label>
+                <label className="text-xs font-semibold text-text">Table Name / Number</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Table 4 or Terrace 1"
                   value={newTableNumber}
                   onChange={(e) => setNewTableNumber(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-amber-600"
+                  className="mt-1 w-full px-3 py-2 rounded-brand-md border border-border bg-surface text-sm focus:outline-none focus:border-primary"
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-stone-700">Seating Capacity</label>
+                <label className="text-xs font-semibold text-text">Seating Capacity</label>
                 <input
                   type="number"
                   min="1"
@@ -350,20 +350,20 @@ export default function DiningTablesPage() {
                   required
                   value={newCapacity}
                   onChange={(e) => setNewCapacity(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-amber-600"
+                  className="mt-1 w-full px-3 py-2 rounded-brand-md border border-border bg-surface text-sm focus:outline-none focus:border-primary"
                 />
               </div>
               <div className="flex gap-2 justify-end pt-2">
                 <button
                   type="button"
                   onClick={() => setIsAdding(false)}
-                  className="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold"
+                  className="px-4 py-2 rounded-brand-md bg-background hover:bg-surface-muted text-text text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold"
+                  className="px-4 py-2 rounded-brand-md bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-semibold"
                 >
                   Create Table
                 </button>

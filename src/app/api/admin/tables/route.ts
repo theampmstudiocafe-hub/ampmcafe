@@ -6,7 +6,7 @@ import { getAllTables, createOrUpdateTable } from '@/lib/cafe/table-service';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const auth = await requireRole(['owner', 'admin', 'manager', 'front_desk', 'kitchen_staff']);
+  const auth = await requireRole(['owner', 'cafe_front_desk']);
   if (!auth.ok) return auth.response;
 
   try {

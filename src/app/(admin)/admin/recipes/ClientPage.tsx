@@ -157,16 +157,16 @@ export default function AdminRecipesPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-900 text-[11px] font-semibold uppercase tracking-wider border border-amber-200 mb-2">
-            <ChefHat className="w-3.5 h-3.5 text-amber-600" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-brand-pill bg-accent-soft text-text text-[11px] font-semibold uppercase tracking-wider border border-accent/30 mb-2">
+            <ChefHat className="w-3.5 h-3.5 text-accent" />
             Kitchen Recipes & Culinary BOM
           </div>
-          <h1 className="text-3xl font-serif text-stone-900">
+          <h1 className="text-3xl font-heading text-text">
             Recipes, Sub-Recipes & Food Cost
           </h1>
-          <p className="text-xs text-stone-500 font-light mt-1">
+          <p className="text-xs text-muted font-light mt-1">
             Bill of materials (BOM), ingredient prep yield percentages, portion cost calculations, and menu margin analysis.
           </p>
         </div>
@@ -174,7 +174,7 @@ export default function AdminRecipesPage() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 text-stone-50 text-xs font-medium hover:bg-stone-800 transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-brand-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary-hover transition-colors shadow-brand-xs"
           >
             <Plus className="w-4 h-4" />
             Create Recipe BOM
@@ -185,27 +185,27 @@ export default function AdminRecipesPage() {
       {/* Metrics Banner */}
       {metrics && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-sm text-xs">
-            <span className="text-[10px] text-stone-400 font-mono uppercase block">Active Dish BOMs</span>
-            <span className="text-lg font-serif font-medium text-stone-900">
+          <div className="p-4 rounded-brand-lg bg-surface border border-border shadow-brand-xs text-xs">
+            <span className="text-[10px] text-muted font-mono uppercase block">Active Dish BOMs</span>
+            <span className="text-lg font-heading font-medium text-text">
               {metrics.total_recipes} Dishes
             </span>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-sm text-xs">
-            <span className="text-[10px] text-stone-400 font-mono uppercase block">Kitchen Sub-Recipes</span>
-            <span className="text-lg font-serif font-medium text-stone-900">
+          <div className="p-4 rounded-brand-lg bg-surface border border-border shadow-brand-xs text-xs">
+            <span className="text-[10px] text-muted font-mono uppercase block">Kitchen Sub-Recipes</span>
+            <span className="text-lg font-heading font-medium text-text">
               {metrics.total_sub_recipes} Batches
             </span>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-sm text-xs">
-            <span className="text-[10px] text-stone-400 font-mono uppercase block">Average Food Cost</span>
-            <span className="text-lg font-mono font-semibold text-stone-800">
+          <div className="p-4 rounded-brand-lg bg-surface border border-border shadow-brand-xs text-xs">
+            <span className="text-[10px] text-muted font-mono uppercase block">Average Food Cost</span>
+            <span className="text-lg font-mono font-semibold text-text">
               {metrics.average_food_cost_pct}%
             </span>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-sm text-xs">
-            <span className="text-[10px] text-stone-400 font-mono uppercase block">Average Gross Margin</span>
-            <span className="text-lg font-mono font-semibold text-emerald-700">
+          <div className="p-4 rounded-brand-lg bg-surface border border-border shadow-brand-xs text-xs">
+            <span className="text-[10px] text-muted font-mono uppercase block">Average Gross Margin</span>
+            <span className="text-lg font-mono font-semibold text-success">
               {metrics.average_margin_pct}%
             </span>
           </div>
@@ -213,13 +213,13 @@ export default function AdminRecipesPage() {
       )}
 
       {/* Tabs */}
-      <div className="flex border-b border-stone-200 gap-6">
+      <div className="flex border-b border-border gap-6">
         <button
           onClick={() => setActiveTab("dishes")}
           className={`pb-3 text-xs font-medium transition-all relative ${
             activeTab === "dishes"
-              ? "text-stone-900 font-semibold border-b-2 border-stone-900"
-              : "text-stone-400 hover:text-stone-600"
+              ? "text-text font-semibold border-b-2 border-primary"
+              : "text-muted hover:text-text"
           }`}
         >
           Menu Dish Recipes ({dishRecipes.length})
@@ -228,8 +228,8 @@ export default function AdminRecipesPage() {
           onClick={() => setActiveTab("subrecipes")}
           className={`pb-3 text-xs font-medium transition-all relative ${
             activeTab === "subrecipes"
-              ? "text-stone-900 font-semibold border-b-2 border-stone-900"
-              : "text-stone-400 hover:text-stone-600"
+              ? "text-text font-semibold border-b-2 border-primary"
+              : "text-muted hover:text-text"
           }`}
         >
           Kitchen Prep Sub-Recipes ({subRecipes.length})
@@ -241,13 +241,13 @@ export default function AdminRecipesPage() {
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
             <div className="relative w-full sm:w-80">
-              <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Search recipe dishes..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-stone-400"
+                className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-brand-md text-xs text-text placeholder-muted focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
 
@@ -256,10 +256,10 @@ export default function AdminRecipesPage() {
                 <button
                   key={tab}
                   onClick={() => setCategoryFilter(tab)}
-                  className={`px-3 py-1.5 rounded-lg text-xs capitalize font-medium whitespace-nowrap transition-colors ${
+                  className={`px-3 py-1.5 rounded-brand-sm text-xs capitalize font-medium whitespace-nowrap transition-colors ${
                     categoryFilter === tab
-                      ? "bg-stone-900 text-stone-100"
-                      : "bg-stone-100 text-stone-600 hover:bg-stone-200"
+                      ? "bg-surface-dark text-primary-foreground"
+                      : "bg-background text-muted hover:bg-surface-muted"
                   }`}
                 >
                   {tab}
@@ -273,45 +273,45 @@ export default function AdminRecipesPage() {
               <div
                 key={dish.id}
                 onClick={() => setSelectedRecipe(dish)}
-                className="p-5 rounded-2xl bg-white border border-stone-200/80 hover:border-stone-400 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
+                className="p-5 rounded-brand-lg bg-surface border border-border hover:border-primary hover:shadow-brand-md transition-all cursor-pointer flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div>
-                      <h3 className="text-base font-serif font-medium text-stone-900">
+                      <h3 className="text-base font-heading font-medium text-text">
                         {dish.dish_name}
                       </h3>
-                      <p className="text-[11px] text-stone-400 font-mono capitalize">
+                      <p className="text-[11px] text-muted font-mono capitalize">
                         {dish.category} • Prep: {dish.prep_time_minutes}m
                       </p>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-medium border ${
+                      className={`px-2 py-0.5 rounded-brand-xs text-[10px] font-medium border ${
                         dish.food_cost_pct <= 30
-                          ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                          : "bg-amber-50 text-amber-800 border-amber-200"
+                          ? "bg-success-soft text-success border-success/30"
+                          : "bg-accent-soft text-accent border-accent/30"
                       }`}
                     >
                       {dish.gross_margin_pct}% Margin
                     </span>
                   </div>
 
-                  <div className="space-y-1.5 py-3 border-t border-b border-stone-100 text-xs">
-                    <div className="text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
+                  <div className="space-y-1.5 py-3 border-t border-b border-border-subtle text-xs">
+                    <div className="text-[11px] font-semibold text-muted uppercase tracking-wider">
                       Ingredients BOM ({dish.ingredients.length})
                     </div>
                     {dish.ingredients.slice(0, 3).map((ing) => (
-                      <div key={ing.id} className="flex justify-between items-center text-[11px] text-stone-600">
+                      <div key={ing.id} className="flex justify-between items-center text-[11px] text-muted">
                         <span className="truncate max-w-[180px]">
-                          {ing.name} {ing.is_sub_recipe && <span className="text-amber-800 font-medium">(Sub)</span>}
+                          {ing.name} {ing.is_sub_recipe && <span className="text-accent font-medium">(Sub)</span>}
                         </span>
-                        <span className="font-mono text-stone-400">
+                        <span className="font-mono text-muted">
                           {ing.quantity} {ing.unit}
                         </span>
                       </div>
                     ))}
                     {dish.ingredients.length > 3 && (
-                      <div className="text-[10px] text-stone-400 italic">
+                      <div className="text-[10px] text-muted italic">
                         +{dish.ingredients.length - 3} additional components...
                       </div>
                     )}
@@ -320,14 +320,14 @@ export default function AdminRecipesPage() {
 
                 <div className="pt-3 flex items-center justify-between text-xs">
                   <div>
-                    <span className="text-stone-400 block text-[10px]">Selling Price</span>
-                    <span className="font-semibold text-stone-900">
+                    <span className="text-muted block text-[10px]">Selling Price</span>
+                    <span className="font-semibold text-text">
                       ₹{dish.selling_price_inr}
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-stone-400 block text-[10px]">Portion Cost (BOM)</span>
-                    <span className="font-mono font-medium text-stone-700">
+                    <span className="text-muted block text-[10px]">Portion Cost (BOM)</span>
+                    <span className="font-mono font-medium text-text">
                       ₹{dish.portion_cost_inr.toFixed(2)} ({dish.food_cost_pct}%)
                     </span>
                   </div>
@@ -344,45 +344,45 @@ export default function AdminRecipesPage() {
           {subRecipes.map((sub) => (
             <div
               key={sub.id}
-              className="p-5 rounded-2xl bg-white border border-stone-200/80 shadow-sm space-y-4"
+              className="p-5 rounded-brand-lg bg-surface border border-border shadow-brand-xs space-y-4"
             >
-              <div className="flex items-start justify-between pb-3 border-b border-stone-100">
+              <div className="flex items-start justify-between pb-3 border-b border-border-subtle">
                 <div>
-                  <span className="text-[10px] font-mono uppercase text-amber-800 font-medium">
+                  <span className="text-[10px] font-mono uppercase text-accent font-medium">
                     Prep Sub-Recipe Batch
                   </span>
-                  <h3 className="text-base font-serif font-medium text-stone-900">
+                  <h3 className="text-base font-heading font-medium text-text">
                     {sub.name}
                   </h3>
-                  <p className="text-xs text-stone-500">
+                  <p className="text-xs text-muted">
                     Yield: {sub.batch_yield} {sub.unit} • Shelf life: {sub.shelf_life_days} days
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="text-stone-400 block text-[10px]">Cost / Unit</span>
-                  <span className="font-mono font-semibold text-stone-900 text-xs">
+                  <span className="text-muted block text-[10px]">Cost / Unit</span>
+                  <span className="font-mono font-semibold text-text text-xs">
                     ₹{sub.cost_per_unit_inr.toFixed(2)}/{sub.unit}
                   </span>
                 </div>
               </div>
 
-              <div className="space-y-1.5 text-xs text-stone-600">
-                <div className="text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
+              <div className="space-y-1.5 text-xs text-muted">
+                <div className="text-[11px] font-semibold text-muted uppercase tracking-wider">
                   Batch Components (Total: ₹{sub.batch_cost_inr})
                 </div>
                 {sub.ingredients.map((ing) => (
                   <div key={ing.ingredient_id} className="flex justify-between items-center text-[11px]">
                     <span>{ing.name}</span>
-                    <span className="font-mono text-stone-500">
+                    <span className="font-mono text-muted">
                       {ing.quantity} {ing.unit} (₹{ing.cost_inr})
                     </span>
                   </div>
                 ))}
               </div>
 
-              <div className="pt-2 border-t border-stone-100 text-xs flex items-center justify-between">
-                <span className="text-stone-400 text-[11px]">Used in parent dishes:</span>
-                <span className="font-medium text-stone-800">
+              <div className="pt-2 border-t border-border-subtle text-xs flex items-center justify-between">
+                <span className="text-muted text-[11px]">Used in parent dishes:</span>
+                <span className="font-medium text-text">
                   {sub.used_in_dishes.join(", ")}
                 </span>
               </div>
@@ -393,24 +393,24 @@ export default function AdminRecipesPage() {
 
       {/* DISH BOM DETAIL DRAWER */}
       {selectedRecipe && (
-        <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-50 flex justify-end">
-          <div className="w-full max-w-lg bg-white h-full shadow-2xl p-6 overflow-y-auto space-y-6 flex flex-col justify-between">
+        <div className="fixed inset-0 bg-surface-dark/40 backdrop-blur-sm z-drawer flex justify-end">
+          <div className="w-full max-w-lg bg-surface h-full shadow-brand-lg p-6 overflow-y-auto space-y-6 flex flex-col justify-between">
             <div className="space-y-6">
-              <div className="flex items-start justify-between pb-4 border-b border-stone-200">
+              <div className="flex items-start justify-between pb-4 border-b border-border">
                 <div>
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-stone-400">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-muted">
                     Dish Recipe Bill of Materials
                   </span>
-                  <h2 className="text-xl font-serif font-medium text-stone-900">
+                  <h2 className="text-xl font-heading font-medium text-text">
                     {selectedRecipe.dish_name}
                   </h2>
-                  <p className="text-xs text-stone-500 capitalize">
+                  <p className="text-xs text-muted capitalize">
                     {selectedRecipe.category} • Prep time: {selectedRecipe.prep_time_minutes} mins
                   </p>
                 </div>
                 <button
                   onClick={() => setSelectedRecipe(null)}
-                  className="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+                  className="p-1 rounded-brand-sm text-muted hover:text-text hover:bg-background"
                 >
                   ✕
                 </button>
@@ -418,28 +418,28 @@ export default function AdminRecipesPage() {
 
               {/* Economic Overview */}
               <div className="grid grid-cols-3 gap-3 text-xs">
-                <div className="p-3 rounded-xl bg-stone-50 border border-stone-100">
-                  <span className="text-stone-400 block text-[10px]">Selling Price</span>
-                  <span className="font-semibold text-stone-900">₹{selectedRecipe.selling_price_inr}</span>
+                <div className="p-3 rounded-brand-md bg-background border border-border-subtle">
+                  <span className="text-muted block text-[10px]">Selling Price</span>
+                  <span className="font-semibold text-text">₹{selectedRecipe.selling_price_inr}</span>
                 </div>
-                <div className="p-3 rounded-xl bg-stone-50 border border-stone-100">
-                  <span className="text-stone-400 block text-[10px]">Portion Cost</span>
-                  <span className="font-semibold text-stone-900">₹{selectedRecipe.portion_cost_inr.toFixed(2)}</span>
+                <div className="p-3 rounded-brand-md bg-background border border-border-subtle">
+                  <span className="text-muted block text-[10px]">Portion Cost</span>
+                  <span className="font-semibold text-text">₹{selectedRecipe.portion_cost_inr.toFixed(2)}</span>
                 </div>
-                <div className="p-3 rounded-xl bg-stone-50 border border-stone-100">
-                  <span className="text-stone-400 block text-[10px]">Gross Margin</span>
-                  <span className="font-semibold text-emerald-700">{selectedRecipe.gross_margin_pct}%</span>
+                <div className="p-3 rounded-brand-md bg-background border border-border-subtle">
+                  <span className="text-muted block text-[10px]">Gross Margin</span>
+                  <span className="font-semibold text-success">{selectedRecipe.gross_margin_pct}%</span>
                 </div>
               </div>
 
               {/* Ingredients Table */}
               <div className="space-y-3">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted">
                   Ingredient Breakdown & Yield
                 </h4>
-                <div className="border border-stone-200 rounded-xl overflow-x-auto">
+                <div className="border border-border rounded-brand-md overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-stone-50 border-b border-stone-200 text-stone-500 text-[10px] font-mono uppercase">
+                    <thead className="bg-background border-b border-border text-muted text-[10px] font-mono uppercase">
                       <tr>
                         <th className="p-2.5">Component</th>
                         <th className="p-2.5">Portion</th>
@@ -447,24 +447,24 @@ export default function AdminRecipesPage() {
                         <th className="p-2.5 text-right">Cost (₹)</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-stone-100">
+                    <tbody className="divide-y divide-border-subtle">
                       {selectedRecipe.ingredients.map((ing) => (
-                        <tr key={ing.id} className="hover:bg-stone-50/50">
+                        <tr key={ing.id} className="hover:bg-background/50">
                           <td className="p-2.5">
-                            <span className="font-medium text-stone-800">{ing.name}</span>
+                            <span className="font-medium text-text">{ing.name}</span>
                             {ing.is_sub_recipe && (
-                              <span className="block text-[10px] text-amber-700 font-medium">
+                              <span className="block text-[10px] text-accent font-medium">
                                 Sub-Recipe
                               </span>
                             )}
                           </td>
-                          <td className="p-2.5 font-mono text-stone-600">
+                          <td className="p-2.5 font-mono text-muted">
                             {ing.quantity} {ing.unit}
                           </td>
-                          <td className="p-2.5 font-mono text-stone-600">
+                          <td className="p-2.5 font-mono text-muted">
                             {ing.yield_pct}%
                           </td>
-                          <td className="p-2.5 font-mono font-medium text-right text-stone-900">
+                          <td className="p-2.5 font-mono font-medium text-right text-text">
                             ₹{ing.effective_cost_inr.toFixed(2)}
                           </td>
                         </tr>
@@ -476,10 +476,10 @@ export default function AdminRecipesPage() {
 
               {/* Instructions */}
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted">
                   Kitchen Preparation Standard
                 </h4>
-                <p className="p-3.5 rounded-xl bg-stone-50 border border-stone-100 text-xs text-stone-700 leading-relaxed">
+                <p className="p-3.5 rounded-brand-md bg-background border border-border-subtle text-xs text-text leading-relaxed">
                   {selectedRecipe.preparation_instructions}
                 </p>
               </div>
@@ -487,7 +487,7 @@ export default function AdminRecipesPage() {
 
             <button
               onClick={() => setSelectedRecipe(null)}
-              className="w-full py-2.5 rounded-xl bg-stone-900 text-stone-50 text-xs font-medium hover:bg-stone-800 transition-colors"
+              className="w-full py-2.5 rounded-brand-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary-hover transition-colors"
             >
               Close Recipe BOM
             </button>
@@ -497,18 +497,18 @@ export default function AdminRecipesPage() {
 
       {/* CREATE RECIPE MODAL */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between pb-3 border-b border-stone-200">
+        <div className="fixed inset-0 bg-surface-dark/40 backdrop-blur-sm z-modal flex items-center justify-center p-4">
+          <div className="bg-surface rounded-brand-xl max-w-xl w-full p-6 shadow-brand-lg space-y-4 animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-start justify-between pb-3 border-b border-border">
               <div>
-                <h3 className="text-lg font-serif font-medium text-stone-900">
+                <h3 className="text-lg font-heading font-medium text-text">
                   Build New Dish Recipe (BOM)
                 </h3>
-                <p className="text-xs text-stone-500">Define portion ingredients, prep yield % and compute food cost</p>
+                <p className="text-xs text-muted">Define portion ingredients, prep yield % and compute food cost</p>
               </div>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+                className="p-1 rounded-brand-sm text-muted hover:text-text hover:bg-background"
               >
                 ✕
               </button>
@@ -517,22 +517,22 @@ export default function AdminRecipesPage() {
             <form onSubmit={handleCreateRecipe} className="space-y-4 text-xs">
               <div className="grid grid-cols-3 gap-3">
                 <div className="col-span-2">
-                  <label className="block text-stone-600 mb-1 font-medium">Dish Name</label>
+                  <label className="block text-muted mb-1 font-medium">Dish Name</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Raw Cacao & Avocado Silk Mousse"
                     value={newDishName}
                     onChange={(e) => setNewDishName(e.target.value)}
-                    className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs"
+                    className="w-full px-3 py-2 bg-background border border-border rounded-brand-sm text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-stone-600 mb-1 font-medium">Category</label>
+                  <label className="block text-muted mb-1 font-medium">Category</label>
                   <select
                     value={newCategory}
                     onChange={(e: any) => setNewCategory(e.target.value)}
-                    className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs"
+                    className="w-full px-3 py-2 bg-background border border-border rounded-brand-sm text-xs"
                   >
                     <option value="food">Food</option>
                     <option value="beverage">Beverage</option>
@@ -542,32 +542,32 @@ export default function AdminRecipesPage() {
               </div>
 
               <div>
-                <label className="block text-stone-600 mb-1 font-medium">Selling Price (₹)</label>
+                <label className="block text-muted mb-1 font-medium">Selling Price (₹)</label>
                 <input
                   type="number"
                   required
                   value={newSellingPrice}
                   onChange={(e) => setNewSellingPrice(e.target.value)}
-                  className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs font-mono"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-brand-sm text-xs font-mono"
                 />
               </div>
 
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <span className="font-semibold text-stone-700 uppercase tracking-wider text-[11px]">
+                  <span className="font-semibold text-text uppercase tracking-wider text-[11px]">
                     Ingredients & Prep Yield %
                   </span>
                   <button
                     type="button"
                     onClick={handleAddIngredientRow}
-                    className="inline-flex items-center gap-1 text-[11px] text-amber-800 font-medium hover:underline"
+                    className="inline-flex items-center gap-1 text-[11px] text-primary font-medium hover:underline"
                   >
                     <Plus className="w-3 h-3" /> Add Ingredient
                   </button>
                 </div>
 
                 {newIngredients.map((ing, idx) => (
-                  <div key={idx} className="grid grid-cols-1 sm:grid-cols-5 gap-2 items-center p-2 rounded-lg bg-stone-50 border border-stone-200">
+                  <div key={idx} className="grid grid-cols-1 sm:grid-cols-5 gap-2 items-center p-2 rounded-brand-sm bg-background border border-border">
                     <input
                       type="text"
                       placeholder="Ingredient name"
@@ -577,7 +577,7 @@ export default function AdminRecipesPage() {
                         copy[idx].name = e.target.value;
                         setNewIngredients(copy);
                       }}
-                      className="col-span-2 px-2 py-1 bg-white border border-stone-200 rounded text-xs"
+                      className="col-span-2 px-2 py-1 bg-surface border border-border rounded-brand-xs text-xs"
                     />
                     <input
                       type="number"
@@ -588,7 +588,7 @@ export default function AdminRecipesPage() {
                         copy[idx].quantity = e.target.value;
                         setNewIngredients(copy);
                       }}
-                      className="px-2 py-1 bg-white border border-stone-200 rounded text-xs font-mono"
+                      className="px-2 py-1 bg-surface border border-border rounded-brand-xs text-xs font-mono"
                     />
                     <input
                       type="number"
@@ -600,7 +600,7 @@ export default function AdminRecipesPage() {
                         copy[idx].cost_per_unit_inr = e.target.value;
                         setNewIngredients(copy);
                       }}
-                      className="px-2 py-1 bg-white border border-stone-200 rounded text-xs font-mono"
+                      className="px-2 py-1 bg-surface border border-border rounded-brand-xs text-xs font-mono"
                     />
                     <input
                       type="number"
@@ -611,33 +611,33 @@ export default function AdminRecipesPage() {
                         copy[idx].yield_pct = e.target.value;
                         setNewIngredients(copy);
                       }}
-                      className="px-2 py-1 bg-white border border-stone-200 rounded text-xs font-mono"
+                      className="px-2 py-1 bg-surface border border-border rounded-brand-xs text-xs font-mono"
                     />
                   </div>
                 ))}
               </div>
 
               <div>
-                <label className="block text-stone-600 mb-1">Preparation Instructions</label>
+                <label className="block text-muted mb-1">Preparation Instructions</label>
                 <textarea
                   rows={2}
                   value={newPrepInstructions}
                   onChange={(e) => setNewPrepInstructions(e.target.value)}
-                  className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-brand-sm text-xs"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-stone-200">
+              <div className="flex justify-end gap-3 pt-3 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs text-stone-600 hover:bg-stone-100"
+                  className="px-4 py-2 rounded-brand-md text-xs text-muted hover:bg-background"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-stone-900 text-stone-50 text-xs font-medium hover:bg-stone-800 transition-colors shadow-sm"
+                  className="px-4 py-2 rounded-brand-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary-hover transition-colors shadow-brand-xs"
                 >
                   Save Recipe BOM
                 </button>

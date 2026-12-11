@@ -22,13 +22,17 @@ export const metadata: Metadata = {
   title: "THE AM:PM STUDIO | Yoga Studio & Café • Koregaon Park, Pune",
   description:
     "From sunrise vinyasa to sunset sound baths, ceremonial matcha to evening nourishment. Welcome to THE AM:PM STUDIO in Koregaon Park, Pune.",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: "/brand/logo-dark.jpg",
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#FAF7F2",
+  themeColor: "#F4F1EA",
 };
 
 export default function RootLayout({
@@ -38,7 +42,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${fontSans.variable} ${fontSerif.variable}`}>
-      <body className="min-h-dvh bg-studio-linen text-studio-slate font-sans antialiased selection:bg-studio-terracotta selection:text-white">
+      <body className="min-h-dvh bg-background text-text font-sans antialiased selection:bg-primary selection:text-primary-foreground">
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

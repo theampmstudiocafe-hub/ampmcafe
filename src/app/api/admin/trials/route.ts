@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireRole, NO_STORE_HEADERS } from "@/lib/auth/session";
 
-const TRIAL_ALLOWED_ROLES = ["owner", "admin", "manager", "front_desk"] as const;
+const TRIAL_ALLOWED_ROLES = ["owner"] as const;
 
 export async function GET() {
   const auth = await requireRole(TRIAL_ALLOWED_ROLES);

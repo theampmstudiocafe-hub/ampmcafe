@@ -78,22 +78,22 @@ export function OfflineSyncTray() {
           type="button"
           onClick={handleOpen}
           aria-label="Open Offline Sync Status"
-          className={`min-h-[44px] flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold shadow-studio-md border transition-colors duration-fast ${
+          className={`min-h-[44px] flex items-center gap-2 px-3.5 py-2 rounded-brand-pill text-xs font-semibold shadow-brand-md border transition-colors duration-fast ${
             connection === "offline"
-              ? "bg-rose-950 text-rose-200 border-rose-800 hover:bg-rose-900"
+              ? "bg-error text-primary-foreground border-error-hover hover:bg-error-hover"
               : conflictCount > 0
-              ? "bg-amber-950 text-amber-200 border-amber-800 hover:bg-amber-900"
+              ? "bg-accent text-text border-accent-hover hover:bg-accent-hover"
               : pendingCount > 0
-              ? "bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100"
-              : "bg-studio-slate-dark text-stone-200 border-stone-700 hover:bg-stone-800"
+              ? "bg-accent-soft text-text border-accent/50 hover:bg-accent-soft/80"
+              : "bg-surface-dark text-background border-surface/15 hover:bg-text/90"
           }`}
         >
           {connection === "offline" ? (
-            <WifiOff className="w-3.5 h-3.5 text-rose-400 animate-pulse" />
+            <WifiOff className="w-3.5 h-3.5 text-error-soft animate-pulse" />
           ) : connection === "degraded" ? (
-            <Wifi className="w-3.5 h-3.5 text-amber-400" />
+            <Wifi className="w-3.5 h-3.5 text-accent" />
           ) : (
-            <Wifi className="w-3.5 h-3.5 text-emerald-400" />
+            <Wifi className="w-3.5 h-3.5 text-success-soft" />
           )}
 
           <span className="capitalize">
@@ -106,10 +106,10 @@ export function OfflineSyncTray() {
 
           {pendingCount > 0 && (
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+              className={`px-1.5 py-0.5 rounded-brand-pill text-[10px] font-bold ${
                 conflictCount > 0
-                  ? "bg-rose-500 text-white"
-                  : "bg-amber-500 text-stone-950"
+                  ? "bg-error text-primary-foreground"
+                  : "bg-accent text-text"
               }`}
             >
               {pendingCount}
@@ -121,7 +121,7 @@ export function OfflineSyncTray() {
       {/* Sync Tray Drawer Modal */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-drawer bg-stone-950/50 backdrop-blur-[2px] flex justify-end studio-fade-in"
+          className="fixed inset-0 z-drawer bg-surface-dark/50 backdrop-blur-[2px] flex justify-end studio-fade-in"
           onClick={() => setIsOpen(false)}
         >
           <div
@@ -129,15 +129,15 @@ export function OfflineSyncTray() {
             aria-modal="true"
             aria-label="Offline Sync and Conflicts"
             onClick={(e) => e.stopPropagation()}
-            className="w-[min(92vw,420px)] max-w-md bg-white h-dvh pb-safe shadow-studio-lg flex flex-col justify-between border-l border-stone-200 studio-slide-right"
+            className="w-[min(92vw,420px)] max-w-md bg-surface h-dvh pb-safe shadow-brand-lg flex flex-col justify-between border-l border-border-subtle studio-slide-right"
           >
             {/* Header */}
-            <div className="p-5 border-b border-stone-200 flex items-center justify-between">
+            <div className="p-5 border-b border-border-subtle flex items-center justify-between">
               <div>
-                <h3 className="font-serif text-lg font-semibold text-stone-900">
+                <h3 className="font-heading text-lg font-bold text-text">
                   Offline Sync &amp; Conflicts
                 </h3>
-                <p className="text-xs text-stone-500 mt-0.5">
+                <p className="text-xs text-muted mt-0.5">
                   Pure IndexedDB Queue • Health-Checked
                 </p>
               </div>
@@ -145,7 +145,7 @@ export function OfflineSyncTray() {
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close Offline Sync Tray"
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-studio-md text-stone-500 hover:text-stone-800 hover:bg-stone-100 transition-colors duration-fast"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-brand-md text-muted hover:text-text hover:bg-background transition-colors duration-fast"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -154,10 +154,10 @@ export function OfflineSyncTray() {
             {/* List of mutations */}
             <div className="flex-1 overflow-y-auto p-5 space-y-3">
               {mutations.length === 0 ? (
-                <div className="text-center py-12 text-stone-400 space-y-2">
-                  <CheckCircle className="w-8 h-8 mx-auto text-emerald-500/80" />
-                  <p className="text-xs font-medium">All local actions synced</p>
-                  <p className="text-[11px] text-stone-400">
+                <div className="text-center py-12 text-muted space-y-2">
+                  <CheckCircle className="w-8 h-8 mx-auto text-success" />
+                  <p className="text-xs font-medium text-text">All local actions synced</p>
+                  <p className="text-[11px] text-muted">
                     No pending mutations in IndexedDB.
                   </p>
                 </div>
@@ -165,21 +165,21 @@ export function OfflineSyncTray() {
                 mutations.map((m) => (
                   <div
                     key={m.id}
-                    className={`p-3.5 rounded-xl border text-xs space-y-2 ${
+                    className={`p-3.5 rounded-brand-lg border text-xs space-y-2 ${
                       m.status === "conflict"
-                        ? "bg-amber-50/80 border-amber-300 text-amber-950"
+                        ? "bg-accent-soft/80 border-accent/50 text-text"
                         : m.status === "failed"
-                        ? "bg-rose-50/80 border-rose-300 text-rose-950"
+                        ? "bg-error-soft/80 border-error/40 text-text"
                         : m.status === "synced"
-                        ? "bg-stone-50 border-stone-200 opacity-60 text-stone-600"
-                        : "bg-white border-stone-200 text-stone-800"
+                        ? "bg-background border-border-subtle opacity-60 text-muted"
+                        : "bg-surface border-border-subtle text-text"
                     }`}
                   >
                     <div className="flex items-center justify-between font-mono text-[10px]">
-                      <span className="font-semibold uppercase tracking-wider text-amber-700">
+                      <span className="font-semibold uppercase tracking-wider text-primary">
                         {m.action_type.replace(/_/g, " ")}
                       </span>
-                      <span className="text-stone-400">
+                      <span className="text-muted">
                         {new Date(m.client_timestamp).toLocaleTimeString([], {
                           hour: "2-digit",
                           minute: "2-digit",
@@ -191,39 +191,41 @@ export function OfflineSyncTray() {
                     <div className="text-[11px] space-y-0.5 font-sans">
                       {m.storage_area && (
                         <p>
-                          <strong className="text-stone-500">Storage Area:</strong>{" "}
+                          <strong className="text-muted">Storage Area:</strong>{" "}
                           {m.storage_area}
                         </p>
                       )}
                       <p className="truncate">
-                        <strong className="text-stone-500">Payload:</strong>{" "}
+                        <strong className="text-muted">Payload:</strong>{" "}
                         {JSON.stringify(m.payload)}
                       </p>
                     </div>
 
                     {/* Conflict Resolution UI */}
                     {m.status === "conflict" && (
-                      <div className="mt-2 pt-2 border-t border-amber-200 space-y-2">
-                        <div className="flex items-center gap-1.5 text-amber-800 font-semibold text-[11px]">
+                      <div className="mt-2 pt-2 border-t border-accent/30 space-y-2">
+                        <div className="flex items-center gap-1.5 text-primary font-semibold text-[11px]">
                           <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                           <span>Same Storage Area Count Conflict</span>
                         </div>
-                        <p className="text-[10px] text-amber-700 leading-relaxed">
-                          A previous count for <strong>{m.storage_area}</strong>{" "}
+                        <p className="text-[10px] text-muted leading-relaxed">
+                          A previous count for <strong className="text-text">{m.storage_area}</strong>{" "}
                           was already recorded. Choose which count to preserve:
                         </p>
                         <div className="flex items-center gap-2 pt-1">
                           <button
+                            type="button"
                             onClick={() => handleResolveConflict(m.id, "keep_new")}
-                            className="px-2.5 py-1 bg-amber-600 text-white rounded-md text-[10px] font-semibold hover:bg-amber-700 transition"
+                            className="px-2.5 py-1 bg-primary text-primary-foreground rounded-brand-sm text-[10px] font-semibold hover:bg-primary-hover transition-colors"
                           >
                             Overwrite with this
                           </button>
                           <button
+                            type="button"
                             onClick={() =>
                               handleResolveConflict(m.id, "keep_existing")
                             }
-                            className="px-2.5 py-1 bg-stone-200 text-stone-800 rounded-md text-[10px] font-semibold hover:bg-stone-300 transition"
+                            className="px-2.5 py-1 bg-surface-muted text-text rounded-brand-sm text-[10px] font-semibold hover:bg-border transition-colors"
                           >
                             Keep Existing
                           </button>
@@ -233,35 +235,37 @@ export function OfflineSyncTray() {
 
                     {/* Error / Exception message */}
                     {m.status === "failed" && (
-                      <div className="pt-2 border-t border-rose-100 space-y-1.5">
+                      <div className="pt-2 border-t border-error/20 space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] text-rose-700 font-semibold flex items-center gap-1">
-                            <AlertCircle className="w-3 h-3 text-rose-500 shrink-0" />
+                          <span className="text-[10px] text-error font-semibold flex items-center gap-1">
+                            <AlertCircle className="w-3 h-3 text-error shrink-0" />
                             {m.error_message?.includes("SESSION_CANCELLED")
                               ? "Session Cancelled on Server While Offline"
                               : `${m.error_message || "Sync Failed"} (Retry #${m.retry_count})`}
                           </span>
                           <button
+                            type="button"
                             onClick={() => handleDelete(m.id)}
-                            className="text-stone-400 hover:text-rose-600"
+                            className="text-muted hover:text-error"
                             title="Dismiss sync exception"
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>
                         </div>
                         {m.error_message?.includes("SESSION_CANCELLED") && (
-                          <div className="p-2 bg-amber-50 border border-amber-200 rounded text-[10px] text-amber-900 space-y-1">
+                          <div className="p-2 bg-accent-soft border border-accent/40 rounded-brand-xs text-[10px] text-text space-y-1">
                             <p>Member pack credits were preserved (0 deducted). Front Desk options:</p>
                             <div className="flex gap-2 pt-0.5">
                               <button
+                                type="button"
                                 onClick={() => handleDelete(m.id)}
-                                className="px-2 py-0.5 bg-stone-900 text-white rounded text-[9px] font-medium hover:bg-stone-800"
+                                className="px-2 py-0.5 bg-surface-dark text-surface rounded-brand-xs text-[9px] font-medium hover:bg-text/90"
                               >
-                                Acknowledge & Notify
+                                Acknowledge &amp; Notify
                               </button>
                               <a
                                 href="/admin/bookings"
-                                className="px-2 py-0.5 bg-amber-800 text-white rounded text-[9px] font-medium hover:bg-amber-900 inline-block"
+                                className="px-2 py-0.5 bg-primary text-primary-foreground rounded-brand-xs text-[9px] font-medium hover:bg-primary-hover inline-block"
                               >
                                 Reassign Walk-in
                               </a>
@@ -276,14 +280,15 @@ export function OfflineSyncTray() {
             </div>
 
             {/* Footer with Sync Now */}
-            <div className="p-4 border-t border-stone-200 bg-stone-50 flex items-center justify-between">
-              <span className="text-[11px] text-stone-500">
+            <div className="p-4 border-t border-border-subtle bg-background flex items-center justify-between">
+              <span className="text-[11px] text-muted">
                 {pendingCount} item(s) pending
               </span>
               <button
+                type="button"
                 onClick={handleManualSync}
                 disabled={isSyncing || connection === "offline"}
-                className="px-4 py-2 bg-stone-900 hover:bg-stone-800 disabled:opacity-50 text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition shadow-sm"
+                className="min-h-[40px] px-4 py-2 bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground rounded-brand-md text-xs font-semibold flex items-center gap-2 transition-colors shadow-brand-xs"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`}

@@ -3,20 +3,18 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Modal } from "@/components/ui/Modal";
+import { Button } from "@/components/ui/Button";
 import {
   Calendar,
   Layers,
   Clock,
   ArrowRight,
   ShieldCheck,
-  RotateCcw,
   AlertCircle,
   Loader2,
   CheckCircle2,
   Plus,
-  X,
-  CreditCard,
-  Sparkles,
   MessageSquare,
 } from "lucide-react";
 
@@ -85,8 +83,8 @@ export default function MemberDashboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F9F6F0] flex items-center justify-center text-stone-400">
-        <Loader2 className="w-8 h-8 animate-spin text-[#C86D51] mb-2" />
+      <div className="min-h-dvh bg-background flex items-center justify-center text-muted">
+        <Loader2 className="w-8 h-8 animate-spin text-primary mb-2" />
         <span className="text-sm ml-2">Loading member portal...</span>
       </div>
     );
@@ -95,15 +93,15 @@ export default function MemberDashboardPage() {
   const upcomingBookings = data?.bookings?.filter((b) => b.status === "confirmed") || [];
 
   return (
-    <div className="min-h-screen bg-[#F9F6F0] py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-dvh bg-background py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-[#EAE3D6]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-border-subtle">
           <div>
-            <span className="text-xs uppercase tracking-widest font-semibold text-[#657E6B] bg-[#EFF4F0] px-3 py-1 rounded-full">
+            <span className="text-overline text-primary bg-primary-soft px-3 py-1 rounded-brand-pill inline-block">
               Member Sanctuary
             </span>
-            <h1 className="text-3xl font-serif font-bold text-[#1E2421] mt-2">
+            <h1 className="text-fluid-h1 font-heading font-bold text-text mt-2">
               Welcome Back to Your Practice
             </h1>
           </div>
@@ -111,21 +109,21 @@ export default function MemberDashboardPage() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/community"
-              className="px-4 py-2.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-semibold rounded-xl shadow-sm flex items-center gap-1.5 transition"
+              className="min-h-[44px] px-4 py-2.5 bg-accent-soft hover:bg-accent/25 border border-accent/35 text-text text-xs font-semibold rounded-brand-md shadow-brand-xs flex items-center gap-1.5 transition-colors"
             >
-              <MessageSquare className="w-4 h-4 text-amber-700" />
+              <MessageSquare className="w-4 h-4 text-primary" />
               <span>Community Circle</span>
             </Link>
             <Link
               href="/book"
-              className="px-4 py-2.5 bg-[#C86D51] hover:bg-[#B65A3E] text-white text-xs font-semibold rounded-xl shadow-sm flex items-center gap-1.5 transition"
+              className="min-h-[44px] px-4 py-2.5 bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-semibold rounded-brand-md shadow-brand-xs flex items-center gap-1.5 transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>Book A Class</span>
             </Link>
             <Link
               href="/packs"
-              className="px-4 py-2.5 bg-white border border-[#EAE3D6] text-stone-700 text-xs font-semibold rounded-xl shadow-sm hover:border-[#C86D51] transition"
+              className="min-h-[44px] inline-flex items-center px-4 py-2.5 bg-surface border border-border-subtle text-text text-xs font-semibold rounded-brand-md shadow-brand-xs hover:border-primary transition-colors"
             >
               Buy Class Packs
             </Link>
@@ -135,16 +133,16 @@ export default function MemberDashboardPage() {
         {/* Notifications */}
         {message && (
           <div
-            className={`mb-6 p-4 rounded-xl flex items-center gap-2 text-sm border ${
+            className={`mb-6 p-4 rounded-brand-lg flex items-center gap-2 text-sm border ${
               message.isError
-                ? "bg-amber-50 text-amber-900 border-amber-200"
-                : "bg-emerald-50 text-emerald-900 border-emerald-200"
+                ? "bg-accent-soft text-text border-accent/40"
+                : "bg-success-soft text-success border-success/30"
             }`}
           >
             {message.isError ? (
-              <AlertCircle className="w-5 h-5 shrink-0 text-amber-600" />
+              <AlertCircle className="w-5 h-5 shrink-0 text-primary" />
             ) : (
-              <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
+              <CheckCircle2 className="w-5 h-5 shrink-0 text-success" />
             )}
             <span>{message.text}</span>
           </div>
@@ -152,33 +150,33 @@ export default function MemberDashboardPage() {
 
         {/* Stats Row */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-          <div className="bg-white p-5 rounded-2xl border border-[#EAE3D6] shadow-sm">
-            <div className="flex items-center justify-between text-xs text-stone-500 mb-2">
+          <div className="bg-surface p-5 rounded-brand-xl border border-border-subtle shadow-brand-sm">
+            <div className="flex items-center justify-between text-xs text-muted mb-2">
               <span>Remaining Credits</span>
-              <Layers className="w-4 h-4 text-[#C86D51]" />
+              <Layers className="w-4 h-4 text-primary" />
             </div>
-            <div className="text-3xl font-bold text-[#1E2421]">{data?.totalCredits || 0}</div>
-            <p className="text-[11px] text-stone-400 mt-1">Applicable to all regular shala classes</p>
+            <div className="text-3xl font-bold text-text">{data?.totalCredits || 0}</div>
+            <p className="text-[11px] text-muted mt-1">Applicable to all regular shala classes</p>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl border border-[#EAE3D6] shadow-sm">
-            <div className="flex items-center justify-between text-xs text-stone-500 mb-2">
+          <div className="bg-surface p-5 rounded-brand-xl border border-border-subtle shadow-brand-sm">
+            <div className="flex items-center justify-between text-xs text-muted mb-2">
               <span>Upcoming Classes</span>
-              <Calendar className="w-4 h-4 text-[#657E6B]" />
+              <Calendar className="w-4 h-4 text-secondary" />
             </div>
-            <div className="text-3xl font-bold text-[#1E2421]">{upcomingBookings.length}</div>
-            <p className="text-[11px] text-stone-400 mt-1">Confirmed spots reserved</p>
+            <div className="text-3xl font-bold text-text">{upcomingBookings.length}</div>
+            <p className="text-[11px] text-muted mt-1">Confirmed spots reserved</p>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl border border-[#EAE3D6] shadow-sm">
-            <div className="flex items-center justify-between text-xs text-stone-500 mb-2">
+          <div className="bg-surface p-5 rounded-brand-xl border border-border-subtle shadow-brand-sm">
+            <div className="flex items-center justify-between text-xs text-muted mb-2">
               <span>Free Trial Benefit</span>
-              <ShieldCheck className="w-4 h-4 text-stone-400" />
+              <ShieldCheck className="w-4 h-4 text-success" />
             </div>
-            <div className="text-lg font-bold text-[#1E2421]">
+            <div className="text-lg font-bold text-text">
               {data?.hasUsedTrial ? "Claimed" : "Available"}
             </div>
-            <p className="text-[11px] text-stone-400 mt-1">
+            <p className="text-[11px] text-muted mt-1">
               {data?.hasUsedTrial
                 ? "Complimentary class used"
                 : "Ready to use on your next booking"}
@@ -191,20 +189,20 @@ export default function MemberDashboardPage() {
           {/* Left Column: Upcoming Classes */}
           <div className="lg:col-span-2 space-y-8">
             <div>
-              <h2 className="text-xl font-serif font-bold text-[#1E2421] mb-4">
+              <h2 className="text-xl font-heading font-bold text-text mb-4">
                 Upcoming Reserved Spots
               </h2>
 
               {upcomingBookings.length === 0 ? (
-                <div className="bg-white border border-[#EAE3D6] rounded-2xl p-8 text-center text-stone-500 shadow-sm">
-                  <Calendar className="w-10 h-10 text-stone-300 mx-auto mb-2" />
-                  <p className="text-sm font-medium text-stone-700">No upcoming classes booked.</p>
-                  <p className="text-xs text-stone-400 mt-1 mb-4">
+                <div className="bg-surface border border-border-subtle rounded-brand-xl p-8 text-center text-muted shadow-brand-sm">
+                  <Calendar className="w-10 h-10 text-border mx-auto mb-2" />
+                  <p className="text-sm font-medium text-text">No upcoming classes booked.</p>
+                  <p className="text-xs text-muted mt-1 mb-4">
                     Reserve a spot to deepen your flow this week.
                   </p>
                   <Link
                     href="/book"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#C86D51] text-white text-xs font-semibold rounded-lg hover:bg-[#B65A3E] transition"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary text-primary-foreground text-xs font-semibold rounded-brand-md hover:bg-primary-hover transition-colors"
                   >
                     <span>Browse Schedule</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -226,31 +224,32 @@ export default function MemberDashboardPage() {
                     return (
                       <div
                         key={b.id}
-                        className="bg-white border border-[#EAE3D6] rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                        className="bg-surface border border-border-subtle rounded-brand-xl p-5 shadow-brand-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                       >
                         <div>
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="text-xs font-bold text-[#1E2421]">
+                            <span className="text-xs font-bold text-text">
                               {session.class_types.name}
                             </span>
                             {b.is_trial && (
-                              <span className="text-[10px] bg-[#C86D51]/15 text-[#C86D51] font-semibold px-2 py-0.5 rounded-full uppercase">
+                              <span className="text-[10px] bg-primary-soft text-primary font-semibold px-2 py-0.5 rounded-brand-pill uppercase">
                                 Free Trial
                               </span>
                             )}
                           </div>
-                          <div className="text-xs text-stone-600 flex items-center gap-3">
-                            <span>Teacher: <strong>{session.trainers.name}</strong></span>
+                          <div className="text-xs text-muted flex flex-wrap items-center gap-2 sm:gap-3">
+                            <span>Teacher: <strong className="text-text">{session.trainers.name}</strong></span>
                             <span>•</span>
-                            <span>When: <strong>{dateStr}</strong></span>
+                            <span>When: <strong className="text-text">{dateStr}</strong></span>
                             <span>•</span>
                             <span>{session.room}</span>
                           </div>
                         </div>
 
                         <button
+                          type="button"
                           onClick={() => setCancelModalBooking(b)}
-                          className="text-xs font-medium text-red-600 hover:text-red-700 hover:bg-red-50 px-3 py-1.5 rounded-lg border border-red-200 transition shrink-0 self-start sm:self-auto"
+                          className="min-h-[40px] text-xs font-medium text-error hover:bg-error-soft px-3.5 py-1.5 rounded-brand-md border border-error/30 transition-colors shrink-0 self-start sm:self-auto"
                         >
                           Cancel Booking
                         </button>
@@ -264,21 +263,21 @@ export default function MemberDashboardPage() {
             {/* Credit Ledger Table */}
             <div>
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-serif font-bold text-[#1E2421]">
+                <h2 className="text-xl font-heading font-bold text-text">
                   Credit Activity Ledger
                 </h2>
-                <span className="text-xs text-stone-400">Immutable Audit Record</span>
+                <span className="text-xs text-muted">Immutable Audit Record</span>
               </div>
 
-              <div className="bg-white border border-[#EAE3D6] rounded-2xl shadow-sm overflow-hidden">
+              <div className="bg-surface border border-border-subtle rounded-brand-xl shadow-brand-sm overflow-hidden">
                 {(!data?.ledgerEntries || data.ledgerEntries.length === 0) ? (
-                  <div className="p-8 text-center text-xs text-stone-400">
+                  <div className="p-8 text-center text-xs text-muted">
                     No transactions recorded in your credit ledger yet.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#FAF7F2] border-b border-[#EAE3D6] text-stone-500 font-semibold uppercase tracking-wider text-[10px]">
+                      <thead className="bg-background border-b border-border-subtle text-muted font-semibold uppercase tracking-wider text-[10px]">
                         <tr>
                           <th className="py-3 px-4">Date</th>
                           <th className="py-3 px-4">Type</th>
@@ -287,10 +286,10 @@ export default function MemberDashboardPage() {
                           <th className="py-3 px-4 text-right">Balance After</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-stone-100 text-stone-700">
+                      <tbody className="divide-y divide-border-subtle text-text">
                         {data.ledgerEntries.map((entry) => (
-                          <tr key={entry.id} className="hover:bg-stone-50 transition">
-                            <td className="py-3 px-4 text-stone-500 whitespace-nowrap">
+                          <tr key={entry.id} className="hover:bg-background/60 transition-colors">
+                            <td className="py-3 px-4 text-muted whitespace-nowrap">
                               {new Date(entry.created_at).toLocaleDateString("en-IN", {
                                 month: "short",
                                 day: "numeric",
@@ -302,13 +301,13 @@ export default function MemberDashboardPage() {
                             <td className="py-3 px-4 font-bold">
                               <span
                                 className={
-                                  entry.amount > 0 ? "text-emerald-700" : "text-[#C86D51]"
+                                  entry.amount > 0 ? "text-success" : "text-primary"
                                 }
                               >
                                 {entry.amount > 0 ? `+${entry.amount}` : entry.amount}
                               </span>
                             </td>
-                            <td className="py-3 px-4 text-stone-600 max-w-[240px] truncate">
+                            <td className="py-3 px-4 text-muted max-w-[240px] truncate">
                               {entry.reason}
                             </td>
                             <td className="py-3 px-4 text-right font-semibold">
@@ -326,16 +325,16 @@ export default function MemberDashboardPage() {
 
           {/* Right Column: Active Packs */}
           <div>
-            <h2 className="text-xl font-serif font-bold text-[#1E2421] mb-4">
+            <h2 className="text-xl font-heading font-bold text-text mb-4">
               Your Active Packs
             </h2>
 
             {(!data?.userPacks || data.userPacks.length === 0) ? (
-              <div className="bg-white border border-[#EAE3D6] rounded-2xl p-6 text-center text-stone-500 shadow-sm">
+              <div className="bg-surface border border-border-subtle rounded-brand-xl p-6 text-center text-muted shadow-brand-sm">
                 <p className="text-xs mb-3">You have no active class packs.</p>
                 <Link
                   href="/packs"
-                  className="inline-block w-full py-2.5 bg-[#C86D51] text-white text-xs font-semibold rounded-xl hover:bg-[#B65A3E] transition"
+                  className="min-h-[44px] inline-flex items-center justify-center w-full py-2.5 bg-primary text-primary-foreground text-xs font-semibold rounded-brand-md hover:bg-primary-hover transition-colors"
                 >
                   Explore Class Packs
                 </Link>
@@ -352,28 +351,28 @@ export default function MemberDashboardPage() {
                   return (
                     <div
                       key={pack.id}
-                      className="bg-white border border-[#EAE3D6] rounded-2xl p-5 shadow-sm"
+                      className="bg-surface border border-border-subtle rounded-brand-xl p-5 shadow-brand-sm"
                     >
                       <div className="flex items-center justify-between mb-2">
-                        <h3 className="text-sm font-bold text-[#1E2421]">
+                        <h3 className="text-sm font-bold text-text">
                           {pack.pack_types?.name}
                         </h3>
-                        <span className="text-[10px] bg-emerald-50 text-emerald-700 font-semibold px-2 py-0.5 rounded-full uppercase">
+                        <span className="text-[10px] bg-success-soft text-success font-semibold px-2 py-0.5 rounded-brand-pill uppercase">
                           Active
                         </span>
                       </div>
 
                       <div className="flex items-baseline gap-1 my-3">
-                        <span className="text-2xl font-bold text-[#C86D51]">
+                        <span className="text-2xl font-bold text-primary">
                           {pack.remaining_credits}
                         </span>
-                        <span className="text-xs text-stone-400">
+                        <span className="text-xs text-muted">
                           / {pack.initial_credits} credits remaining
                         </span>
                       </div>
 
-                      <div className="text-[11px] text-stone-500 flex items-center gap-1.5 pt-3 border-t border-stone-100">
-                        <Clock className="w-3.5 h-3.5 text-stone-400" />
+                      <div className="text-[11px] text-muted flex items-center gap-1.5 pt-3 border-t border-border-subtle">
+                        <Clock className="w-3.5 h-3.5 text-secondary" />
                         <span>Expires on {expiryDate}</span>
                       </div>
                     </div>
@@ -385,59 +384,56 @@ export default function MemberDashboardPage() {
         </div>
 
         {/* Cancellation Confirmation Modal */}
-        {cancelModalBooking && (
-          <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px] studio-fade-in">
-            <div className="bg-white w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-studio-xl shadow-studio-lg border border-studio-linen-border p-6 relative studio-pop-in">
-              <button
-                onClick={() => setCancelModalBooking(null)}
-                className="absolute right-4 top-4 text-stone-400 hover:text-stone-700 p-1"
-              >
-                <X className="w-5 h-5" />
-              </button>
-
-              <h3 className="text-lg font-serif font-bold text-[#1E2421] mb-2">
+        <Modal
+          open={Boolean(cancelModalBooking)}
+          onClose={() => setCancelModalBooking(null)}
+          title="Cancel Class Booking?"
+        >
+          {cancelModalBooking && (
+            <div>
+              <h3 className="text-lg font-heading font-bold text-text mb-2 pr-8">
                 Cancel Class Booking?
               </h3>
-              <p className="text-xs text-stone-600 mb-4">
+              <p className="text-xs text-muted mb-4">
                 Are you sure you want to cancel your reservation for{" "}
-                <strong>
+                <strong className="text-text">
                   {cancelModalBooking.class_sessions?.class_types?.name}
                 </strong>
                 ?
               </p>
 
-              <div className="bg-[#FAF7F2] border border-[#EAE3D6] p-3 rounded-xl text-xs text-stone-600 space-y-1 mb-5">
-                <div className="flex items-center gap-1.5 font-semibold text-[#1E2421]">
-                  <ShieldCheck className="w-4 h-4 text-[#657E6B]" />
+              <div className="bg-background border border-border-subtle p-3 rounded-brand-md text-xs text-muted space-y-1 mb-5">
+                <div className="flex items-center gap-1.5 font-semibold text-text">
+                  <ShieldCheck className="w-4 h-4 text-success" />
                   <span>Cancellation Window Policy:</span>
                 </div>
-                <p className="text-[11px] text-stone-500">
-                  Cancellations made <strong>12+ hours</strong> prior to class start return 1 credit directly to your pack ledger. Late cancellations within 12 hours forfeit the credit.
+                <p className="text-[11px] text-muted">
+                  Cancellations made <strong className="text-text">12+ hours</strong> prior to class start return 1 credit directly to your pack ledger. Late cancellations within 12 hours forfeit the credit.
                 </p>
               </div>
 
               <div className="flex gap-3">
-                <button
+                <Button
+                  type="button"
+                  variant="secondary"
+                  fullWidth
                   onClick={() => setCancelModalBooking(null)}
-                  className="flex-1 py-2.5 bg-stone-100 text-stone-700 rounded-xl text-xs font-semibold hover:bg-stone-200 transition"
                 >
                   Keep Reservation
-                </button>
-                <button
+                </Button>
+                <Button
+                  type="button"
+                  variant="danger"
+                  fullWidth
+                  loading={cancellingId !== null}
                   onClick={handleCancelBooking}
-                  disabled={cancellingId !== null}
-                  className="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-semibold shadow-sm transition disabled:opacity-60 flex items-center justify-center gap-1.5"
                 >
-                  {cancellingId ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <span>Confirm Cancel</span>
-                  )}
-                </button>
+                  Confirm Cancel
+                </Button>
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </Modal>
       </div>
     </div>
   );

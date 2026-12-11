@@ -264,19 +264,19 @@ export default function AdminPacksPage({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border-subtle">
         <div>
-          <div className="flex items-center gap-2 text-xs text-stone-500 mb-1">
-            <Link href="/admin" className="hover:text-stone-900 transition">
+          <div className="flex items-center gap-2 text-xs text-muted mb-1">
+            <Link href="/admin" className="hover:text-text transition">
               PMS Overview
             </Link>
             <span>/</span>
-            <span className="text-stone-900 font-medium">Class Packs</span>
+            <span className="text-text font-medium">Class Packs</span>
           </div>
-          <h1 className="text-3xl font-serif text-stone-900">
+          <h1 className="text-3xl font-heading text-text">
             Class Packs &amp; Credits Pricing
           </h1>
-          <p className="text-xs text-stone-500 font-light mt-1">
+          <p className="text-xs text-muted font-light mt-1">
             Packs create immutable credit ledgers upon purchase. Pricing tiers and member credits sync directly with Postgres.
           </p>
         </div>
@@ -284,7 +284,7 @@ export default function AdminPacksPage({
         {activeTab === "tiers" && canEditPackTiers && (
           <button
             onClick={openCreateModal}
-            className="min-h-[44px] px-5 py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-semibold uppercase tracking-wider transition flex items-center gap-2 shadow-sm"
+            className="min-h-[44px] px-5 py-2.5 bg-primary hover:bg-primary-hover text-primary-foreground rounded-brand-md text-xs font-semibold uppercase tracking-wider transition flex items-center gap-2 shadow-brand-sm"
           >
             <Plus className="w-4 h-4" /> Create New Pack
           </button>
@@ -292,23 +292,23 @@ export default function AdminPacksPage({
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-stone-200 pb-2 overflow-x-auto">
+      <div className="flex items-center gap-2 border-b border-border-subtle pb-2 overflow-x-auto">
         <button
           onClick={() => setActiveTab("tiers")}
-          className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold transition shrink-0 ${
+          className={`min-h-[44px] px-4 py-2 rounded-brand-md text-xs font-semibold transition shrink-0 ${
             activeTab === "tiers"
-              ? "bg-stone-900 text-white shadow-sm"
-              : "text-stone-600 hover:bg-stone-100"
+              ? "bg-primary text-primary-foreground shadow-brand-sm"
+              : "text-muted hover:bg-surface-muted hover:text-text"
           }`}
         >
           Class Pack Pricing Tiers
         </button>
         <button
           onClick={() => setActiveTab("adjust")}
-          className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold transition shrink-0 ${
+          className={`min-h-[44px] px-4 py-2 rounded-brand-md text-xs font-semibold transition shrink-0 ${
             activeTab === "adjust"
-              ? "bg-amber-500 text-stone-950 shadow-sm font-bold"
-              : "text-stone-600 hover:bg-stone-100"
+              ? "bg-accent text-primary-foreground shadow-brand-sm font-bold"
+              : "text-muted hover:bg-surface-muted hover:text-text"
           }`}
         >
           Manual Credit Adjustment Tool
@@ -316,10 +316,10 @@ export default function AdminPacksPage({
         {isManagement && (
           <button
             onClick={() => setActiveTab("audit")}
-            className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold transition shrink-0 ${
+            className={`min-h-[44px] px-4 py-2 rounded-brand-md text-xs font-semibold transition shrink-0 ${
               activeTab === "audit"
-                ? "bg-stone-900 text-white shadow-sm"
-                : "text-stone-600 hover:bg-stone-100"
+                ? "bg-primary text-primary-foreground shadow-brand-sm"
+                : "text-muted hover:bg-surface-muted hover:text-text"
             }`}
           >
             Owner Overrides &amp; Adjustments Audit
@@ -329,16 +329,16 @@ export default function AdminPacksPage({
 
       {feedback && (
         <div
-          className={`p-4 rounded-xl text-xs flex items-center gap-2 border ${
+          className={`p-4 rounded-brand-md text-xs flex items-center gap-2 border ${
             feedback.isError
-              ? "bg-rose-50 text-rose-800 border-rose-200"
-              : "bg-emerald-50 text-emerald-800 border-emerald-200"
+              ? "bg-error-soft text-error border-error/30"
+              : "bg-success-soft text-success border-success/30"
           }`}
         >
           {feedback.isError ? (
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-error shrink-0" />
           ) : (
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
           )}
           <span>{feedback.text}</span>
         </div>
@@ -346,48 +346,48 @@ export default function AdminPacksPage({
 
       {/* TAB 1: Packs Table / List */}
       {activeTab === "tiers" && (
-        <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <div className="bg-surface rounded-brand-lg border border-border-subtle shadow-brand-sm overflow-hidden">
           {loading ? (
             <div className="p-12 text-center">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-stone-900" />
-              <p className="mt-2 text-xs text-stone-500 font-light">Loading class packs...</p>
+              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+              <p className="mt-2 text-xs text-muted font-light">Loading class packs...</p>
             </div>
           ) : (
-            <div className="divide-y divide-stone-100">
+            <div className="divide-y divide-border-subtle">
               {packs.map((pack) => (
                 <div
                   key={pack.id}
-                  className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-stone-50/50 transition"
+                  className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-surface-muted/40 transition"
                 >
                   <div className="space-y-1 max-w-lg">
                     <div className="flex items-center gap-3">
-                      <h3 className="text-base font-serif font-medium text-stone-900">
+                      <h3 className="text-base font-heading font-medium text-text">
                         {pack.name}
                       </h3>
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded-full font-semibold uppercase tracking-wider ${
+                        className={`text-[10px] px-2 py-0.5 rounded-brand-pill font-semibold uppercase tracking-wider ${
                           pack.active
-                            ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                            : "bg-stone-100 text-stone-500 border border-stone-200"
+                            ? "bg-success-soft text-success border border-success/30"
+                            : "bg-surface-muted text-muted border border-border-subtle"
                         }`}
                       >
                         {pack.active ? "Active on Website" : "Inactive / Hidden"}
                       </span>
                     </div>
-                    <p className="text-xs text-stone-500 font-light leading-relaxed">
+                    <p className="text-xs text-muted font-light leading-relaxed">
                       {pack.description}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-stone-600 pt-2">
-                      <span className="flex items-center gap-1 font-semibold text-stone-900">
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-muted pt-2">
+                      <span className="flex items-center gap-1 font-semibold text-text">
                         ₹{pack.price_inr}
                       </span>
                       <span>•</span>
-                      <span className="flex items-center gap-1 text-amber-800">
+                      <span className="flex items-center gap-1 text-accent">
                         <Layers className="w-3.5 h-3.5" /> {pack.credits} Credits
                       </span>
                       <span>•</span>
-                      <span className="flex items-center gap-1 text-stone-500">
+                      <span className="flex items-center gap-1 text-muted">
                         <Clock className="w-3.5 h-3.5" /> {pack.validity_days} Days Validity
                       </span>
                     </div>
@@ -397,10 +397,10 @@ export default function AdminPacksPage({
                     <div className="flex items-center gap-3 self-end sm:self-center">
                       <button
                         onClick={() => togglePackStatus(pack)}
-                        className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+                        className={`min-h-[44px] px-3 py-1.5 rounded-brand-sm text-xs font-medium border transition ${
                           pack.active
-                            ? "bg-white border-stone-200 text-stone-700 hover:bg-stone-100"
-                            : "bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100"
+                            ? "bg-surface border-border-subtle text-text hover:bg-surface-muted"
+                            : "bg-success-soft border-success/30 text-success hover:bg-success-soft/80"
                         }`}
                       >
                         {pack.active ? "Deactivate" : "Activate"}
@@ -408,7 +408,7 @@ export default function AdminPacksPage({
 
                       <button
                         onClick={() => openEditModal(pack)}
-                        className="min-h-[44px] min-w-[44px] p-2 border border-stone-200 hover:border-stone-900 rounded-lg text-stone-600 hover:text-stone-900 transition inline-flex items-center justify-center"
+                        className="min-h-[44px] min-w-[44px] p-2 border border-border-subtle hover:border-primary rounded-brand-sm text-muted hover:text-text transition inline-flex items-center justify-center"
                         title="Edit Pack Tier"
                       >
                         <Edit2 className="w-4 h-4" />
@@ -424,35 +424,35 @@ export default function AdminPacksPage({
 
       {/* TAB 2: Manual Credit Adjustment Tool (Online-Only, Server-Enforced Role Cap) */}
       {activeTab === "adjust" && (
-        <div className="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 max-w-2xl mx-auto space-y-6">
+        <div className="bg-surface rounded-brand-lg border border-border-subtle shadow-brand-sm p-6 max-w-2xl mx-auto space-y-6">
           <div>
-            <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-900 mb-2">
+            <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-brand-pill text-[10px] font-bold uppercase bg-accent-soft text-accent mb-2">
               Staff Credit Adjustment • Verified Role: {callerRole.replace("_", " ")}
             </div>
-            <h2 className="text-xl font-serif font-bold text-stone-900">
+            <h2 className="text-xl font-heading font-bold text-text">
               Manual Member Credit Ledger Adjustment
             </h2>
-            <p className="text-xs text-stone-500 mt-1">
+            <p className="text-xs text-muted mt-1">
               Directly adjust a member&apos;s Postgres pack credits. Front desk adjustments are server-enforced at ±2 cumulative credits per member per IST calendar day; Managers and Owners are uncapped. Every adjustment writes to the immutable credit ledger and audit log.
             </p>
           </div>
 
           {!isManagement && (
-            <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-xl">
+            <div className="p-3 bg-accent-soft border border-accent/30 text-text text-xs rounded-brand-md">
               Front desk cap active: cumulative adjustments exceeding ±2 credits per member today require Manager or Owner authorization.
             </div>
           )}
 
           {adjustmentForm.message && (
-            <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs rounded-xl flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <div className="p-3 bg-success-soft border border-success/30 text-success text-xs rounded-brand-md flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
               <span>{adjustmentForm.message}</span>
             </div>
           )}
 
           {adjustmentForm.error && (
-            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-900 text-xs rounded-xl flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <div className="p-3 bg-error-soft border border-error/30 text-error text-xs rounded-brand-md flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-error shrink-0" />
               <span>{adjustmentForm.error}</span>
             </div>
           )}
@@ -460,9 +460,9 @@ export default function AdminPacksPage({
           <form onSubmit={handleCreditAdjustment} className="space-y-4 text-xs">
             {/* Member Selection (Real Postgres Members) */}
             <div className="space-y-1">
-              <label className="font-semibold text-stone-700">Select Member *</label>
+              <label className="font-semibold text-text">Select Member *</label>
               {loadingMembers ? (
-                <p className="text-stone-400 py-2">Loading members from database...</p>
+                <p className="text-muted py-2">Loading members from database...</p>
               ) : (
                 <select
                   required
@@ -473,7 +473,7 @@ export default function AdminPacksPage({
                       member_id: e.target.value,
                     }))
                   }
-                  className="min-h-[44px] w-full p-2.5 border border-stone-300 rounded-xl bg-white text-sm md:text-xs focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+                  className="min-h-[44px] w-full p-2.5 border border-border rounded-brand-md bg-surface text-text text-sm md:text-xs focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 >
                   {members.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -486,7 +486,7 @@ export default function AdminPacksPage({
 
             {/* Credit Delta */}
             <div className="space-y-1">
-              <label className="font-semibold text-stone-700">Credit Delta (Amount to Add/Deduct) *</label>
+              <label className="font-semibold text-text">Credit Delta (Amount to Add/Deduct) *</label>
               <input
                 type="number"
                 required
@@ -497,16 +497,16 @@ export default function AdminPacksPage({
                     credit_delta: parseInt(e.target.value, 10) || 0,
                   }))
                 }
-                className="min-h-[44px] w-full p-2.5 border border-stone-300 rounded-xl font-mono text-sm focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+                className="min-h-[44px] w-full p-2.5 border border-border rounded-brand-md bg-surface text-text font-mono text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary"
               />
-              <span className="text-[11px] text-stone-400">
+              <span className="text-[11px] text-muted">
                 Use positive numbers to add credits (+1, +2), or negative to deduct (-1, -2).
               </span>
             </div>
 
             {/* Mandatory Reason */}
             <div className="space-y-1">
-              <label className="font-semibold text-stone-700">
+              <label className="font-semibold text-text">
                 Mandatory Adjustment Reason * (Min 5 chars)
               </label>
               <textarea
@@ -518,14 +518,14 @@ export default function AdminPacksPage({
                 onChange={(e) =>
                   setAdjustmentForm((prev) => ({ ...prev, reason: e.target.value }))
                 }
-                className="w-full p-2.5 border border-stone-300 rounded-xl text-sm md:text-xs focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+                className="w-full p-2.5 border border-border rounded-brand-md bg-surface text-text text-sm md:text-xs focus:ring-2 focus:ring-primary/20 focus:border-primary"
               />
             </div>
 
             <button
               type="submit"
               disabled={adjustmentForm.submitting || loadingMembers || !adjustmentForm.member_id}
-              className="min-h-[44px] w-full py-2.5 bg-amber-500 hover:bg-amber-600 font-bold text-stone-950 rounded-xl transition shadow-sm disabled:opacity-50"
+              className="min-h-[44px] w-full py-2.5 bg-accent hover:bg-accent-hover font-bold text-primary-foreground rounded-brand-md transition shadow-brand-sm disabled:opacity-50"
             >
               {adjustmentForm.submitting ? "Committing Ledger Entry..." : "Submit Credit Adjustment"}
             </button>
@@ -535,37 +535,37 @@ export default function AdminPacksPage({
 
       {/* TAB 3: Owner Overrides & Adjustments Audit Report */}
       {activeTab === "audit" && isManagement && (
-        <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden space-y-4">
-          <div className="p-5 border-b border-stone-200 flex items-center justify-between bg-stone-50/50">
+        <div className="bg-surface rounded-brand-lg border border-border-subtle shadow-brand-sm overflow-hidden space-y-4">
+          <div className="p-5 border-b border-border-subtle flex items-center justify-between bg-surface-muted/40">
             <div>
-              <h2 className="font-serif text-base font-bold text-stone-900">
+              <h2 className="font-heading text-base font-bold text-text">
                 Owner Audit: Staff Overrides &amp; Credit Adjustments
               </h2>
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-muted">
                 Live Postgres history of manual credit ledger adjustments and late cancellation overrides.
               </p>
             </div>
             <button
               onClick={loadAuditReport}
-              className="min-h-[44px] px-3 py-1.5 border border-stone-300 rounded-lg text-xs font-semibold text-stone-700 hover:bg-stone-100"
+              className="min-h-[44px] px-3 py-1.5 border border-border rounded-brand-sm text-xs font-semibold text-text hover:bg-surface-muted"
             >
               Refresh Audit
             </button>
           </div>
 
           {loadingAudit ? (
-            <div className="p-10 text-center text-xs text-stone-500">
+            <div className="p-10 text-center text-xs text-muted">
               Loading audit records...
             </div>
           ) : auditLogs.length === 0 ? (
-            <div className="p-10 text-center text-xs text-stone-500">
+            <div className="p-10 text-center text-xs text-muted">
               No manual credit adjustments or late-cancel overrides recorded yet.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-stone-200 bg-stone-50 text-[10px] font-mono uppercase tracking-wider text-stone-500">
+                  <tr className="border-b border-border-subtle bg-surface-muted/50 text-[10px] font-mono uppercase tracking-wider text-muted">
                     <th className="py-3 px-4">Timestamp</th>
                     <th className="py-3 px-4">Staff Actor &amp; Role</th>
                     <th className="py-3 px-4">Member</th>
@@ -574,10 +574,10 @@ export default function AdminPacksPage({
                     <th className="py-3 px-4">Mandatory Reason</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100 text-xs">
+                <tbody className="divide-y divide-border-subtle text-xs">
                   {auditLogs.map((log: any) => (
-                    <tr key={log.id} className="hover:bg-stone-50/60 transition">
-                      <td className="py-3.5 px-4 font-mono text-[11px] text-stone-400">
+                    <tr key={log.id} className="hover:bg-surface-muted/40 transition">
+                      <td className="py-3.5 px-4 font-mono text-[11px] text-muted">
                         {new Date(log.timestamp).toLocaleString("en-IN", {
                           month: "short",
                           day: "numeric",
@@ -586,20 +586,20 @@ export default function AdminPacksPage({
                         })}
                       </td>
                       <td className="py-3.5 px-4">
-                        <div className="font-semibold text-stone-900">{log.staff_actor}</div>
-                        <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-stone-100 text-stone-600">
+                        <div className="font-semibold text-text">{log.staff_actor}</div>
+                        <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded-brand-xs bg-surface-muted text-muted">
                           {log.staff_role}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 font-medium text-stone-800">
+                      <td className="py-3.5 px-4 font-medium text-text">
                         <div className="flex items-center gap-1.5">
                           <span>{log.member_name}</span>
                           {log.is_repeat && (
                             <span
-                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-amber-900 border border-amber-300"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-brand-xs text-[10px] font-bold uppercase bg-accent-soft text-accent border border-accent/30"
                               title={log.repeat_warning}
                             >
-                              <AlertTriangle className="w-3 h-3 text-amber-700" />
+                              <AlertTriangle className="w-3 h-3 text-accent" />
                               Repeat ({log.repeat_count}x)
                             </span>
                           )}
@@ -608,16 +608,16 @@ export default function AdminPacksPage({
                       <td className="py-3.5 px-4">
                         <span
                           className={`font-mono font-bold text-xs ${
-                            String(log.delta).startsWith("+") ? "text-emerald-700" : "text-rose-700"
+                            String(log.delta).startsWith("+") ? "text-success" : "text-error"
                           }`}
                         >
                           {log.delta} credits
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-stone-700 font-semibold">
+                      <td className="py-3.5 px-4 font-mono text-text font-semibold">
                         {log.balance_after}
                       </td>
-                      <td className="py-3.5 px-4 text-stone-600 italic text-[11px] max-w-sm">
+                      <td className="py-3.5 px-4 text-muted italic text-[11px] max-w-sm">
                         &ldquo;{log.reason}&rdquo;
                       </td>
                     </tr>
@@ -631,30 +631,30 @@ export default function AdminPacksPage({
 
       {/* CREATE / EDIT MODAL */}
       {(isCreating || editingPack) && (
-        <div className="fixed inset-0 z-modal bg-stone-950/65 backdrop-blur-[2px] flex items-center justify-center p-4 studio-fade-in">
-          <div className="bg-white rounded-studio-xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 md:p-8 relative shadow-studio-lg border border-stone-200 studio-pop-in">
+        <div className="fixed inset-0 z-modal bg-surface-dark/65 backdrop-blur-[2px] flex items-center justify-center p-4 studio-fade-in">
+          <div className="bg-surface rounded-brand-xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 md:p-8 relative shadow-brand-lg border border-border-subtle studio-pop-in">
             <button
               onClick={() => {
                 setIsCreating(false);
                 setEditingPack(null);
               }}
-              className="absolute top-5 right-5 text-stone-400 hover:text-stone-900 p-1"
+              className="absolute top-5 right-5 text-muted hover:text-text p-1"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="space-y-1 mb-6">
-              <span className="text-[10px] uppercase font-semibold tracking-wider text-amber-700">
+              <span className="text-[10px] uppercase font-semibold tracking-wider text-primary">
                 Pack Configuration
               </span>
-              <h2 className="text-2xl font-serif text-stone-900">
+              <h2 className="text-2xl font-heading text-text">
                 {isCreating ? "Create Class Pack Tier" : "Edit Pack Tier"}
               </h2>
             </div>
 
             <form onSubmit={handleSavePack} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">
+                <label className="block text-xs font-medium text-text mb-1">
                   Pack Name *
                 </label>
                 <input
@@ -663,12 +663,12 @@ export default function AdminPacksPage({
                   placeholder="e.g. 10-Class Practice Pack"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-stone-900"
+                  className="w-full px-3.5 py-2.5 text-xs bg-surface-muted/40 border border-border rounded-brand-md text-text focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">
+                <label className="block text-xs font-medium text-text mb-1">
                   Description
                 </label>
                 <textarea
@@ -678,13 +678,13 @@ export default function AdminPacksPage({
                   onChange={(e) =>
                     setFormData({ ...formData, description: e.target.value })
                   }
-                  className="w-full px-3.5 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-stone-900"
+                  className="w-full px-3.5 py-2 text-xs bg-surface-muted/40 border border-border rounded-brand-md text-text focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-stone-700 mb-1">
+                  <label className="block text-xs font-medium text-text mb-1">
                     Price (₹ INR) *
                   </label>
                   <input
@@ -695,12 +695,12 @@ export default function AdminPacksPage({
                     onChange={(e) =>
                       setFormData({ ...formData, price_inr: Number(e.target.value) })
                     }
-                    className="w-full px-3.5 py-2.5 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-stone-900"
+                    className="w-full px-3.5 py-2.5 text-xs bg-surface-muted/40 border border-border rounded-brand-md text-text focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-stone-700 mb-1">
+                  <label className="block text-xs font-medium text-text mb-1">
                     Class Credits *
                   </label>
                   <input
@@ -711,14 +711,14 @@ export default function AdminPacksPage({
                     onChange={(e) =>
                       setFormData({ ...formData, credits: Number(e.target.value) })
                     }
-                    className="w-full px-3.5 py-2.5 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-stone-900"
+                    className="w-full px-3.5 py-2.5 text-xs bg-surface-muted/40 border border-border rounded-brand-md text-text focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-stone-700 mb-1">
+                  <label className="block text-xs font-medium text-text mb-1">
                     Validity (Days) *
                   </label>
                   <input
@@ -732,12 +732,12 @@ export default function AdminPacksPage({
                         validity_days: Number(e.target.value),
                       })
                     }
-                    className="w-full px-3.5 py-2.5 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-stone-900"
+                    className="w-full px-3.5 py-2.5 text-xs bg-surface-muted/40 border border-border rounded-brand-md text-text focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-stone-700 mb-1">
+                  <label className="block text-xs font-medium text-text mb-1">
                     Display Order
                   </label>
                   <input
@@ -749,20 +749,20 @@ export default function AdminPacksPage({
                         display_order: Number(e.target.value),
                       })
                     }
-                    className="w-full px-3.5 py-2.5 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-stone-900"
+                    className="w-full px-3.5 py-2.5 text-xs bg-surface-muted/40 border border-border rounded-brand-md text-text focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
               </div>
 
               <div className="pt-2">
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-stone-700">
+                <label className="flex items-center gap-2 cursor-pointer text-xs text-text">
                   <input
                     type="checkbox"
                     checked={formData.active}
                     onChange={(e) =>
                       setFormData({ ...formData, active: e.target.checked })
                     }
-                    className="rounded text-amber-600 focus:ring-amber-500"
+                    className="rounded-brand-xs text-primary focus:ring-primary"
                   />
                   <span>Active & Sellable on Website</span>
                 </label>
@@ -775,14 +775,14 @@ export default function AdminPacksPage({
                     setIsCreating(false);
                     setEditingPack(null);
                   }}
-                  className="px-4 py-2 text-xs text-stone-500 hover:text-stone-900 transition"
+                  className="px-4 py-2 text-xs text-muted hover:text-text transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-full text-xs font-semibold uppercase tracking-wider transition shadow-sm"
+                  className="px-6 py-2.5 bg-primary hover:bg-primary-hover text-primary-foreground rounded-brand-pill text-xs font-semibold uppercase tracking-wider transition shadow-brand-sm"
                 >
                   {saving ? "Saving..." : isCreating ? "Create Pack" : "Save Changes"}
                 </button>

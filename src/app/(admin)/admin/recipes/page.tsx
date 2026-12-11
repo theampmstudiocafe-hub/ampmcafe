@@ -1,9 +1,10 @@
 import { requirePageRole } from "@/lib/auth/session";
+import { OWNER_ONLY_ROLES } from "@/lib/auth/roles";
 import ClientPage from "./ClientPage";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProtectedAdminPage() {
-  await requirePageRole(["owner", "admin", "manager", "kitchen_staff", "inventory_staff"], "/admin/recipes");
+  await requirePageRole(OWNER_ONLY_ROLES, "/admin/recipes");
   return <ClientPage />;
 }

@@ -26,8 +26,8 @@ export async function GET(req: NextRequest) {
         isMuted = true;
         mutedUntil = profile.muted_until;
       }
-      canModerate = hasAnyRole(user.roles, ["trainer", "manager", "admin", "owner", "front_desk"]);
-      canAnnounce = hasAnyRole(user.roles, ["trainer", "manager", "admin", "owner"]);
+      canModerate = hasAnyRole(user.roles, ["owner", "reception"]);
+      canAnnounce = hasAnyRole(user.roles, ["owner"]);
     }
 
     // Fetch active messages strictly from Postgres (RLS enforced, zero fake fallback)
@@ -158,15 +158,15 @@ export async function POST(req: NextRequest) {
     const sanitizedContent = rawContent.replace(/<[^>]*>?/gm, "");
 
     // 5. Check announcement permissions from verified user_roles
-    const canAnnounce = hasAnyRole(user.roles, ["trainer", "manager", "admin", "owner"]);
+    const canAnnounce = hasAnyRole(user.roles, ["owner"]);
     const isAnnouncement = canAnnounce && Boolean(body.is_announcement);
     const isPinned = canAnnounce && Boolean(body.is_pinned);
 
     let displayName = profile.full_name || "Community Member";
-    if (user.role === "trainer") {
-      displayName += " (Studio Guide)";
-    } else if (user.role === "admin" || user.role === "owner") {
-      displayName += " (Shala Admin)";
+    if (user.role === "owner") {
+      displayName += " (Shala Owner)";
+    } else if (user.role === "reception") {
+      displayName += " (Reception)";
     }
 
     // 6. Insert message via user-scoped RLS client

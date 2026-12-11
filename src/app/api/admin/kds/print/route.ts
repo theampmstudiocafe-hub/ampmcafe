@@ -8,7 +8,7 @@ import { renderStructuredJobToAscii } from '@/lib/hardware/escpos';
 
 export const dynamic = 'force-dynamic';
 
-const PRINT_ROLES = ['owner', 'admin', 'manager', 'kitchen_staff', 'front_desk'] as const;
+const PRINT_ROLES = ['owner', 'kitchen_staff', 'cafe_front_desk'] as const;
 
 export async function GET(request: Request) {
   const auth = await requireRole(PRINT_ROLES);

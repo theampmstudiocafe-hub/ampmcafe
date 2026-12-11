@@ -3,70 +3,130 @@
 @tailwind utilities;
 
 :root {
-  /* Color Tokens (hex + RGB triplets for Tailwind opacity modifiers) */
-  --color-bg: #FAF7F2;
-  --color-bg-rgb: 250 247 242;
-  --color-surface: #FFFFFF;
-  --color-surface-muted: #F1EAE0;
-  --color-surface-muted-rgb: 241 234 224;
-  --color-border: #E5DCD0;
-  --color-border-rgb: 229 220 208;
-  --color-ink: #1B221E;
-  --color-ink-rgb: 27 34 30;
-  --color-ink-muted: #525E57;
-  --color-ink-muted-rgb: 82 94 87;
-  --color-accent: #B85C40;
-  --color-accent-rgb: 184 92 64;
-  --color-accent-hover: #9E4A30;
-  --color-accent-hover-rgb: 158 74 48;
-  --color-accent-soft: #F7EAE5;
-  --color-accent-soft-rgb: 247 234 229;
-  --color-sage: #4B6552;
-  --color-sage-rgb: 75 101 82;
-  --color-sage-hover: #3B5242;
-  --color-sage-hover-rgb: 59 82 66;
-  --color-sage-soft: #ECF3EE;
-  --color-sage-soft-rgb: 236 243 238;
-  --color-clay: #C59155;
-  --color-clay-rgb: 197 145 85;
-  --color-clay-soft: #FAF0DC;
-  --color-clay-soft-rgb: 250 240 220;
-  --color-dark-surface: #151A17;
-  --color-dark-surface-rgb: 21 26 23;
+  /* ==========================================================================
+     THE AM:PM STUDIO — Brand Design Tokens
+     Source of truth: Cream & White Serenity palette + AM:PM Studio logos
+     ========================================================================== */
 
-  /* Backward-compatible aliases */
-  --background: var(--color-bg);
-  --foreground: var(--color-ink);
+  /* Core Brand Palette (Hex + RGB triplets for Tailwind opacity modifiers) */
+  --color-primary: #625B36;          /* Olive Bronze (light crest logo) */
+  --color-primary-rgb: 98 91 54;
+  --color-primary-hover: #4E482A;
+  --color-primary-hover-rgb: 78 72 42;
+  --color-primary-soft: #EFECE0;
+  --color-primary-soft-rgb: 239 236 224;
+  --color-primary-foreground: #FAF9F6;
+
+  --color-secondary: #A48D78;        /* Desert Rock / Warm Taupe */
+  --color-secondary-rgb: 164 141 120;
+  --color-secondary-hover: #8D7661;
+  --color-secondary-hover-rgb: 141 118 97;
+  --color-secondary-soft: #E6DAC8;   /* Creamed Oat */
+  --color-secondary-soft-rgb: 230 218 200;
+  --color-secondary-foreground: #FAF9F6;
+
+  --color-accent: #C9A449;           /* Solar Gold (dark logo AM dot) */
+  --color-accent-rgb: 201 164 73;
+  --color-accent-hover: #B38E35;
+  --color-accent-hover-rgb: 179 142 53;
+  --color-accent-soft: #F7F0DC;
+  --color-accent-soft-rgb: 247 240 220;
+
+  /* Neutrals & Surfaces */
+  --color-background: #F4F1EA;       /* Porcelain Mist */
+  --color-background-rgb: 244 241 234;
+  --color-surface: #FAF9F6;          /* Feather White */
+  --color-surface-rgb: 250 249 246;
+  --color-surface-muted: #E6DAC8;    /* Creamed Oat */
+  --color-surface-muted-rgb: 230 218 200;
+  --color-surface-dark: #18191B;     /* Espresso Charcoal (dark logo bg) */
+  --color-surface-dark-rgb: 24 25 27;
+
+  /* Text & Borders */
+  --color-text: #18191B;             /* Espresso Charcoal */
+  --color-text-rgb: 24 25 27;
+  --color-muted: #6B5E52;            /* Warm Taupe Muted Ink */
+  --color-muted-rgb: 107 94 82;
+  --color-border: #CBB9A4;           /* Soft Sandstone */
+  --color-border-rgb: 203 185 164;
+  --color-border-subtle: #E6DAC8;    /* Creamed Oat */
+  --color-border-subtle-rgb: 230 218 200;
+
+  /* Semantic Status */
+  --color-success: #4E6B52;
+  --color-success-rgb: 78 107 82;
+  --color-success-hover: #3E5742;
+  --color-success-hover-rgb: 62 87 66;
+  --color-success-soft: #EAF0EA;
+  --color-success-soft-rgb: 234 240 234;
+
+  --color-error: #A84A3A;
+  --color-error-rgb: 168 74 58;
+  --color-error-hover: #8E3B2D;
+  --color-error-hover-rgb: 142 59 45;
+  --color-error-soft: #F9ECE9;
+  --color-error-soft-rgb: 249 236 233;
+
+  /* Legacy Token Aliases (mapped to brand tokens so existing pages stay cohesive) */
+  --color-bg: var(--color-background);
+  --color-bg-rgb: var(--color-background-rgb);
+  --color-ink: var(--color-text);
+  --color-ink-rgb: var(--color-text-rgb);
+  --color-ink-muted: var(--color-muted);
+  --color-ink-muted-rgb: var(--color-muted-rgb);
+  --color-sage: var(--color-success);
+  --color-sage-rgb: var(--color-success-rgb);
+  --color-sage-hover: var(--color-success-hover);
+  --color-sage-hover-rgb: var(--color-success-hover-rgb);
+  --color-sage-soft: var(--color-success-soft);
+  --color-sage-soft-rgb: var(--color-success-soft-rgb);
+  --color-clay: var(--color-accent);
+  --color-clay-rgb: var(--color-accent-rgb);
+  --color-clay-soft: var(--color-accent-soft);
+  --color-clay-soft-rgb: var(--color-accent-soft-rgb);
+  --color-dark-surface: var(--color-surface-dark);
+  --color-dark-surface-rgb: var(--color-surface-dark-rgb);
+  --background: var(--color-background);
+  --foreground: var(--color-text);
 
   /* Spacing Scale (4px / 8px rhythm) */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --space-10: 2.5rem;
   --space-12: 3rem;
   --space-16: 4rem;
+  --space-20: 5rem;
 
-  /* Fluid Type Scale */
+  /* Typography Scale */
   --text-display: clamp(2.25rem, 4.5vw + 1rem, 4rem);
   --text-h1: clamp(1.875rem, 3vw + 0.85rem, 3rem);
   --text-h2: clamp(1.5rem, 2vw + 0.75rem, 2.25rem);
   --text-h3: clamp(1.125rem, 1vw + 0.75rem, 1.375rem);
+  --text-h4: 1.0625rem;
+  --text-body-lg: 1.0625rem;
   --text-body: clamp(0.9375rem, 0.25vw + 0.875rem, 1rem);
+  --text-body-sm: 0.875rem;
+  --text-caption: 0.75rem;
+  --text-overline: 0.6875rem;
 
   /* Radii */
+  --radius-xs: 0.25rem;
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
   --radius-xl: 1.5rem;
   --radius-pill: 9999px;
 
-  /* Elevation Shadows */
-  --shadow-xs: 0 1px 2px rgba(27, 34, 30, 0.05);
-  --shadow-sm: 0 2px 8px rgba(27, 34, 30, 0.06);
-  --shadow-md: 0 8px 24px rgba(27, 34, 30, 0.09);
-  --shadow-lg: 0 18px 40px rgba(27, 34, 30, 0.14);
+  /* Elevation Shadows (warm charcoal tint) */
+  --shadow-xs: 0 1px 2px rgba(24, 25, 27, 0.05);
+  --shadow-sm: 0 2px 8px rgba(24, 25, 27, 0.06);
+  --shadow-md: 0 8px 24px rgba(24, 25, 27, 0.08);
+  --shadow-lg: 0 18px 40px rgba(24, 25, 27, 0.12);
 
   /* Z-Index Scale */
   --z-base: 0;
@@ -90,9 +150,11 @@ html {
 }
 
 body {
-  color: var(--color-ink);
-  background: var(--color-bg);
+  color: var(--color-text);
+  background: var(--color-background);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-size: var(--text-body);
+  line-height: 1.6;
   font-feature-settings: "rlig" 1, "calt" 1;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
@@ -123,22 +185,84 @@ body {
 
 /* Fluid Typography Helpers */
 .text-fluid-display {
+  font-family: var(--font-serif), Georgia, serif;
   font-size: var(--text-display);
   line-height: 1.08;
   letter-spacing: -0.02em;
 }
 .text-fluid-h1 {
+  font-family: var(--font-serif), Georgia, serif;
   font-size: var(--text-h1);
   line-height: 1.12;
   letter-spacing: -0.015em;
 }
 .text-fluid-h2 {
+  font-family: var(--font-serif), Georgia, serif;
   font-size: var(--text-h2);
   line-height: 1.18;
   letter-spacing: -0.01em;
 }
+.text-fluid-h3 {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: var(--text-h3);
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+}
+.text-overline {
+  font-size: var(--text-overline);
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
 
-/* Scrollbar hiding (replaces undefined scrollbar-none) */
+/* Reusable Component Primitives */
+@layer components {
+  .brand-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    color: var(--color-text);
+  }
+
+  .brand-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.625rem 0.875rem;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--text-body-sm);
+    transition: border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .brand-input::placeholder {
+    color: var(--color-muted);
+    opacity: 0.75;
+  }
+
+  .brand-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgb(var(--color-primary-rgb) / 0.14);
+  }
+
+  .brand-btn-primary {
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .brand-btn-primary:hover {
+    background-color: var(--color-primary-hover);
+  }
+}
+
+/* Scrollbar hiding */
 .no-scrollbar,
 .scrollbar-none {
   -ms-overflow-style: none;
@@ -240,10 +364,10 @@ body {
 
 /* Custom Studio Accents */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgb(var(--color-surface-rgb) / 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(229, 220, 208, 0.75);
+  border: 1px solid rgb(var(--color-border-subtle-rgb) / 0.85);
 }
 
 .shala-badge {

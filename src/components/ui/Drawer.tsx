@@ -117,7 +117,7 @@ export function Drawer({
 
   return (
     <div
-      className={`fixed inset-0 z-drawer flex ${containerAlign} bg-studio-slate-dark/50 backdrop-blur-[2px] studio-fade-in`}
+      className={`fixed inset-0 z-drawer flex ${containerAlign} bg-surface-dark/50 backdrop-blur-[2px] studio-fade-in`}
       onClick={onClose}
     >
       <div
@@ -130,17 +130,17 @@ export function Drawer({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className={`${panelClasses} flex flex-col shadow-studio-lg overflow-hidden ${
+        className={`${panelClasses} flex flex-col shadow-brand-lg overflow-hidden ${
           dark
-            ? "bg-studio-slate-dark text-stone-100 border border-white/10"
-            : "bg-white text-studio-slate border border-studio-linen-border"
+            ? "bg-surface-dark text-background border border-surface/10"
+            : "bg-surface text-text border border-border-subtle"
         }`}
       >
         {side === "bottom" && (
           <div className="flex justify-center pt-2.5 pb-1 shrink-0">
             <span
               className={`w-10 h-1 rounded-full ${
-                dark ? "bg-stone-700" : "bg-stone-300"
+                dark ? "bg-surface/25" : "bg-border"
               }`}
             />
           </div>
@@ -148,15 +148,15 @@ export function Drawer({
 
         <div
           className={`px-5 py-4 flex items-center justify-between gap-3 border-b shrink-0 ${
-            dark ? "border-white/10" : "border-studio-linen-border"
+            dark ? "border-surface/10" : "border-border-subtle"
           }`}
         >
           <div className="min-w-0">
-            <h2 className="font-serif text-xl font-bold truncate">{title}</h2>
+            <h2 className="font-heading text-xl font-bold truncate">{title}</h2>
             {subtitle && (
               <p
                 className={`text-xs truncate mt-0.5 ${
-                  dark ? "text-stone-400" : "text-studio-slate-light"
+                  dark ? "text-secondary-soft/75" : "text-muted"
                 }`}
               >
                 {subtitle}
@@ -167,10 +167,10 @@ export function Drawer({
             type="button"
             onClick={onClose}
             aria-label={`Close ${title}`}
-            className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-studio-md transition-colors duration-fast shrink-0 ${
+            className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-brand-md transition-colors duration-fast shrink-0 ${
               dark
-                ? "text-stone-300 hover:text-white hover:bg-white/10"
-                : "text-studio-slate-light hover:text-studio-slate hover:bg-studio-linen"
+                ? "text-secondary-soft hover:text-surface hover:bg-surface/10"
+                : "text-muted hover:text-text hover:bg-background"
             }`}
           >
             <X className="w-5 h-5" />
@@ -185,8 +185,8 @@ export function Drawer({
           <div
             className={`px-5 py-4 border-t shrink-0 ${
               dark
-                ? "border-white/10 bg-black/20"
-                : "border-studio-linen-border bg-studio-linen/70"
+                ? "border-surface/10 bg-surface-dark/80"
+                : "border-border-subtle bg-background/80"
             }`}
           >
             {footer}
